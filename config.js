@@ -4,7 +4,7 @@
    salt  = รหัสลับ ต้องตรงกับค่า SALT ในไฟล์ Code.gs
    allowGuest = true ให้มีปุ่ม "ทดลองเล่น ไม่บันทึกคะแนน" · false ต้องเลือกชื่อก่อนเล่นทุกครั้ง */
 window.QC_CONFIG = {
-  api: "PASTE_WEB_APP_URL_HERE",
+  api: "https://script.google.com/macros/s/AKfycbxcOgLEQ3n9dIlltnHLLtw56f4NhjFR2ATGSz9KGJJwnNfTS3mt7rdQMCG91MeoM3euZg/exec",
   salt: "qc215-thanyaburi",
   course: "02-211-215 การควบคุมคุณภาพ",
   allowGuest: false
