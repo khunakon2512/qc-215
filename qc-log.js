@@ -42,6 +42,8 @@ var css="#qcl-ov{position:fixed;inset:0;z-index:2147483000;background:rgba(10,18
 +".qcl-b:disabled{opacity:.4;cursor:default}.qcl-l{background:none;border:0;color:light-dark(#2F5D8A,#8DB3D6);font:14px Sarabun,sans-serif;text-decoration:underline;cursor:pointer;padding:8px 0;display:block;margin:4px auto 0}"
 +"#qcl-pill{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:2147482999;display:flex;align-items:center;gap:6px;max-width:calc(100vw - 16px);background:#14263F;color:#F6F4EE;border-radius:999px;padding:6px 8px 6px 14px;font:500 13.5px Kanit,Tahoma,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.3)}"
 +"#qcl-pill span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#qcl-pill button{border:0;border-radius:999px;font:500 13px Kanit,sans-serif;cursor:pointer;padding:6px 11px;white-space:nowrap}"
++"#qcl-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(34px + env(safe-area-inset-bottom));z-index:2147482998;width:min(460px,calc(100vw - 12px));background:#14263F;color:#F6F4EE;border-radius:14px;padding:7px 30px 7px 10px;display:flex;align-items:center;gap:8px;font:14px Sarabun,Tahoma,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35)}#qcl-bar[hidden]{display:none}"
++"#qcl-bar .i{flex:1;min-width:0}#qcl-bar .t{font:500 14.5px Kanit,Tahoma,sans-serif;line-height:1.3}#qcl-bar .m{font-size:12px;color:#C9D2DF;line-height:1.3}#qcl-bar .b{display:flex;gap:6px;flex:none}#qcl-bar button{border:0;border-radius:10px;padding:9px 11px;white-space:nowrap;font:500 14px Kanit,Tahoma,sans-serif;cursor:pointer}#qcl-bar .send{background:#F0A472;color:#14263F}#qcl-bar .again{background:#2A3F5E;color:#F6F4EE}#qcl-bar button:disabled{opacity:.55}#qcl-bar .min{position:absolute;top:2px;right:4px;background:none;border:0;color:#C9D2DF;font-size:16px;flex:none;padding:4px}"
 +"#qcl-pill .go{background:#F0A472;color:#14263F}#qcl-pill .x{background:transparent;color:#F6F4EE;padding:6px 8px;font-size:15px}";
 function ensureUI(){if(document.getElementById("qcl-ov"))return;var st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
  var ov=document.createElement("div");ov.id="qcl-ov";ov.hidden=true;ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");ov.innerHTML='<div class="qcl-d" id="qcl-d"></div>';document.body.appendChild(ov);
@@ -71,7 +73,7 @@ function pick(force){return new Promise(function(res){
  dlg('<h2>เลือกชื่อของคุณ</h2><p class="qcl-n">'+esc(C.course||"")+'</p><p>กำลังโหลดรายชื่อ…</p>');
  loadRoster().then(function(list){
   var groups=[];list.forEach(function(s){if(groups.indexOf(s.g)<0)groups.push(s.g)});groups.sort();
-  var html='<h2>เลือกชื่อของคุณ</h2><p class="qcl-n">'+esc(C.course||"")+' · คะแนนจะส่งให้อาจารย์อัตโนมัติเมื่อจบเกม</p>';
+  var html='<h2>เลือกชื่อของคุณ</h2><p class="qcl-n">'+esc(C.course||"")+' · คะแนนจะส่งให้อาจารย์เมื่อกดปุ่ม "ส่งคะแนน" หลังเล่นจบ</p>';
   if(groups.length>1)html+='<label for="qcl-g">กลุ่มเรียน</label><select id="qcl-g"><option value="">เลือกกลุ่มเรียน</option>'+groups.map(function(g){return'<option'+(cur&&cur.g===g?' selected':'')+'>'+esc(g)+'</option>'}).join("")+'</select>';
   html+='<label for="qcl-s">ชื่อ-นามสกุล</label><select id="qcl-s"></select><p class="qcl-n">เลือกชื่อตัวเองเท่านั้น ระบบบันทึกเวลาที่ส่งทุกครั้ง</p><button class="qcl-b" id="qcl-ok" disabled>ยืนยัน ฉันคือคนนี้</button>'
    +(C.allowGuest?'<button class="qcl-l" id="qcl-guest">ทดลองเล่น ไม่บันทึกคะแนน</button>':'')+(cur?'<button class="qcl-l" id="qcl-cancel">ยกเลิก</button>':'');
@@ -96,30 +98,46 @@ function flush(){if(!ON)return;var q=queue();if(!q.length)return;LS.set("qc_queu
 /* จำคะแนนดีที่สุดที่ส่งแล้วในเครื่อง ไว้แสดงบนการ์ดในหน้าบท */
 function saveBest(who,game,score){var all=LS.get("qc_best")||{},k=who.g+"|"+who.n;all[k]=all[k]||{};if(!(all[k][game]>=score))all[k][game]=score;LS.set("qc_best",all)}
 function myBest(){var w=me();if(!w)return{};return(LS.get("qc_best")||{})[w.g+"|"+w.n]||{}}
+/* จบเกม: ยังไม่ส่ง แสดงแถบให้เลือก "ส่งคะแนน" หรือ "เล่นใหม่" */
+var pending=null,sent={};
+function bar(){ensureUI();var el=document.getElementById("qcl-bar");if(!el){el=document.createElement("div");el.id="qcl-bar";el.hidden=true;el.setAttribute("role","region");el.setAttribute("aria-label","ส่งคะแนน");document.body.appendChild(el)}return el}
+function showBar(state,msg){var el=bar(),p=pending;if(!p)return;var who=me(),best=myBest()[GAME.id];
+ var t='รอบนี้ <b>'+p.score+'</b> คะแนน · '+esc(p.grade);
+ var m=state==="sent"?'✓ ส่งแล้ว'+(who?' · '+esc(who.n):'')+' · ส่งใหม่ได้ ใช้คะแนนสูงสุด'
+  :state==="busy"?'กำลังส่งคะแนน…'
+  :state==="err"?esc(msg||'ส่งไม่สำเร็จ')
+  :state==="queued"?'เน็ตขัดข้อง จะส่งให้เองเมื่อเปิดเกมครั้งหน้า'
+  :'ยังไม่ได้ส่ง'+(best!=null?' · เคยส่งดีที่สุด '+best:' · ไม่พอใจ เล่นใหม่ได้');
+ el.innerHTML='<button class="min" aria-label="ย่อ">✕</button><div class="i"><div class="t">'+t+'</div><div class="m">'+m+'</div></div><div class="b">'
+  +(state==="sent"||state==="queued"?'':'<button class="send"'+(state==="busy"?' disabled':'')+'>📤 ส่ง</button>')
+  +'<button class="again">🔄 เล่นใหม่</button></div>';
+ el.hidden=false;var pl=document.getElementById("qcl-pill");if(pl)pl.hidden=true;
+ el.querySelector(".min").onclick=function(){el.hidden=true;pill('<span>คะแนนรอบนี้ '+p.score+(state==="sent"?' (ส่งแล้ว)':' ยังไม่ได้ส่ง')+'</span><button class="go">เปิด</button>').querySelector(".go").onclick=function(){document.getElementById("qcl-pill").hidden=true;el.hidden=false}};
+ el.querySelector(".again").onclick=function(){location.reload()};
+ var sb=el.querySelector(".send");if(sb)sb.onclick=send}
 function report(r){
  if(!GAME||!GAME.scored||!ON)return;
  if(PREVIEW){pill('<span>โหมดดูตัวอย่าง ไม่บันทึกคะแนน</span>',5000);return}
  var score=Math.max(0,Math.min(100,Math.round(+r.score||0))),grade=r.grade||gradeOf(score);
  var key=score+"|"+grade+"|"+(r.detail||"");
- if(mem.lastKey===key){if(mem.lastMsg)pill(mem.lastMsg,6000);return}
+ if(pending&&pending.key===key){showBar(sent[key]||"ready");return}
+ pending={key:key,score:score,grade:String(grade),detail:String(r.detail||"").slice(0,300)};
+ showBar("ready")}
+function send(){var p=pending;if(!p)return;
  var who=me();
- if(!who){if(mem.guest){pill('<span>ทดลองเล่น ไม่ได้บันทึกคะแนน</span>',5000);return}
-  pick(true).then(function(w){if(w)report(r)});return}
- mem.lastKey=key;mem.lastMsg=null;
- var t=Date.now(),body={game:GAME.id,gameName:GAME.name,ch:GAME.ch,n:who.n,g:who.g,score:score,grade:String(grade),detail:String(r.detail||"").slice(0,300),t:t};
+ if(!who){if(mem.guest){showBar("err","โหมดทดลองเล่น ไม่บันทึกคะแนน");return}
+  pick(true).then(function(w){if(w)send()});return}
+ showBar("busy");
+ var t=Date.now(),body={game:GAME.id,gameName:GAME.name,ch:GAME.ch,n:who.n,g:who.g,score:p.score,grade:p.grade,detail:p.detail,t:t};
  body.sig=hash([body.n,body.g,body.game,body.score,body.grade,body.t,C.salt||""].join("|"));
- pill('<span>กำลังส่งคะแนน '+score+'…</span>');
  apiPost(body).then(function(d){
   if(!d||!d.ok)throw new Error(d&&d.error||"fail");
-  saveBest(who,GAME.id,score);
-  mem.lastMsg='<span>✓ ส่งคะแนน '+score+' ให้อาจารย์แล้ว · '+esc(who.n)+'</span>';
-  pill(mem.lastMsg,8000);
+  saveBest(who,GAME.id,p.score);sent[p.key]="sent";showBar("sent");
  }).catch(function(e){
-  if(e&&/ไม่พบชื่อ|ลายเซ็น/.test(e.message)){mem.lastKey=null;pill('<span>ส่งไม่สำเร็จ: '+esc(e.message)+'</span>',8000);return}
-  var k=queue();k.push(body);LS.set("qc_queue",k);saveBest(who,GAME.id,score);
-  pill('<span>ยังส่งไม่ได้ จะส่งให้อัตโนมัติเมื่อเปิดเกมครั้งหน้า</span>',8000)})}
+  if(e&&/ไม่พบชื่อ|ลายเซ็น/.test(e.message)){showBar("err","ส่งไม่สำเร็จ: "+e.message);return}
+  var k=queue();k.push(body);LS.set("qc_queue",k);saveBest(who,GAME.id,p.score);sent[p.key]="queued";showBar("queued")})}
 
-window.QCLOG={on:ON,demo:DEMO,preview:function(){return PREVIEW},isOpen:isOpen,openList:openList,lockPage:lockPage,game:GAME,me:me,pick:pick,report:report,myBest:myBest,lin:lin,fit:fit,gradeOf:gradeOf,esc:esc,games:GAMES};
+window.QCLOG={on:ON,demo:DEMO,preview:function(){return PREVIEW},isOpen:isOpen,openList:openList,lockPage:lockPage,game:GAME,me:me,pick:pick,report:report,send:send,myBest:myBest,lin:lin,fit:fit,gradeOf:gradeOf,esc:esc,games:GAMES};
 
 function start(){ensureUI();flush();
  if(page==="index"||!GAME)return;

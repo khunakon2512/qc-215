@@ -28,6 +28,7 @@ a.g span{font-size:13.5px;color:var(--soft)}
 a.g .tag{align-self:flex-start;font:500 12px 'Kanit',sans-serif;border-radius:999px;padding:1px 9px;margin-top:6px;background:var(--bg);color:var(--soft);border:1px solid var(--line)}
 a.g .tag.s{background:var(--hi);color:var(--acc);border-color:var(--acc)}
 a.g .tag.done{background:var(--ok);color:light-dark(#fff,#0F1A2B);border-color:var(--ok)}
+.sec{font:500 17px 'Kanit',sans-serif;margin:16px 0 8px;display:flex;align-items:center;gap:8px}.sec small{font:13px 'Sarabun',sans-serif;color:var(--soft)}
 .off{background:var(--hi);border:1px solid var(--acc);border-radius:12px;padding:8px 12px;font-size:14px;margin:12px 0}
 .foot{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:4px;text-align:center;font-size:12px;color:var(--soft);z-index:5}
 </style>
@@ -36,11 +37,11 @@ a.g .tag.done{background:var(--ok);color:light-dark(#fff,#0F1A2B);border-color:v
 <div class="wrap">
 <p class="k" id="course"></p>
 <h1>บทที่ 8 อ่านแผนภูมิและหาสาเหตุ</h1>
-<p class="sub">เกมที่มีป้าย "เก็บคะแนน" จะส่งคะแนนให้อาจารย์อัตโนมัติเมื่อเล่นจบ เล่นซ้ำได้</p>
+<p class="sub"><b>สื่อ</b> ใช้ศึกษาประกอบบทเรียน ไม่เก็บคะแนน · <b>เกม</b> เก็บคะแนนทุกเกม เมื่อเล่นจบจะมีปุ่ม "ส่งคะแนน" ถ้ายังไม่พอใจคะแนนให้กด "เล่นใหม่" แล้วค่อยส่งรอบที่ดีที่สุด</p>
 <div id="demo" class="off" hidden>โหมดทดลอง · รายชื่อเป็นชื่อสมมุติ คะแนนเก็บในเครื่องนี้เท่านั้น ไม่ส่งเข้า Google Sheet</div>
 <div id="off" class="off" hidden>ยังไม่ได้ตั้งค่าระบบเก็บคะแนน (config.js) เล่นได้ตามปกติแต่ยังไม่บันทึกคะแนน</div>
 <div class="idbox" id="meBox" hidden><div class="who" id="meName"></div><button class="btn" id="meCh">เปลี่ยนชื่อ</button></div>
-<div class="grid" id="list"></div>
+<div id="list"></div>
 </div>
 <div class="foot">จัดทำโดย หลักสูตรครุศาสตร์เครื่องกล มทร.ธัญบุรี</div>
 <script src="../config.js"></script>
@@ -51,8 +52,10 @@ a.g .tag.done{background:var(--ok);color:light-dark(#fff,#0F1A2B);border-color:v
 var CH=8,Q=window.QCLOG,esc=Q.esc,C=window.QC_CONFIG||{};
 document.getElementById('course').textContent=C.course||'';
 function draw(){var b=Q.myBest();
- document.getElementById('list').innerHTML=(window.QC_GAMES||[]).filter(function(g){return g.ch===CH}).map(function(g){var s=b[g.id];
-  return'<a class="g" href="'+g.id+'.html"><b>'+esc(g.name)+'</b><span>'+esc(g.note||'')+'</span><span class="tag'+(g.scored?(s!=null?' done':' s'):'')+'">'+(g.scored?(s!=null?'ส่งแล้ว · ดีที่สุด '+s+' คะแนน':'เก็บคะแนน'):'สื่อประกอบ ไม่เก็บคะแนน')+'</span></a>'}).join('')}
+ var all=(window.QC_GAMES||[]).filter(function(g){return g.ch===CH});
+ function card(g){var s=b[g.id];return'<a class="g" href="'+g.id+'.html"><b>'+esc(g.name)+'</b><span>'+esc(g.note||'')+'</span><span class="tag'+(g.scored?(s!=null?' done':' s'):'')+'">'+(g.scored?(s!=null?'ส่งแล้ว · ดีที่สุด '+s+' คะแนน':'เก็บคะแนน'):'ไม่เก็บคะแนน')+'</span></a>'}
+ function sec(t,sub,arr){return arr.length?'<h2 class="sec">'+t+' <small>'+sub+' · '+arr.length+' ชิ้น</small></h2><div class="grid">'+arr.map(card).join('')+'</div>':''}
+ document.getElementById('list').innerHTML=sec('📘 สื่อ','ไม่เก็บคะแนน',all.filter(function(g){return!g.scored}))+sec('🎮 เกม','เก็บคะแนน',all.filter(function(g){return g.scored}))}
 function showMe(){var w=Q.me();document.getElementById('meBox').hidden=false;
  document.getElementById('meName').innerHTML=w?esc(w.n)+'<small>คะแนนจะบันทึกในชื่อนี้</small>':'ยังไม่ได้เลือกชื่อ<small>เลือกชื่อก่อนเริ่มเล่น</small>';
  document.getElementById('meCh').textContent=w?'เปลี่ยนชื่อ':'เลือกชื่อ';draw()}
