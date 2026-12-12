@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ผู้ตรวจประเมิน 7 หลักการ</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600&family=Sarabun:wght@400;600&display=swap">
+<style>
+/* VOICE: เดินตรวจโรงกลึงก่อนผู้ตรวจประเมินภายนอกมาจริง เห็นอะไรก็ต้องบอกได้ว่าเป็นหลักการข้อไหน
+   IDEA: 14 เหตุการณ์ใน 7 แผนก ระบุหลักการบริหารคุณภาพ 7 ประการ (ตารางที่ 2.3) แล้วสั่งการ ผลรวมคือการรับรอง ISO 9001
+   COLOUR and TYPE: กรมท่ากับส้มอิฐ พื้นครีม · Kanit หัวข้อ Sarabun เนื้อความ
+   LAYOUT: จอเดียว แถบสถานะ เหตุการณ์ ปุ่มหลักการ 7 ปุ่ม คำสั่ง ปุ่มเดียวล่าง */
+:root{color-scheme:light dark;
+--bg:light-dark(#F6F4EE,#0F1A2B);--card:light-dark(#FFFFFF,#18263C);--ink:light-dark(#14263F,#EEF1F5);
+--soft:light-dark(#4A5A70,#AFC0D4);--line:light-dark(#DCD6C6,#2C3D57);--acc:light-dark(#B85A14,#F0A472);
+--navy:light-dark(#14263F,#2F5D8A);--ok:light-dark(#1B7A6C,#5FC2AE);--bad:light-dark(#A8323A,#F2818A);
+--blue:light-dark(#2F5D8A,#8DB3D6);--bub:light-dark(#FFF4E6,#2E2416);--hi:light-dark(#FDEBD8,#3A2A18)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 'Sarabun',Tahoma,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:'Kanit',Tahoma,sans-serif;font-weight:500;margin:0}
+.app{height:100dvh;max-width:560px;margin:0 auto;display:flex;flex-direction:column;padding:8px 12px 6px;gap:6px}
+header{display:flex;align-items:center;gap:6px}
+header h1{font-size:18px;line-height:1.2;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{font:500 13px 'Kanit',sans-serif;padding:3px 10px;border-radius:999px;background:var(--navy);color:#F6F4EE;white-space:nowrap}
+.ib{width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 17px 'Kanit',sans-serif;cursor:pointer;flex:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 8px;font-size:11.5px;color:var(--soft);line-height:1.15}
+.stats b{display:block;font:500 15px 'Kanit',sans-serif;color:var(--ink);white-space:nowrap;margin-top:2px}
+.stats .warn b{color:var(--bad)}
+.story{background:var(--bub);border:2px solid var(--acc);border-radius:14px;padding:6px 10px;font-size:14.5px;line-height:1.38;max-height:20dvh;overflow:auto;flex:none}
+.story .who{font:500 14px 'Kanit',sans-serif;color:var(--acc)}
+.main{flex:1;min-height:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.main h3{font-size:15px}
+.scene{border:2px dashed var(--acc);border-radius:12px;padding:8px 10px;background:var(--bg)}
+.scene .where{font:500 12.5px 'Kanit',sans-serif;color:var(--soft)}
+.scene .t{font:500 15.5px/1.4 'Kanit',sans-serif;margin-top:2px}
+.tag{display:inline-block;font:500 11.5px 'Kanit',sans-serif;padding:1px 8px;border-radius:999px;margin-left:4px}
+.tag.v{background:light-dark(#F6DADC,#4A2228);color:var(--bad)}.tag.g{background:light-dark(#DDF0EC,#16352F);color:var(--ok)}
+.note{font-size:12.5px;color:var(--soft);line-height:1.3}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.pb{min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font:500 13px/1.2 'Kanit',sans-serif;padding:4px 7px;text-align:left}
+.pb small{display:block;font:400 10.5px 'Sarabun',sans-serif;color:var(--soft)}
+.pb.right{border:2px solid var(--ok);background:light-dark(#E3F3EF,#16352F)}.pb.wrong{border:2px solid var(--bad)}
+.pb:disabled{cursor:default;opacity:.5}.pb.right,.pb.wrong{opacity:1}
+.o{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:8px 11px;cursor:pointer;font:14.5px/1.3 'Sarabun',sans-serif}
+.o.right{border:2px solid var(--ok)}.o.wrong{border:2px solid var(--bad)}.o.part{border:2px solid var(--acc)}.o:disabled{cursor:default;opacity:.55}.o.right,.o.wrong,.o.part{opacity:1}
+.line{border-left:4px solid var(--soft);padding:4px 9px;font-size:14px;background:var(--bg);border-radius:0 10px 10px 0}
+.line.ok{border-color:var(--ok)}.line.mid{border-color:var(--acc)}.line.no{border-color:var(--bad)}
+.fig svg{width:100%;height:auto;display:block}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:3px 3px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font:500 12px 'Kanit',sans-serif;color:var(--soft)}
+button.b{height:50px;border-radius:14px;border:0;font:500 16.5px 'Kanit',sans-serif;cursor:pointer;background:var(--acc);color:light-dark(#FFFFFF,#14263F);width:100%;flex:none}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.credit{position:relative;z-index:6;margin:0;text-align:center;font-size:12px;color:var(--soft);line-height:1.2}
+.ov{position:fixed;inset:0;background:rgba(10,18,30,.55);display:flex;align-items:center;justify-content:center;padding:10px 10px 26px;z-index:5}
+.ov[hidden]{display:none}
+.dlg{background:var(--bg);color:var(--ink);border-radius:18px;max-width:520px;width:100%;max-height:calc(100dvh - 40px);overflow:auto;padding:14px 13px}
+.dlg h2{font-size:clamp(17px,5vw,20px);line-height:1.25;margin-bottom:5px}
+.dlg h3{font-size:14.5px;margin:10px 0 4px}
+.dlg p,.dlg li{font-size:14.5px;margin:5px 0}
+.dlg ul{padding-left:20px}
+.dlg .who{font:500 14px 'Kanit',sans-serif;color:var(--acc)}
+.dlg .bb{width:100%;height:50px;border-radius:14px;border:0;background:var(--acc);color:light-dark(#FFFFFF,#14263F);font:500 17px 'Kanit',sans-serif;margin-top:10px;cursor:pointer}
+.grade{display:inline-block;font:600 28px/1 'Kanit',sans-serif;padding:6px 14px;border-radius:12px;background:var(--navy);color:#F6F4EE;margin-right:8px;vertical-align:middle}
+.big{font:600 clamp(22px,6.5vw,28px)/1.15 'Kanit',sans-serif;color:var(--acc)}
+.sv-k{fill:var(--ink)}.sv-bg{fill:var(--line);fill-opacity:.5}.sv-ok{fill:var(--ok)}.sv-mid{fill:var(--acc)}.sv-bad{fill:var(--bad)}.sv-t{fill:var(--soft)}
+@media (max-height:700px){.story{max-height:16dvh;font-size:13.5px}button.b{height:46px}.pb{min-height:38px}}
+</style>
+<script src="../config.js"></script><script src="../games.js"></script><script src="../qc-log.js"></script>
+</head>
+<body>
+<div class="app">
+<header><h1>ผู้ตรวจประเมิน 7 หลักการ</h1><span class="chip" id="cn"></span><button class="ib" id="help" aria-label="ตาราง 7 หลักการ">?</button></header>
+<div class="stats">
+<div>คะแนน<b id="sS"></b></div><div id="sNw">ข้อบกพร่องค้าง<b id="sN"></b></div><div>ระบุหลักการถูก<b id="sW"></b></div>
+</div>
+<div class="story" id="story"></div>
+<div class="main" id="main"></div>
+<button class="b" id="go"></button>
+<p class="credit">จัดทำโดย หลักสูตรครุศาสตร์เครื่องกล มทร.ธัญบุรี</p>
+</div>
+<div class="ov" id="ovI"><div class="dlg" id="iBody"></div></div>
+<div class="ov" id="ovH" hidden><div class="dlg" id="hBody"></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+/* ตารางที่ 2.3 หลักการบริหารคุณภาพ 7 ประการ */
+const P=[['cus','1 มุ่งเน้นลูกค้า','Customer focus'],['lead','2 ภาวะผู้นำ','Leadership'],['eng','3 การมีส่วนร่วมของบุคลากร','Engagement of people'],['proc','4 การบริหารเชิงกระบวนการ','Process approach'],['imp','5 การปรับปรุง','Improvement'],['evi','6 ตัดสินใจจากหลักฐาน','Evidence-based'],['rel','7 บริหารความสัมพันธ์','Relationship']];
+const PN=Object.fromEntries(P.map(p=>[p[0],p[1]]));
+const GOOD=[['ชมเชย และทำเป็นแนวปฏิบัติของทั้งโรงงาน',3,'ขยายสิ่งที่ดีให้เป็นระบบ'],['ไม่ต้องทำอะไร ปล่อยไปตามเดิม',1,'ไม่ผิด แต่พลาดโอกาสขยายผล'],['สั่งให้เลิกทำ เพื่อประหยัดเวลาและเงิน',0,'ทำลายสิ่งที่ดีอยู่แล้ว ผู้ตรวจประเมินจะถามหา']];
+/* [แผนก, หลักการ, v=ละเมิด g=ปฏิบัติดี, เหตุการณ์, คำอธิบาย, ตัวเลือกคำสั่ง(สำหรับ v)] */
+const CARDS=[
+['ฝ่ายขาย','cus','v','รับงานเพลารุ่นใหม่โดยไม่ทบทวนแบบงานกับลูกค้า ผลิตไปแล้วพบว่าลูกค้าต้องการความเรียบผิว Ra 0.4 ไม่ใช่ 1.6','ต้องเข้าใจความต้องการของลูกค้าก่อนรับงาน (ตารางที่ 2.3 ข้อ 1)',[['ทบทวนแบบงานและข้อกำหนดกับลูกค้าก่อนรับงานทุกครั้ง',3],['ตรวจ 100% ให้หนักขึ้นตอนส่งของ',0],['ตำหนิฝ่ายผลิตที่ทำผิดสเปก',0]]],
+['ฝ่ายวิศวกรรม','cus','g','วิศวกรไปเยี่ยมสายการประกอบของลูกค้า เพื่อดูว่าเพลาของเราถูกนำไปใช้งานอย่างไร แล้วกลับมาปรับจุดตรวจ','เข้าใจความต้องการของลูกค้าทั้งปัจจุบันและอนาคต'],
+['ห้องผู้บริหาร','lead','v','เสี่ยใหญ่ติดป้าย "ของเสียเป็นศูนย์" ทั่วโรงงาน แต่ไม่จัดงบอบรมหรือซ่อมเครื่องเลย','ผู้บริหารต้องกำหนดทิศทางและจัดสภาพแวดล้อม ไม่ใช่แค่คำขวัญ (ตรงกับหลักข้อ 10 ของ Deming ด้วย)',[['ผู้บริหารตั้งเป้าที่วัดได้ และจัดงบอบรมกับซ่อมเครื่องให้สอดคล้อง',3],['ติดป้ายเพิ่มให้ทั่วทุกเครื่อง',0],['หักเงินช่างที่ทำของเสีย',0]]],
+['ห้องผู้บริหาร','lead','g','ผู้จัดการโรงงานประกาศเป้าลดของเสียให้ต่ำกว่า 1% ภายในปี และจัดงบอบรม SPC ให้ทุกกะ','ผู้บริหารกำหนดทิศทางและจัดทรัพยากร (ตัวอย่างในตารางที่ 2.3)'],
+['ไลน์กลึง','eng','v','ช่างกลึงเห็นว่าหัวจับเครื่อง M3 ส่ายมาสองเดือน แต่ไม่กล้าบอกหัวหน้าเพราะเคยโดนดุตอนรายงานปัญหา','บุคลากรทุกระดับต้องกล้าและได้รับมอบอำนาจให้มีส่วนร่วม (หลักข้อ 8 ของ Deming: ขจัดความกลัว)',[['เปิดช่องทางรายงานปัญหาโดยไม่ลงโทษ และตั้งกลุ่มคิวซีให้ช่างร่วมแก้',3],['ติดกล้องวงจรปิดดูช่างทำงาน',0],['ให้หัวหน้าตรวจเครื่องเองทุกเครื่องทุกวัน',1]]],
+['ไลน์กลึงกะดึก','eng','g','กลุ่มคิวซีของช่างกะดึกออกแบบจิ๊กกันใส่ชิ้นงานกลับด้าน และได้ทดลองใช้เอง','ช่างหน้างานเสนอแนวทางแก้ปัญหาเอง (ตัวอย่างในตารางที่ 2.3)'],
+['ฝ่ายวางแผน','proc','v','แต่ละแผนกทำงานของตัวเอง ไม่มีใครรู้ว่าเพลาที่ตรวจรับแล้วไปรอที่ไหน ชิ้นงานหายระหว่างแผนกบ่อย','ต้องจัดการกิจกรรมเป็นกระบวนการที่เชื่อมกันเป็นระบบ',[['เขียนแผนภาพกระบวนการตั้งแต่รับวัตถุดิบถึงส่งมอบ พร้อมจุดควบคุมและผู้รับผิดชอบ',3],['จ้างพนักงานเพิ่มมานับชิ้นงานทุกแผนก',1],['ให้แต่ละแผนกเขียนรายงานแยกกันละเอียดขึ้น',0]]],
+['หน้าไลน์ประกอบ','proc','g','มีแผนภาพกระบวนการติดหน้าไลน์ ระบุจุดตรวจ ผู้รับผิดชอบ และสิ่งที่ส่งต่อให้ขั้นถัดไป','มองงานเป็นกระบวนการเชื่อมโยงพร้อมจุดควบคุม (ตัวอย่างในตารางที่ 2.3)'],
+['ไลน์ขัดผิว','imp','v','รอยขีดข่วนเกิดซ้ำทุกเดือน ทุกครั้งแก้ด้วยการขัดทิ้ง แล้วก็ลืม เดือนหน้าเกิดใหม่','ต้องปรับปรุงอย่างต่อเนื่อง แก้ที่ต้นเหตุ ไม่ใช่ดับไฟซ้ำ',[['ใช้วงจร PDCA หาสาเหตุราก แก้ แล้วออกมาตรฐานงาน',3],['จ้างช่างขัดเพิ่มอีกคน',0],['ตรวจ 100% ก่อนส่ง',1]]],
+['ทีมไคเซ็น','imp','g','ทีมใช้วงจร PDCA ลดเวลาเปลี่ยนชุดจับยึดจาก 40 เหลือ 15 นาที แล้วเริ่มรอบใหม่กับปัญหาถัดไป','ปรับปรุงต่อเนื่องด้วย PDCA (ตัวอย่างในตารางที่ 2.3)'],
+['ไลน์กลึง','evi','v','หัวหน้ากะปรับค่าชดเชยเครื่องทุกครั้งที่รู้สึกว่าเพลาโต ทั้งที่แผนภูมิควบคุมไม่มีสัญญาณ','ต้องตัดสินใจจากข้อมูล ไม่ใช่ความรู้สึก หลักข้อนี้เชื่อมกับวิชานี้มากที่สุด',[['ปรับเครื่องเมื่อแผนภูมิควบคุมแสดงสัญญาณเท่านั้น',3],['ให้ปรับถี่ขึ้นจะได้แม่น',0],['เลิกใช้แผนภูมิ ให้หัวหน้ากะตัดสินเอง',0]]],
+['ห้องแล็บ','evi','g','ก่อนซื้อเกจวัดใหม่ ห้องแล็บทำ Gauge R&R เทียบเกจเก่ากับเกจใหม่ แล้วเสนอผลให้ผู้บริหาร','ตัดสินใจลงทุนจากผลวิเคราะห์ข้อมูล'],
+['ฝ่ายจัดซื้อ','rel','v','ฝ่ายจัดซื้อเปลี่ยนผู้ส่งมอบเหล็กทุกเดือนตามราคาที่ถูกที่สุด ความแข็งแต่ละล็อตไม่เท่ากัน','ต้องบริหารความสัมพันธ์กับผู้ส่งมอบระยะยาว (หลักข้อ 4 ของ Deming: เลิกซื้อจากราคาอย่างเดียว)',[['เลือกผู้ส่งมอบน้อยราย พัฒนาร่วมกัน และขอใบรับรองวัสดุทุกล็อต',3],['ซื้อถูกต่อไป แล้วตรวจรับให้หนักขึ้น',1],['เปลี่ยนเป็นทุกสัปดาห์ จะได้ราคาถูกกว่าเดิม',0]]],
+['ฝ่ายจัดซื้อ','rel','g','ผู้ส่งมอบเหล็กเพลาส่งใบรับรองคุณสมบัติวัสดุทุกล็อต และประชุมแก้ปัญหาร่วมกันทุกไตรมาส','พัฒนาผู้ส่งมอบให้ส่งใบรับรองทุกล็อต (ตัวอย่างในตารางที่ 2.3)']];
+
+let G;
+function newGame(){G={cards:shuf(CARDS.map(c=>({where:c[0],p:c[1],k:c[2],t:c[3],ex:c[4],opts:shuf((c[5]||GOOD).map(o=>o.slice()))}))),i:0,pp:null,ap:null,score:0,idOk:0,nc:0,meter:Object.fromEntries(P.map(p=>[p[0],5])),log:[],done:false};render()}
+function stat(){$('cn').textContent='จุดที่ '+Math.min(G.i+1,14)+'/14';$('sS').textContent=G.score+' / 100';$('sN').textContent=G.nc+' ข้อ';$('sNw').className=G.nc>=3?'warn':'';$('sW').textContent=G.idOk+' / '+(G.log.length+(G.pp!=null&&!G.done?1:0))}
+function render(){stat();const c=G.cards[G.i],m=$('main'),go=$('go');go.onclick=onGo;
+ if(G.pp==null&&G.ap==null)$('story').innerHTML='<span class="who">เจ๊แอน:</span> '+(G.i===0?'อีกสองสัปดาห์ผู้ตรวจประเมิน ISO 9001:2026 จะมา เดินตรวจกับเจ๊ก่อน เห็นอะไรให้บอกว่าเกี่ยวกับหลักการข้อไหน แล้วสั่งการเลย':rnd(['ไปจุดต่อไปกัน','ตรงนี้ล่ะ ว่าไง','ดูดี ๆ นะ บางเรื่องเป็นเรื่องดีที่ควรรักษาไว้']));
+ let h='<div class="scene"><div class="where">จุดที่ '+(G.i+1)+' · '+c.where+(G.pp!=null?'<span class="tag '+c.k+'">'+(c.k==='v'?'ต้องแก้':'ทำดีอยู่แล้ว')+'</span>':'')+'</div><div class="t">'+c.t+'</div></div>';
+ h+='<h3>1 · เกี่ยวกับหลักการข้อไหน</h3><div class="g2">'+P.map(p=>'<button class="pb'+(G.pp!=null?(p[0]===c.p?' right':p[0]===G.pp?' wrong':''):'')+'" data-p="'+p[0]+'" '+(G.pp!=null?'disabled':'')+'>'+p[1]+'<small>'+p[2]+'</small></button>').join('')+'</div>';
+ if(G.pp!=null){h+='<div class="line '+(G.pp===c.p?'ok':'no')+'">'+(G.pp===c.p?'ถูกต้อง +4 · ':'ยังไม่ใช่ · ข้อ <b>'+PN[c.p]+'</b> · ')+c.ex+'</div><h3>2 · สั่งการ</h3>'+c.opts.map((o,j)=>'<button class="o'+(G.ap!=null?(o[1]===3?' right':j===G.ap?(o[1]?' part':' wrong'):''):'')+'" data-a="'+j+'" '+(G.ap!=null?'disabled':'')+'>'+o[0]+'</button>').join('');
+  if(G.ap!=null){const o=c.opts[G.ap];h+='<div class="line '+(o[1]===3?'ok':o[1]?'mid':'no')+'">'+(o[1]===3?'คำสั่งถูกต้อง +3':o[1]?'พอได้ +'+o[1]:'คำสั่งผิด ผู้ตรวจประเมินจะเจอข้อบกพร่อง')+(o[2]?' · '+o[2]:'')+'</div>'}}
+ else h+='<p class="note">ถ้าไม่แน่ใจ กด ? ดูตาราง 7 หลักการพร้อมตัวอย่าง</p>';
+ m.innerHTML=h;
+ m.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{if(G.pp!=null)return;G.pp=b.dataset.p;if(G.pp===c.p){G.score+=4;G.idOk++}render()});
+ m.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(G.ap!=null)return;G.ap=+b.dataset.a;const o=c.opts[G.ap];G.score+=o[1];G.meter[c.p]=Math.max(0,Math.min(10,G.meter[c.p]+(o[1]===3?2.5:o[1]?0.5:-2)));if(o[1]===0)G.nc++;
+  $('story').innerHTML=o[1]===3?'<span class="who">เจ๊แอน:</span> '+rnd(['เยี่ยม ผู้ตรวจประเมินมาเห็นต้องชม','ตรงหลักเป๊ะ จดลงรายงานไว้เลย']):o[1]?'<span class="who">เจ๊แอน:</span> ก็พอไหว แต่ยังไม่แก้ที่ระบบ':'<span class="who">ผู้ตรวจประเมิน (ในอนาคต):</span> '+rnd(['ข้อนี้ผมให้ข้อบกพร่องนะครับ','หลักฐานไม่สอดคล้องกับข้อกำหนด จดไว้ครับ']);render()});
+ go.textContent=G.i<13?'ไปจุดถัดไป':'ผู้ตรวจประเมินมาแล้ว';go.disabled=G.ap==null}
+function onGo(){if(G.done){newGame();return}if(G.ap==null)return;const c=G.cards[G.i];G.log.push({c,pp:G.pp,ap:G.ap});G.pp=null;G.ap=null;G.i++;$('main').scrollTop=0;if(G.i>=14){finale();return}render()}
+function meterChart(){const W=340,rh=18,l=150,pw=W-l-28,H=7*rh+6;let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="คะแนนของโรงงานแต่ละหลักการ">';
+ P.forEach((p,i)=>{const v=G.meter[p[0]],y=3+i*rh;s+='<text class="sv-k" x="'+(l-5)+'" y="'+(y+12)+'" font-size="11" text-anchor="end">'+p[1]+'</text><rect class="sv-bg" x="'+l+'" y="'+(y+3)+'" width="'+pw+'" height="11" rx="3"/><rect class="'+(v>=7?'sv-ok':v>=5?'sv-mid':'sv-bad')+'" x="'+l+'" y="'+(y+3)+'" width="'+Math.max(2,pw*v/10)+'" height="11" rx="3"/><text class="sv-t" x="'+(l+pw+4)+'" y="'+(y+12)+'" font-size="10">'+v.toFixed(1).replace('.0','')+'</text>'});return s+'</svg>'}
+function finale(){G.done=true;const bonus=G.nc===0?2:0;G.score+=bonus;stat();
+ const cert=G.nc<=2?'ผ่านการรับรอง ISO 9001:2026':G.nc<=4?'ผ่านแบบมีเงื่อนไข ต้องแก้ข้อบกพร่องใน 90 วัน':'ไม่ผ่านการรับรอง';const broke=G.nc>=7;
+ const gr=broke?'เจ๊ง':G.score>=80?'A':G.score>=65?'B':G.score>=50?'C':G.score>=35?'D':'F',title=broke?'ลูกค้ายานยนต์ยกเลิกสัญญา!':{A:'ผู้ตรวจประเมินมือทอง',B:'ตาถึงเกือบทุกจุด',C:'พอรู้หลัก',D:'จำหลักสลับกัน',F:'เดินผ่านทุกจุด'}[gr];
+ const wrong=G.log.filter(x=>x.pp!==x.c.p);
+ try{QCLOG.report({score:G.score,grade:gr,detail:'ข้อบกพร่อง '+G.nc})}catch(_e){}
+ $('iBody').innerHTML='<p class="who">ผลการตรวจประเมินภายนอก</p><h2><span class="grade">'+gr+'</span>'+title+'</h2><div class="big">'+G.score+' / 100 คะแนน</div><p class="note">'+cert+' · ข้อบกพร่อง '+G.nc+' ข้อ · ระบุหลักการถูก '+G.idOk+'/14'+(bonus?' · โบนัสไม่มีข้อบกพร่อง +2':'')+'</p>'
+ +'<h3>สุขภาพของโรงงาน 7 หลักการ</h3><div class="fig">'+meterChart()+'</div>'
+ +(wrong.length?'<h3>ระบุหลักการผิด</h3><ul>'+wrong.map(x=>'<li>'+x.c.where+': '+x.c.t.slice(0,40)+'… → ข้อ '+PN[x.c.p]+' (คุณตอบ '+PN[x.pp]+')</li>').join('')+'</ul>':'<p>ระบุหลักการถูกทุกจุด</p>')
+ +'<h3>สรุปหัวข้อ 2.4</h3><ul><li>หลักการ 7 ประการเป็นรากฐานของ ISO 9001:2026 และอธิบายใน ISO 9000:2026</li><li>ข้อ 6 ตัดสินใจจากหลักฐานเชื่อมกับวิชานี้มากที่สุด เพราะเครื่องมือสถิติทุกชิ้นมีไว้ให้ตัดสินใจบนข้อมูล</li><li>หลายข้อตรงกับแนวคิดของ Deming: ขจัดความกลัว เลิกคำขวัญ เลิกซื้อจากราคาอย่างเดียว ปรับปรุงต่อเนื่อง</li><li>สิ่งที่ทำดีอยู่แล้วต้องรักษาและขยายผล ไม่ใช่สั่งเลิกเพื่อประหยัด</li></ul><button class="bb" id="again">เล่นอีกรอบ (ลำดับใหม่)</button>';
+ $('ovI').hidden=false;$('iBody').scrollTop=0;$('again').onclick=()=>{$('ovI').hidden=true;newGame()};$('go').textContent='เล่นอีกรอบ';$('go').disabled=false}
+$('help').onclick=()=>{$('hBody').innerHTML='<h2>หลักการบริหารคุณภาพ 7 ประการ</h2><p class="note">ตารางที่ 2.3 (ถ้อยคำของผู้เรียบเรียง)</p><table>'+[['1 มุ่งเน้นลูกค้า','เข้าใจและตอบสนองความต้องการของลูกค้าทั้งปัจจุบันและอนาคต'],['2 ภาวะผู้นำ','ผู้บริหารกำหนดทิศทางและสร้างสภาพแวดล้อมให้คนมุ่งสู่เป้าหมายคุณภาพ'],['3 การมีส่วนร่วมของบุคลากร','บุคลากรทุกระดับมีความสามารถ ได้รับมอบอำนาจ และมีส่วนร่วม'],['4 การบริหารเชิงกระบวนการ','จัดการกิจกรรมเป็นกระบวนการที่เชื่อมโยงกันเป็นระบบ'],['5 การปรับปรุง','มุ่งปรับปรุงอย่างต่อเนื่อง'],['6 ตัดสินใจจากหลักฐาน','ตัดสินใจจากการวิเคราะห์ข้อมูลและหลักฐาน'],['7 บริหารความสัมพันธ์','บริหารความสัมพันธ์กับผู้มีส่วนได้ส่วนเสีย เช่น ผู้ส่งมอบ']].map(([a,b])=>'<tr><td style="white-space:nowrap"><b>'+a+'</b></td><td>'+b+'</td></tr>').join('')+'</table>'
+ +'<h3>สัญลักษณ์บนจอ</h3><p>ป้ายแดง "ต้องแก้" = เหตุการณ์ที่ละเมิดหลักการ · ป้ายเขียว "ทำดีอยู่แล้ว" = แนวปฏิบัติที่ดี (ป้ายขึ้นหลังตอบข้อ 1) · ข้อบกพร่องค้าง = คำสั่งที่ผิด ผู้ตรวจประเมินจะพบ</p><h3>คะแนน</h3><p>14 จุด · ระบุหลักการ 4 · สั่งการ 3 · ไม่มีข้อบกพร่องโบนัส 2 · ข้อบกพร่อง ≤ 2 ผ่าน · 3–4 ผ่านแบบมีเงื่อนไข · ≥ 5 ไม่ผ่าน · ≥ 7 ลูกค้ายกเลิกสัญญา</p><button class="bb" id="hOk">กลับไปเดินตรวจ</button>';$('ovH').hidden=false;$('hOk').onclick=()=>{$('ovH').hidden=true}};
+$('iBody').innerHTML='<p class="who">บทที่ 2 · หัวข้อ 2.4 หลักการบริหารคุณภาพ 7 ประการ</p><h2>ผู้ตรวจประเมิน 7 หลักการ</h2><p>อีกสองสัปดาห์ผู้ตรวจประเมิน ISO 9001:2026 จะมาที่โรงกลึงเพลา เจ๊แอนพาคุณเดินตรวจภายในก่อน 14 จุดทั่วโรงงาน</p><ul><li>แต่ละจุดบอกว่าเหตุการณ์นี้เกี่ยวกับหลักการข้อไหน</li><li>แล้วสั่งการ บางจุดเป็นปัญหาที่ต้องแก้ บางจุดเป็นเรื่องดีที่ควรรักษาไว้</li><li>สั่งผิดจะกลายเป็นข้อบกพร่องตอนผู้ตรวจประเมินมาจริง</li></ul><p class="note">ข้อมูลและตัวละครสมมุติ · ตัวอย่างอิงตารางที่ 2.3 · กด ? ดูตาราง 7 หลักการ</p><button class="bb" id="iGo">เริ่มเดินตรวจ</button>';
+$('iGo').onclick=()=>{$('ovI').hidden=true;newGame()};
+window.__G=()=>G;
+}
+</script>
+</body>
+</html>

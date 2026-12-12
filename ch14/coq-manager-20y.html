@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>โรงงานเพลา 20 ปี</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600&family=Sarabun:wght@400;600&display=swap">
+<style>
+/* VOICE: โรงงานครอบครัวที่โตมา 20 ปี มีเสียงคนในโรงงานแซวผู้จัดการ ตัวเลขจริงจัง
+   IDEA: รายงานประจำปีของโรงงาน วางคู่กับโต๊ะผู้จัดการที่ตัดสินใจรายเดือน
+   PICTURE: กราฟต้นทุนคุณภาพ สลับดูรายเดือนของปีนี้ หรือรายปีตลอด 20 ปี พร้อมต้นทุนแฝงสีเทา
+   COLOUR and TYPE: กรมท่ากับส้มอิฐ P ฟ้า A เขียวหัวเป็ด IF ส้ม EF แดง แฝงเทา · Kanit Sarabun
+   LAYOUT: จอเดียว มาตรวัด กราฟ ผลเดือน เสียงในโรงงาน แผงตัดสินใจ ปุ่มผลิต/ข้ามไปสิ้นปี */
+:root{color-scheme:light dark;
+--bg:light-dark(#F6F4EE,#0F1A2B);--card:light-dark(#FFFFFF,#18263C);--ink:light-dark(#14263F,#EEF1F5);
+--soft:light-dark(#4A5A70,#AFC0D4);--line:light-dark(#DCD6C6,#2C3D57);--acc:light-dark(#B85A14,#F0A472);
+--navy:light-dark(#14263F,#2F5D8A);--ok:light-dark(#1B7A6C,#5FC2AE);--bad:light-dark(#A8323A,#F2818A);
+--cP:light-dark(#2F6FA8,#8DB3D6);--cA:light-dark(#1B7A6C,#5FC2AE);--cIF:light-dark(#D9822B,#F0A472);--cEF:light-dark(#A8323A,#F2818A);--cH:light-dark(#AEB6C1,#5B6B82);
+--bub:light-dark(#FFF4E6,#2E2416)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 'Sarabun',Tahoma,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:'Kanit',Tahoma,sans-serif;font-weight:500;margin:0}
+.app{height:100dvh;max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:5px;padding:8px 12px 6px}
+header{display:flex;align-items:center;gap:8px}
+header h1{font-size:17px;line-height:1.2;flex:1}
+.chip{font:500 13px 'Kanit',sans-serif;padding:3px 10px;border-radius:999px;background:var(--navy);color:#F6F4EE;white-space:nowrap}
+.ib{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 18px 'Kanit',sans-serif;cursor:pointer}
+.meters{display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;gap:5px}
+.mt{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px 7px 5px;font-size:11.5px;color:var(--soft);line-height:1.15}
+.mt b{display:block;font:500 15px 'Kanit',sans-serif;color:var(--ink);white-space:nowrap}
+.mt .bar{height:5px;border-radius:3px;background:var(--line);margin-top:2px;overflow:hidden}.mt .bar i{display:block;height:100%;border-radius:3px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:5px 8px}
+.chart{flex:1;min-height:84px;display:flex;flex-direction:column}
+.ct{display:flex;gap:6px;align-items:center;font-size:11.5px;color:var(--soft);flex-wrap:wrap}
+.ct i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:3px;vertical-align:-1px}
+.ct .sp{flex:1}
+.tg{height:26px;padding:0 9px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:12px 'Sarabun',sans-serif;cursor:pointer}
+.tg[aria-pressed=true]{background:var(--navy);color:#F6F4EE;border-color:var(--navy)}
+.fig{position:relative;flex:1}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.res{display:grid;grid-template-columns:repeat(4,1fr);gap:3px 4px}
+.res div{font-size:11.5px;color:var(--soft);line-height:1.15;border-left:4px solid var(--c,var(--line));padding-left:5px}
+.res b{display:block;font:500 14px 'Kanit',sans-serif;color:var(--ink);white-space:nowrap}
+.res .w2{grid-column:span 2}.res .w2 b{display:inline;margin-left:5px}
+.say{display:flex;gap:7px;align-items:flex-start;background:var(--bub);border-radius:12px;padding:5px 9px;font-size:13.5px;line-height:1.3;min-height:40px}
+.say b{font-family:'Kanit',sans-serif;font-weight:500;white-space:nowrap;color:var(--acc)}
+.dec h3{font-size:12.5px;color:var(--soft);margin:1px 0 3px;display:flex;gap:6px;align-items:center}
+.tag{font:600 11px 'Kanit',sans-serif;padding:0 6px;border-radius:6px;color:#FFFFFF}
+.tag.P{background:var(--cP)}.tag.A{background:var(--cA)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.t{position:relative;min-height:40px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);text-align:left;padding:3px 7px 5px;font:12px/1.2 'Sarabun',sans-serif;cursor:pointer;overflow:hidden}
+.t b{display:block;font:500 13px 'Kanit',sans-serif}
+.t .fr{position:absolute;left:0;bottom:0;height:3px;background:var(--cP)}
+.t[aria-pressed=true]{background:light-dark(#E6EEF6,#1F3550);border-color:var(--cP)}
+.t.a[aria-pressed=true]{background:light-dark(#DDF0EB,#173A36);border-color:var(--cA)}
+.stp{display:flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:10px;padding:2px 4px 2px 7px;font-size:12px;min-height:40px}
+.stp span{flex:1;line-height:1.2}.stp b{font:500 13px 'Kanit',sans-serif;display:block}
+.stp button{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 18px 'Kanit',sans-serif;cursor:pointer}
+.stp output{font:600 17px 'Kanit',sans-serif;width:16px;text-align:center}
+.bot{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center}
+.bot p{margin:0;font-size:12px;line-height:1.3;color:var(--soft)}
+.bot p b{color:var(--ink)}
+.go{height:46px;padding:0 12px;border-radius:14px;border:0;background:var(--acc);color:light-dark(#FFFFFF,#14263F);font:500 15px 'Kanit',sans-serif;cursor:pointer;white-space:nowrap}
+.go.y{background:var(--navy);color:#F6F4EE}
+.credit{margin:0;text-align:center;font-size:12px;color:var(--soft);line-height:1.2}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.ov{position:fixed;inset:0;background:rgba(10,18,30,.55);display:flex;align-items:center;justify-content:center;padding:12px;z-index:5}
+.ov[hidden]{display:none}
+.dlg{background:var(--bg);color:var(--ink);border-radius:18px;max-width:520px;width:100%;max-height:94dvh;overflow:auto;padding:16px 15px}
+.dlg h2{font-size:21px;line-height:1.15;margin-bottom:6px}
+.dlg h2.one{font-size:clamp(17px,5.4vw,21px);white-space:nowrap}
+.dlg h3{font-size:15px;margin:10px 0 2px}
+.dlg p,.dlg li{font-size:14.5px;margin:5px 0}
+.dlg ul{padding-left:20px;margin:6px 0}
+.who{font:500 14px 'Kanit',sans-serif;color:var(--acc)}
+.ch{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:9px 12px;margin-top:7px;cursor:pointer;font:14.5px/1.3 'Sarabun',sans-serif}
+.ch b{display:block;font:500 15.5px 'Kanit',sans-serif}
+.ch span{font-size:13px;color:var(--soft)}
+.ch[aria-pressed=true]{border:2px solid var(--acc);background:light-dark(#FFF4E6,#2E2416)}
+.dlg .b{width:100%;height:50px;border-radius:14px;border:0;background:var(--navy);color:#F6F4EE;font:500 17px 'Kanit',sans-serif;margin-top:10px;cursor:pointer}
+.dlg .b.alt{background:var(--acc);color:light-dark(#FFFFFF,#14263F)}
+.big{font:600 clamp(24px,7vw,34px)/1.1 'Kanit',sans-serif;color:var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:4px}
+td,th{padding:4px 4px;border-bottom:1px solid var(--line);text-align:left}
+th{font:500 12.5px 'Kanit',sans-serif;color:var(--soft)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.up{color:var(--ok)}.dn{color:var(--bad)}
+.note{font-size:12.5px;color:var(--soft)}
+.yfig{position:relative;height:120px;margin-top:6px}.yfig svg{position:absolute;inset:0;width:100%;height:100%}
+@media (max-height:700px){.say{min-height:34px;font-size:12.5px}.t,.stp{min-height:36px}.go{height:42px}}
+</style>
+<script src="../config.js"></script><script src="../games.js"></script><script src="../qc-log.js"></script>
+</head>
+<body>
+<div class="app">
+<header><h1>โรงงานเพลา 20 ปี</h1><span class="chip" id="mon"></span><button class="ib" id="help" aria-label="วิธีเล่น">?</button></header>
+<div class="meters" id="mtr"></div>
+<div class="card chart">
+<div class="ct"><span><i style="background:var(--cP)"></i>P</span><span><i style="background:var(--cA)"></i>A</span><span><i style="background:var(--cIF)"></i>IF</span><span><i style="background:var(--cEF)"></i>EF</span><span><i style="background:var(--cH)"></i>แฝง</span><span class="sp"></span><button class="tg" id="vM" aria-pressed="true">ปีนี้</button><button class="tg" id="vY" aria-pressed="false">20 ปี (% ยอดขาย)</button></div>
+<div class="fig"><svg id="ch" aria-label="กราฟต้นทุนคุณภาพ"></svg></div>
+</div>
+<div class="card"><div class="res" id="res"></div></div>
+<div class="say" id="say"></div>
+<div class="card dec">
+<h3><span class="tag P">P</span>ป้องกัน · ได้ผลน้อยลงทุกเดือน ต้องทบทวนเป็นระยะ</h3>
+<div class="grid" id="gP"></div>
+<h3><span class="tag A">A</span>ประเมิน · จ่ายทุกเดือนที่เปิด</h3>
+<div class="grid" id="gA"></div>
+</div>
+<div class="bot"><p id="pv"></p><button class="go" id="go">ผลิต 1 เดือน</button><button class="go y" id="goY">ข้ามไปสิ้นปี</button></div>
+<p class="credit">จัดทำโดย หลักสูตรครุศาสตร์เครื่องกล มทร.ธัญบุรี</p>
+</div>
+
+<div class="ov" id="ovI"><div class="dlg">
+<h2 class="one">รับช่วงดูแลโรงกลึงเพลา 20 ปี</h2>
+<p>ปีแรกของเสีย 6% เงินสด 1,000,000 บาท ถ้าเงินสดติดลบ โรงงานเจ๊ง เป้าหมายคือพาโรงงานรอดครบ 20 ปี และสร้างความมั่งคั่งให้มากที่สุด</p>
+<ul>
+<li><b>ทุกเดือน</b> เลือก P และ A แล้วกด "ผลิต 1 เดือน" หรือกด "ข้ามไปสิ้นปี" ให้ผลิตต่อด้วยค่าเดิม เกมจะหยุดเมื่อมีคนมาเคาะประตู</li>
+<li><b>ทุกสิ้นปี</b> มีรายงานประจำปี และเลือกลงทุนใหญ่ได้ เช่น เครื่องจักรใหม่ ขยายโรงงาน ISO 9001 Six Sigma และ Quality 4.0 (เปิดให้ซื้อตามยุค)</li>
+<li><b>ระยะยาว</b> การป้องกันได้ผลน้อยลงเมื่อเวลาผ่านไป (คนลืม ระบบย่อหย่อน) เครื่องจักรแก่ลง ค่าแรงขึ้นทุกปี และลูกค้ายอมรับของเสียหลุดได้น้อยลงเรื่อย ๆ (2% → 1% → 0.5% → 0.2%)</li>
+<li><b>IF</b> ชิ้นละ 80 บาท · <b>EF</b> ชิ้นละ 400 บาท และค่าปรับถ้าหลุดเกินเกณฑ์ลูกค้า · <b>ต้นทุนแฝง</b> (สีเทา) คือกำไรที่หายเพราะลูกค้าสั่งน้อยลง</li>
+</ul>
+<p class="note">ตัวเลขทั้งหมดเป็นข้อมูลสมมุติเพื่อการเรียน</p>
+<button class="b" id="iok">รับตำแหน่ง</button>
+</div></div>
+<div class="ov" id="ovEv" hidden><div class="dlg" id="evBody"></div></div>
+<div class="ov" id="ovR" hidden><div class="dlg" id="rBody"></div></div>
+
+<script>
+{
+const D0=0.06,CIF=80,CEF=400;
+const PREV=[{k:'spc',n:'อบรม SPC',c:40000,lag:2,f:0.75,dec:1.5},{k:'py',n:'จิ๊ก Poka-Yoke',c:60000,lag:1,f:0.65,dec:0.8},{k:'fmea',n:'FMEA และแผนควบคุม',c:30000,lag:2,f:0.8,dec:1.5},{k:'sup',n:'พัฒนาผู้ส่งมอบ',c:25000,lag:1,f:0.9,dec:1.2}];
+const BIG=[
+ {k:'mach',n:'ซื้อเครื่องกลึง CNC ใหม่',c:1200000,y:2,h:'สภาพเครื่องกลับเป็น 100 และอายุเครื่องเริ่มนับใหม่ (เงินลงทุน ไม่นับใน COQ)',rep:true},
+ {k:'exp',n:'ขยายโรงงาน',c:1500000,y:2,h:'กำลังผลิตเพิ่ม 5,000 ชิ้นต่อเดือน ค่าใช้จ่ายคงที่เพิ่ม 70,000 ต่อเดือน (เงินลงทุน)',rep:true},
+ {k:'iso',n:'ขอรับรอง ISO 9001',c:200000,y:2,h:'P · ชื่อเสียงเพิ่ม ลูกค้าใหม่เพิ่ม 15% ต้องตรวจติดตามปีละ 60,000 (A) และต้องมีสอบเทียบกับ FMEA ที่ยังได้ผลอยู่'},
+ {k:'ai',n:'กล้อง AI ตรวจเพลา',c:150000,y:4,h:'A · จับของเสียได้มากขึ้นถาวร ไม่ลดของเสียที่เกิด'},
+ {k:'six',n:'โครงการ Six Sigma',c:300000,y:6,h:'P · ของเสียลด 30% ได้ผลลดลงช้า ๆ ทบทวนได้'},
+ {k:'q40',n:'Quality 4.0 เซนเซอร์ทั้งโรงงาน',c:500000,y:11,h:'P · ของเสียลด 15% จับได้มากขึ้น เครื่องทรุดช้าลงครึ่งหนึ่ง ไม่พังกะทันหัน'}];
+const $=id=>document.getElementById(id);
+const fm=v=>Math.round(v).toLocaleString('th-TH');
+const fM=v=>Math.abs(v)>=1e6?(v/1e6).toLocaleString('th-TH',{maximumFractionDigits:2})+' ล้าน':fm(v);
+const pc=v=>(v*100).toLocaleString('th-TH',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+let G,view='m';
+const yr=s=>Math.floor((s.m-1)/12)+1, mo=s=>(s.m-1)%12+1;
+const infl=(s,r)=>Math.pow(1+r,yr(s)-1);
+const limit=s=>{const y=yr(s);return y<5?0.02:y<10?0.01:y<15?0.005:0.002};
+const boss=s=>yr(s)>=15?'น้องต้น หัวหน้ากะ':'พี่สมชาย';
+const active=(s,k)=>{const o=PREV.find(x=>x.k===k);return s.buy[k]!==undefined&&s.m>=s.buy[k]+o.lag&&s.fr[k]>0};
+function add(s,c,v){s.ex[c]=(s.ex[c]||0)+v}
+
+const EV=[
+ {who:'ฝ่ายขาย',t:'ลูกค้าขอเพิ่มยอดด่วน 30%',x:'ลูกค้าโทรมาตอนตีห้า ขอเพลาเพิ่ม 30% เดือนนี้ ต้องทำโอทีทั้งเดือน',
+  ch:[{l:'รับงาน เงินมาก่อน',h:'ยอดขายเพิ่ม 30% ถ้ากำลังผลิตพอ · ขวัญลด · ของเสียเพิ่มเดือนนี้',f:s=>{s.ev.orders*=1.3;s.ev.def*=1.3;s.mor-=10;return'พนักงานทำโอทีจนตาเป็นแพนด้า'}},
+      {l:'ปฏิเสธอย่างสุภาพ',h:'ชื่อเสียงลดนิดหน่อย',f:s=>{s.rep-=4;return'ลูกค้าส่งสติกเกอร์หน้าบึ้งมาในไลน์'}}]},
+ {who:'ฝ่ายจัดซื้อ',t:'เหล็กเจ้าใหม่ถูกกว่า 10%',x:'เซลส์ใส่สูทสีทองมาเสนอเหล็กถูกกว่าเดิม 10% "คุณภาพเหมือนกันเป๊ะครับเฮีย"',
+  ch:[{l:'ซื้อ ประหยัดไว้ก่อน',h:'ต้นทุนผลิตลด 3 บาท/ชิ้น 3 เดือน · วัตถุดิบอาจแย่',f:s=>{s.cheap=s.m+2;return'เหล็กมาถึงแล้ว ผิวดูแปลก ๆ (ตรวจรับวัตถุดิบหรือพัฒนาผู้ส่งมอบช่วยได้)'}},
+      {l:'ไม่ซื้อ',h:'ไม่มีผล',f:s=>'เซลส์สูททองเดินจากไปพร้อมรอยยิ้มเจ้าเล่ห์'}]},
+ {who:'boss',t:'โรงอาหารปิดซ่อม พนักงานหิวข้าว',x:'"นายครับ โรงอาหารปิดทั้งเดือน น้อง ๆ หิวจนเริ่มวัดเพลาเป็นหน่วยข้าวมันไก่แล้วครับ"',
+  ch:[{l:'สั่งข้าวกล่องให้ทั้งโรงงาน',h:'จ่าย 15,000 · ขวัญเพิ่ม',f:s=>{add(s,'O',15000);s.mor+=12;return'ทุกคนอิ่มแปล้ หัวหน้ากะแอบเก็บไข่ดาวไปสองฟอง'}},
+      {l:'ให้อดทนไปก่อน',h:'ขวัญลดมาก',f:s=>{s.mor-=15;return'เสียงท้องร้องดังกว่าเสียงเครื่องกลึง'}}]},
+ {who:'ฝ่ายขาย',t:'ลูกค้ายานยนต์มาตรวจประเมินระบบ',x:'เขาจะขอดูใบสอบเทียบ FMEA และหลักฐานการอบรม',
+  ch:[{l:'รับตรวจตามจริง',h:'ผ่านถ้ามีระบบจริง 2 ใน 3 (สอบเทียบ · FMEA · อบรม SPC)',f:s=>audit(s,false)},
+      {l:'ปั่นเอกสารข้ามคืน',h:'โอที 20,000 · ขวัญลด · ผ่านง่ายขึ้นแต่เสี่ยงโดนจับ',f:s=>{add(s,'O',20000);s.mor-=10;return audit(s,true)}}]},
+ {who:'boss',t:'เครื่องกลึงมีเสียงแปลก ๆ',x:'"เครื่องเบอร์ 3 ร้องเหมือนแมวโดนเหยียบหางครับ ซ่อมไหม หรือเปิดเพลงกลบ"',
+  ch:[{l:'ซ่อมเลย',h:'30,000 (P) · สภาพเครื่องดีขึ้น',f:s=>{add(s,'P',30000);s.mach+=20;return'เปลี่ยนลูกปืนแล้ว เครื่องเงียบจนคิดถึงเสียงแมว'}},
+      {l:'เปิดเพลงกลบ',h:'สภาพเครื่องทรุด',f:s=>{s.mach-=20;return'เปิดลูกทุ่งดังลั่น เครื่องยังร้องอยู่แต่ฟังไม่ออกแล้ว'}}]},
+ {who:'boss',t:'ขอตั้งกลุ่มคิวซี',x:'"น้อง ๆ อยากรวมกลุ่มหาสาเหตุของเสียกันเอง ขอแค่ห้องประชุมกับขนม"',cond:s=>!s.qc,
+  ch:[{l:'อนุมัติ',h:'10,000 (P) · ขวัญเพิ่ม · ของเสียลดถาวร',f:s=>{add(s,'P',10000);s.mor+=10;s.qc=true;return'กลุ่มคิวซี "เพลาตรงใจ" ก่อตั้งแล้ว'}},
+      {l:'ไม่อนุมัติ',h:'ขวัญลดเล็กน้อย',f:s=>{s.mor-=5;return'น้อง ๆ ถอนหายใจพร้อมกันเป็นจังหวะ'}}]},
+ {who:'ฝ่ายบุคคล',t:'ผู้ตรวจฝีมือดีถูกโรงงานข้าง ๆ ซื้อตัว',x:'ผู้ตรวจคนเก่งที่สุดได้ข้อเสนอเงินเดือนสูงกว่า',cond:s=>s.ins>0,
+  ch:[{l:'ขึ้นเงินเดือนให้',h:'A เพิ่ม 4,000/เดือน ตลอดไป',f:s=>{s.raise+=4000;return'เขาอยู่ต่อ และสัญญาว่าจะจ้องเพลาให้ถี่กว่าเดิม'}},
+      {l:'ปล่อยไป',h:'ผู้ตรวจลด 1 คน · ขวัญลด',f:s=>{s.ins--;s.mor-=5;return'งานเลี้ยงส่งมีแต่น้ำแข็งเปล่า'}}]},
+ {who:'boss',t:'เจอเพลาเสียค้างในโกดัง 300 ชิ้น',x:'"ส่งรวมไปกับล็อตลูกค้าเลยไหมครับ ไม่มีใครรู้หรอก"',
+  ch:[{l:'ส่งไปเลย',h:'ไม่เสียเงินตอนนี้ แต่...',f:s=>{if(Math.random()<0.6){add(s,'EF',150000);s.rep-=15;return'ลูกค้ารู้! เคลม 150,000 ชื่อเสียงดิ่ง (ราคาของความไม่สอดคล้องแพงที่สุด)'}s.rep-=3;return'รอดตัวไปเดือนนี้... แต่ลูกค้าเริ่มสงสัย'}},
+      {l:'คัดทิ้งเป็นเศษเหล็ก',h:'IF 24,000',f:s=>{add(s,'IF',24000);return'ลูกค้าไม่เคยรู้ว่าเราช่วยชีวิตเขาไว้'}}]},
+ {who:'boss',t:'ฝนตกหนัก หลังคารั่วใส่เครื่อง',x:'"น้ำหยดใส่เครื่องเบอร์ 2 ครับ ตอนนี้เอาหม้อหุงข้าวไปรองไว้ก่อน"',
+  ch:[{l:'ซ่อมหลังคา',h:'25,000 (P)',f:s=>{add(s,'P',25000);return'หม้อหุงข้าวกลับคืนสู่โรงอาหาร'}},
+      {l:'ใช้หม้อรองต่อไป',h:'สภาพเครื่องทรุด',f:s=>{s.mach-=15;return'เครื่องเริ่มขึ้นสนิม หม้อก็ขึ้นสนิม'}}]},
+ {who:'ซีอีโอบริษัทแม่',t:'ซีอีโอโทรมาถามเรื่องของเสีย',x:'"ผมเห็นตัวเลขแล้วความดันขึ้น คุณจะจัดการยังไง"',
+  ch:[{l:'หาคนผิดมาลงโทษ',h:'ขวัญลดมาก',f:s=>{s.mor-=15;return'ทุกคนกลัว เริ่มซ่อนของเสียใต้โต๊ะ (Deming ข้อ 8: ขจัดความกลัว)'}},
+      {l:'ขอบคุณทีม ชวนทำ PDCA',h:'ขวัญเพิ่ม · ของเสียลดเล็กน้อยถาวร',f:s=>{s.mor+=8;s.pdca=true;return'แผน PDCA ติดเต็มผนัง ซีอีโอความดันลด 10 หน่วย'}}]},
+ {who:'boss',t:'ช่างฝีมือดีที่สุดจะเกษียณ',x:'"ลุงเปี๊ยกจะเกษียณเดือนหน้า ความรู้ทั้งหมดอยู่ในหัวแกคนเดียวครับ"',cond:s=>yr(s)>=3,
+  ch:[{l:'จัดถ่ายทอดความรู้ทำคู่มือ',h:'20,000 (P) · การอบรม SPC กลับมาสดใหม่',f:s=>{add(s,'P',20000);if(s.buy.spc!==undefined)s.fr.spc=100;s.mor+=5;return'ได้คู่มือ 80 หน้า ลายมือลุงอ่านยากแต่มีค่ามาก'}},
+      {l:'ปล่อยไปตามธรรมชาติ',h:'ผลการอบรมลดลง',f:s=>{s.fr.spc=Math.max(0,s.fr.spc-30);return'ลุงเปี๊ยกไปพร้อมเคล็ดลับที่ไม่มีใครรู้'}}]},
+ {who:'ฝ่ายวิศวกรรม',t:'ลูกค้าเปลี่ยนแบบเพลารุ่นใหม่',x:'ลูกค้าส่งแบบใหม่มา ร่องลิ่มเปลี่ยน พิกัดแคบลง',
+  ch:[{l:'ทำ FMEA และแผนควบคุมใหม่',h:'20,000 (P)',f:s=>{add(s,'P',20000);if(s.buy.fmea!==undefined)s.fr.fmea=100;else s.ev.def*=1.1;return'ทีมนั่งทำ FMEA จนดึก แต่ได้ของที่ใช้ได้จริง'}},
+      {l:'ใช้วิธีผลิตเดิมไปก่อน',h:'ของเสียเพิ่มเดือนนี้ · FMEA เดิมใช้ไม่ได้',f:s=>{s.ev.def*=1.4;s.fr.fmea=Math.max(0,s.fr.fmea-40);return'เพลารุ่นใหม่ร่องลิ่มเบี้ยวไปหลายล็อต'}}]},
+ {who:'ฝ่ายบุคคล',t:'รับพนักงานใหม่ 20 คน',x:'งานเยอะขึ้น รับพนักงานใหม่มา 20 คน ยังจับไมโครมิเตอร์กลับด้านอยู่',
+  ch:[{l:'อบรมก่อนเข้างาน',h:'25,000 (P)',f:s=>{add(s,'P',25000);return'น้องใหม่วัดเพลาเป็นแล้ว หนึ่งคนยังเรียกไมโครมิเตอร์ว่าคีมหนีบ'}},
+      {l:'ให้เรียนจากงานจริง',h:'ของเสียเพิ่มเดือนนี้ · ผลการอบรม SPC ลดลง',f:s=>{s.ev.def*=1.25;s.fr.spc=Math.max(0,s.fr.spc-25);return'เรียนจากงานจริง... และของเสียจริง'}}]},
+ {who:'ข่าวด่วน',t:'น้ำท่วมนิคมอุตสาหกรรม',x:'น้ำมาเร็วมาก ต้องตัดสินใจภายในคืนนี้',cond:s=>yr(s)>=3,
+  ch:[{l:'ยกเครื่องหนีน้ำ',h:'จ่าย 40,000 · ผลิตได้น้อยลงเดือนนี้',f:s=>{add(s,'O',40000);s.ev.orders*=0.7;return'เครื่องรอด ทุกคนเปียกแต่ยิ้มได้'}},
+      {l:'เสี่ยงดวง ไม่ยก',h:'อาจเสียหายหนัก',f:s=>{s.ev.orders*=0.5;s.mach-=35;return'น้ำเข้าเครื่อง สภาพเครื่องดิ่ง ผลิตได้ครึ่งเดียว'}}]},
+ {who:'ฝ่ายขาย',t:'ลูกค้าขอข้อมูล Cpk ก่อนให้งานใหญ่',x:'ลูกค้ารายใหญ่จะให้งานเพิ่ม ถ้าพิสูจน์ได้ว่า Cpk ไม่ต่ำกว่า 1.33',cond:s=>yr(s)>=3,
+  ch:[{l:'ส่งข้อมูลจริง',h:'ผ่านถ้าของเสียที่เกิดต่ำกว่า 1.5%',f:s=>{if(s.lastD<0.015){s.demand*=1.08;s.rep+=6;return'ผ่าน! ลูกค้าให้งานเพิ่มถาวร 8%'}s.rep-=4;return'ไม่ผ่าน ลูกค้าบอกว่า "กลับไปปรับกระบวนการก่อนนะครับ"'}},
+      {l:'ขอเลื่อนไปก่อน',h:'ไม่มีผล',f:s=>'ลูกค้าบอกว่า "ได้ครับ" ด้วยน้ำเสียงที่ไม่ได้แปลว่าได้'}]}];
+
+function audit(s,fake){const sc=(s.cal?1:0)+(active(s,'fmea')&&s.fr.fmea>40?1:0)+(active(s,'spc')&&s.fr.spc>40?1:0);
+ if(sc>=2){s.rep+=10;s.ev.orders*=1.1;return'ผ่านการตรวจประเมิน! ลูกค้าสั่งเพิ่มเดือนนี้ ชื่อเสียงขึ้น'}
+ if(fake&&sc>=1){s.rep+=4;return'ผ่านแบบหวุดหวิด ผู้ตรวจทักว่า "เอกสารหมึกยังไม่แห้งเลยนะครับ"'}
+ s.rep-=12;return fake?'โดนจับได้! ใบสอบเทียบลงวันที่พรุ่งนี้':'ไม่ผ่าน ลูกค้าบอกว่า "ระบบมีแต่ชื่อ"'}
+
+function fresh(){return{m:1,cash:1000000,rep:70,mor:60,mach:70,age:36,cap:10000,demand:10000,fixAdd:0,buy:{},fr:{spc:0,py:0,fmea:0,sup:0,six:0},pend:{},big:{},pm:false,ins:0,mat:false,cal:false,qc:false,pdca:false,raise:0,cheap:0,
+ deck:[],ev:{orders:1,def:1},ex:{},hist:[],years:[],log:[],lastD:D0,over:false}}
+
+function month(s){
+ const m=s.m,y=yr(s),pr=100*infl(s,0.015),vc=55*infl(s,0.02)-(s.cheap>=m?3:0),fix=180000*infl(s,0.03)+s.fixAdd,wage=infl(s,0.03);
+ const want=s.demand*(s.big.iso?1.15:1),dem=want*cl(0.5+s.rep/140,0.5,1.2)*s.ev.orders,orders=Math.round(Math.min(dem,s.cap));
+ let d=D0;PREV.forEach(o=>{if(active(s,o.k))d*=1-(1-o.f)*s.fr[o.k]/100});
+ if(s.big.six)d*=1-0.3*s.fr.six/100;if(s.big.q40)d*=0.85;if(s.big.iso)d*=0.95;
+ if(s.mat)d*=0.88;if(s.qc)d*=0.93;if(s.pdca)d*=0.95;
+ d*=1+(70-s.mach)/80;d*=1+(60-s.mor)/150;d*=s.ev.def;if(s.cheap>=m)d*=(s.mat||active(s,'sup'))?1.08:1.3;
+ d=cl(d,0.0005,0.3);
+ let q=(1-0.9*Math.pow(0.6,s.ins))*(s.cal?1:0.85);if(s.big.ai)q=1-(1-q)*0.5;if(s.big.q40)q=1-(1-q)*0.6;
+ const D=orders*d,C=D*q,E=D-C,er=E/orders,pen=er>limit(s)?100000*wage:0;
+ let P=PREV.reduce((a,o)=>a+(s.buy[o.k]===m?o.c*wage:0)+(s.rf&&s.rf[o.k]?o.c*0.6*wage:0),0)+(s.pm?15000*wage:0)+(s.ex.P||0);
+ const A=(s.ins*18000+(s.ins>0?s.raise:0))*wage+(s.mat?10000*wage:0)+(s.cal?5000*wage:0)+(s.ex.A||0);
+ let IF=C*CIF+(s.ex.IF||0),EF=E*CEF+pen+(s.ex.EF||0),brk=false;
+ if(s.mach<25&&!s.big.q40){IF+=80000*wage;brk=true}
+ const mg=pr-vc,hid=Math.max(0,Math.min(want,s.cap)-orders)*mg,O=s.ex.O||0,coq=P+A+IF+EF;
+ return{m,y,orders,d,q,D,C,E,er,pen,P,A,IF,EF,coq,hid,O,brk,sales:orders*pr,profit:orders*mg-fix-coq-O,capped:dem>s.cap}}
+
+function after(s,r){
+ s.cash+=r.profit;s.lastD=r.d;
+ s.rep+=r.er<limit(s)/4?3:r.er<limit(s)/2?1.5:r.er<limit(s)?-0.5:-Math.min(12,r.er/limit(s)*3);if(r.pen)s.rep-=5;s.rep+=(60-s.rep)*0.04;
+ s.age++;const mx=cl(100-(s.age-36)/2.4,40,100);
+ s.mach+=s.pm?4:-5*(s.big.q40?0.5:1);s.mach=Math.min(s.mach,mx);if(r.brk)s.mach=50;
+ s.mor+=(60-s.mor)*0.1;
+ PREV.forEach(o=>{if(s.buy[o.k]!==undefined&&s.m>=s.buy[o.k]+o.lag)s.fr[o.k]=Math.max(0,s.fr[o.k]-o.dec)});if(s.big.six)s.fr.six=Math.max(0,s.fr.six-1.2);
+ s.rep=cl(s.rep,0,100);s.mor=cl(s.mor,0,100);s.mach=cl(s.mach,0,100);
+ s.ev={orders:1,def:1};s.ex={};s.rf={};
+}
+
+function talk(s,r){
+ const L=[],B=boss(s);
+ if(r.brk)L.push([B,'เครื่องเบอร์ 3 ดับไปเลยครับ ค่าซ่อมลงบัญชี IF (บอกแล้วให้ทำ PM)']);
+ if(s.cash<200000)L.push(['ฝ่ายบัญชี','เงินเหลือพอซื้อหมูกระทะเลี้ยงโรงงานอีกมื้อเดียว 555 โรงงานจะเจ๊งแล้วนาย!']);
+ if(r.pen)L.push(['ฝ่ายขาย','ลูกค้าส่งใบปรับมา หน้าตาเหมือนบิลค่าไฟหน้าร้อน (เกณฑ์ตอนนี้ห้ามหลุดเกิน '+pc(limit(s))+')']);
+ if(s.rep<40)L.push(['ฝ่ายขาย','ตลาดเริ่มเรียกเราว่า "โรงงานเพลางอ" แล้วครับ']);
+ if(s.mach<40)L.push([B,'เครื่องกลึงสั่นจนกาแฟบนโต๊ะกระฉอก มันอยากได้ PM แล้วครับ']);
+ if(s.age>150&&s.mach<70)L.push([B,'เครื่องนี้อายุมากกว่าน้องใหม่บางคนแล้วนะครับ']);
+ if(s.mor<35)L.push([B,'น้อง ๆ แอบเปิดหางานในกลุ่มไลน์กันแล้วครับ']);
+ if(r.capped)L.push(['ฝ่ายขาย','ออร์เดอร์ล้นจนผลิตไม่ทัน ลูกค้าต่อคิวยาวเหมือนร้านดัง ขยายโรงงานไหมครับ']);
+ PREV.forEach(o=>{if(s.buy[o.k]!==undefined&&s.fr[o.k]<35&&s.fr[o.k]>0)L.push([B,o.n+' เริ่มย่อหย่อนแล้วครับ น้อง ๆ ลืมกันหมด ทบทวนหน่อยไหม'])});
+ if(s.ins>=3)L.push(['ลุงยาม','เห็นผู้ตรวจ 3 คนยืนจ้องเพลาเส้นเดียวกัน นึกว่ามุงดูหวย']);
+ if(r.profit<0)L.push(['ฝ่ายบัญชี','เดือนนี้ขาดทุน '+fm(-r.profit)+' ขอเบิกปากกาแดงเพิ่มอีกด้ามนะคะ']);
+ if(r.d<0.01)L.push([B,'ของเสียน้อยจนถังเศษเหล็กเหงา ต้องเอาตุ๊กตาไปใส่แทน']);
+ if(r.profit>300000)L.push(['ฝ่ายบัญชี','กำไรเดือนนี้ '+fm(r.profit)+' ขอซื้อเก้าอี้ใหม่ได้ไหมคะ ตัวเก่าขาโยกมาหลายปีแล้ว']);
+ if(!L.length)L.push(['ลุงยาม','วันนี้โรงงานสงบดี มีแค่แมวมานอนบนเครื่องกลึง']);
+ return L[0];
+}
+
+function meter(l,v,txt,c){return'<div class="mt">'+l+'<b>'+txt+'</b><div class="bar"><i style="width:'+cl(v,0,100)+'%;background:var('+c+')"></i></div></div>'}
+function render(){
+ const s=G;$('mon').textContent=s.over?'จบเกม':'ปี '+yr(s)+' · เดือน '+mo(s);
+ $('mtr').innerHTML=meter('เงินสด',s.cash/50000,fM(s.cash),s.cash<200000?'--bad':'--ok')+meter('ชื่อเสียง',s.rep,Math.round(s.rep),s.rep<40?'--bad':'--cP')+meter('ขวัญกำลังใจ',s.mor,Math.round(s.mor),s.mor<35?'--bad':'--acc')+meter('สภาพเครื่อง',s.mach,Math.round(s.mach),s.mach<40?'--bad':'--cA');
+ const w=infl(s,0.03);
+ $('gP').innerHTML=PREV.map(o=>{const b=s.buy[o.k],p=!!s.pend[o.k];
+  if(b===undefined)return'<button class="t" data-o="'+o.k+'" aria-pressed="'+p+'"><b>'+o.n+'</b>'+fm(o.c*w)+' · '+(p?'เลือกซื้อเดือนนี้':'รอ '+o.lag+' เดือน')+'</button>';
+  if(s.m<b+o.lag)return'<button class="t" disabled><b>'+o.n+'</b>ซื้อแล้ว · มีผลเดือนหน้า</button>';
+  return'<button class="t" data-o="'+o.k+'" aria-pressed="'+p+'"><b>'+o.n+'</b>ได้ผล '+Math.round(s.fr[o.k])+'% · '+(p?'เลือกทบทวน':'ทบทวน '+fm(o.c*0.6*w))+'<i class="fr" style="width:'+s.fr[o.k]+'%"></i></button>'}).join('')
+  +'<button class="t" data-a="pm" aria-pressed="'+s.pm+'" style="grid-column:1/-1"><b>บำรุงรักษาเชิงป้องกัน (PM)</b>'+fm(15000*w)+'/เดือน · '+(s.pm?'เปิดอยู่':'ปิดอยู่ เครื่องทรุดทุกเดือน')+'</button>';
+ $('gA').innerHTML='<div class="stp" style="grid-column:1/-1"><span><b>ผู้ตรวจขั้นสุดท้าย</b>'+fm((18000+s.raise)*w)+'/คน'+(s.big.ai?' · มีกล้อง AI':'')+(s.big.q40?' · มีเซนเซอร์ 4.0':'')+'</span><button data-i="-1" aria-label="ลดผู้ตรวจ">−</button><output>'+s.ins+'</output><button data-i="1" aria-label="เพิ่มผู้ตรวจ">+</button></div>'
+  +'<button class="t a" data-a="mat" aria-pressed="'+s.mat+'"><b>ตรวจรับวัตถุดิบ</b>'+fm(10000*w)+'/เดือน · '+(s.mat?'เปิด':'ปิด')+'</button>'
+  +'<button class="t a" data-a="cal" aria-pressed="'+s.cal+'"><b>สอบเทียบเครื่องมือวัด</b>'+fm(5000*w)+'/เดือน · '+(s.cal?'เปิด':'ปิด')+'</button>';
+ const lr=s.hist[s.hist.length-1];$('pv').innerHTML='หลุดถึงลูกค้า <b>'+(lr?fm(lr.er*1e6):'–')+'</b> ppm<br>เกณฑ์ลูกค้า ≤ <b>'+fm(limit(s)*1e6)+'</b> ppm';
+ $('go').disabled=$('goY').disabled=s.over;
+ const r=s.hist[s.hist.length-1],tl=(l,v,c)=>'<div style="--c:var('+c+')">'+l+'<b>'+fm(v)+'</b></div>';
+ $('res').innerHTML=r?tl('P',r.P,'--cP')+tl('A',r.A,'--cA')+tl('IF',r.IF,'--cIF')+tl('EF',r.EF,'--cEF')
+  +'<div class="w2" style="--c:var(--navy)">COQ<b>'+fm(r.coq)+'</b> ('+pc(r.coq/r.sales)+')</div><div class="w2" style="--c:var('+(r.profit<0?'--bad':'--ok')+')">กำไร<b>'+fm(r.profit)+'</b></div>'
+  :tl('P',0,'--cP')+tl('A',0,'--cA')+tl('IF',0,'--cIF')+tl('EF',0,'--cEF')+'<div class="w2" style="--c:var(--navy)">COQ<b>–</b></div><div class="w2">กำไร<b>–</b></div>';
+ $('say').innerHTML='<b>'+s.say[0]+':</b><span>'+s.say[1]+'</span>';
+ $('vM').setAttribute('aria-pressed',view==='m');$('vY').setAttribute('aria-pressed',view==='y');
+ draw();
+}
+
+function bars(svg,items,lbls,mx,fmtY,hl,nt){
+ const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+ const L=36,R=4,T=4,B=14,pw=W-L-R,ph=H-T-B,n=lbls.length,Y=v=>T+ph*(1-v/mx),bw=pw/n;
+ let s='';nt=nt||4;for(let i=0;i<=nt;i++){const v=mx*i/nt;s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--line)"/><text x="'+(L-4)+'" y="'+(Y(v)+4)+'" font-size="10" text-anchor="end" fill="var(--soft)" font-family="Sarabun">'+fmtY(v)+'</text>'}
+ items.forEach((r,i)=>{if(!r)return;let y0=0;const x=L+bw*i+bw*0.15,w=bw*0.7;
+  [['P','--cP'],['A','--cA'],['IF','--cIF'],['EF','--cEF'],['hid','--cH']].forEach(([k,c])=>{const v=Math.min(r[k],mx-y0);if(v<=0)return;s+='<rect x="'+x+'" y="'+Y(y0+v)+'" width="'+w+'" height="'+(Y(y0)-Y(y0+v))+'" fill="var('+c+')"/>';y0+=v})});
+ lbls.forEach((l,i)=>{if(n>12&&i%2&&i!==hl)return;s+='<text x="'+(L+bw*(i+0.5))+'" y="'+(H-2)+'" font-size="10" text-anchor="middle" fill="'+(i===hl?'var(--acc)':'var(--soft)')+'" font-family="Sarabun">'+l+'</text>'});
+ svg.innerHTML=s;
+}
+function draw(){
+ const s=G,svg=$('ch');
+ if(view==='m'){const y=Math.min(yr(s),20),items=Array.from({length:12},(_,i)=>s.hist.find(r=>r.y===y&&(r.m-1)%12===i));
+  let mx=200000;items.forEach(r=>{if(r)mx=Math.max(mx,r.coq+r.hid)});mx=Math.ceil(mx/100000)*100000;
+  const nt=mx/100000;bars(svg,items,Array.from({length:12},(_,i)=>i+1),mx,v=>Math.round(v/1000)+'k',s.over?-1:mo(s)-1,nt>6?nt/2:nt)}
+ else{const items=Array.from({length:20},(_,i)=>{const y=s.years[i];if(!y)return null;const S=y.sales;return{P:y.P/S,A:y.A/S,IF:y.IF/S,EF:y.EF/S,hid:y.hid/S}});
+  let mx=0.3;items.forEach(r=>{if(r)mx=Math.max(mx,r.P+r.A+r.IF+r.EF+r.hid)});mx=Math.ceil(mx*10)/10;
+  bars(svg,items,Array.from({length:20},(_,i)=>i+1),mx,v=>Math.round(v*100)+'%',yr(s)-1,Math.round(mx*10))}
+}
+
+function pickEvent(s){
+ if(s.m<2||Math.random()>0.32)return null;
+ for(let t=0;t<EV.length*2;t++){if(!s.deck.length)s.deck=EV.map((_,i)=>i).sort(()=>Math.random()-0.5);const e=EV[s.deck.shift()];if(!e.cond||e.cond(s))return e}
+ return null}
+function showEvent(e,then){
+ const s=G,who=e.who==='boss'?boss(s):e.who;
+ $('evBody').innerHTML='<p class="who">'+who+' เคาะประตูห้องคุณ · ปี '+yr(s)+' เดือน '+mo(s)+'</p><h2>'+e.t+'</h2><p>'+e.x+'</p>'+e.ch.map((c,i)=>'<button class="ch" data-c="'+i+'"><b>'+c.l+'</b><span>'+c.h+'</span></button>').join('');
+ $('ovEv').hidden=false;
+ $('evBody').onclick=ev=>{const b=ev.target.closest('[data-c]');if(!b)return;const c=e.ch[+b.dataset.c],msg=c.f(s);
+  s.rep=cl(s.rep,0,100);s.mor=cl(s.mor,0,100);s.mach=cl(s.mach,0,100);s.log.push('ปี '+yr(s)+': '+e.t+' → '+c.l);render();
+  $('evBody').onclick=null;$('evBody').innerHTML='<p class="who">'+who+'</p><h2>'+c.l+'</h2><p>'+msg+'</p><button class="b" id="evOk">กลับไปทำงาน</button>';
+  $('evOk').onclick=()=>{$('ovEv').hidden=true;if(then)then()}};
+}
+
+function step(){
+ const s=G;if(s.over)return'stop';
+ s.rf={};PREV.forEach(o=>{if(!s.pend[o.k])return;if(s.buy[o.k]===undefined)s.buy[o.k]=s.m;else s.rf[o.k]=true;s.fr[o.k]=100});
+ const r=month(s);
+ s.pend={};s.hist.push(r);after(s,r);s.say=talk(s,r);
+ if(s.cash<0){s.over=true;s.dead=r.y;render();setTimeout(finalReport,500);return'stop'}
+ const endYear=r.m%12===0;s.m++;
+ if(endYear){render();yearReport(r.y);return'stop'}
+ render();
+ const e=pickEvent(s);if(e){showEvent(e);return'stop'}
+ return'go';
+}
+function runYear(){const loop=()=>{if(step()==='go')setTimeout(loop,90)};loop()}
+
+function summarize(y){const h=G.hist.filter(r=>r.y===y),S=k=>h.reduce((a,r)=>a+r[k],0);
+ const o={y,sales:S('sales'),profit:S('profit'),P:S('P'),A:S('A'),IF:S('IF'),EF:S('EF'),hid:S('hid'),orders:S('orders'),D:S('D'),E:S('E'),pen:h.filter(r=>r.pen).length};
+ o.coq=o.P+o.A+o.IF+o.EF;o.d=o.D/o.orders;o.ppm=o.E/o.orders*1e6;return o}
+
+function yearReport(y){
+ const s=G,o=summarize(y);s.years[y-1]=o;
+ // ISO annual surveillance
+ let isoMsg='';if(s.big.iso){s.cash-=60000*infl(s,0.03);o.A+=60000*infl(s,0.03);
+  if(s.cal&&s.fr.fmea>30){isoMsg='ตรวจติดตาม ISO 9001 ผ่าน'}else{s.big.iso=false;s.rep-=15;isoMsg='ตรวจติดตาม ISO 9001 ไม่ผ่าน ถูกเพิกถอนใบรับรอง (ต้องมีสอบเทียบและ FMEA ที่ยังได้ผลอยู่)'}}
+ if(s.rep>=70)s.demand*=1.06;else if(s.rep>=50)s.demand*=1.02;else if(s.rep<40)s.demand*=0.95;
+ const p=s.years[y-2],cmp=(a,b,lowGood)=>p?(' <span class="'+((lowGood?a<b:a>b)?'up':'dn')+'">'+((lowGood?a<b:a>b)?'ดีขึ้น':'แย่ลง')+'</span>'):'';
+ if(y>=20){s.over=true;render();finalReport();return}
+ const ny=y+1,news=[];
+ if(ny===5)news.push('ลูกค้าเข้มขึ้น: ของเสียหลุดต้องไม่เกิน 1% ไม่งั้นโดนปรับ');
+ if(ny===10)news.push('ลูกค้าเข้มขึ้นอีก: ของเสียหลุดต้องไม่เกิน 0.5%');
+ if(ny===15)news.push('ยุคยานยนต์ไฟฟ้า: ของเสียหลุดต้องไม่เกิน 0.2% (2,000 ppm)');
+ if(ny===15)news.push('พี่สมชายเกษียณแล้ว น้องต้นลูกชายมารับช่วงเป็นหัวหน้ากะ');
+ BIG.forEach(b=>{if(b.y===ny)news.push('เปิดให้ลงทุนใหม่: '+b.n)});
+ news.push('ค่าแรงและค่าใช้จ่ายคงที่ขึ้น 3% ราคาขายขึ้นได้ 1.5% ต้นทุนวัสดุขึ้น 2%');
+ const quip=y===1?'ปีแรกรอดมาได้ ลุงยามบอกว่าเห็นนายผมบางลงนิดหน่อย':o.profit<0?'ฝ่ายบัญชีขอลาพักร้อน ทิ้งโน้ตไว้ว่า "อย่าตามหา"':o.ppm<2000?'ลูกค้าส่งกระเช้าปีใหม่มา ข้างในมีเพลาชุบทองหนึ่งเส้น':o.profit>3e6?'งานเลี้ยงปีใหม่มีหมูกระทะไม่อั้น พี่สมชายร้องเพลงจนไมค์ช็อต':'ปีนี้เรียบ ๆ แต่ไม่เจ๊ง ถือว่าเก่งแล้ว';
+ s.inv={};
+ const avail=BIG.filter(b=>ny>=b.y&&(b.rep||b.k==='six'||!s.big[b.k]));
+ $('rBody').innerHTML='<p class="who">รายงานประจำปีที่ '+y+'</p><h2>'+(o.profit>=0?'ปีที่ '+y+' กำไร '+fM(o.profit)+' บาท':'ปีที่ '+y+' ขาดทุน '+fM(-o.profit)+' บาท')+'</h2>'
+ +'<table><tr><td>ยอดขาย</td><td class="n">'+fM(o.sales)+cmp(o.sales,p&&p.sales)+'</td></tr><tr><td>COQ (% ยอดขาย)</td><td class="n">'+fM(o.coq)+' ('+pc(o.coq/o.sales)+')'+cmp(o.coq/o.sales,p&&p.coq/p.sales,true)+'</td></tr>'
+ +'<tr><td>P · A</td><td class="n">'+fM(o.P)+' · '+fM(o.A)+'</td></tr><tr><td>IF · EF</td><td class="n">'+fM(o.IF)+' · '+fM(o.EF)+'</td></tr><tr><td>ต้นทุนแฝง</td><td class="n">'+fM(o.hid)+'</td></tr>'
+ +'<tr><td>ของเสียที่เกิด</td><td class="n">'+pc(o.d)+cmp(o.d,p&&p.d,true)+'</td></tr><tr><td>หลุดถึงลูกค้า</td><td class="n">'+fm(o.ppm)+' ppm'+(o.pen?' · ถูกปรับ '+o.pen+' เดือน':'')+'</td></tr><tr><td>เงินสดปลายปี</td><td class="n">'+fM(s.cash)+'</td></tr></table>'
+ +(isoMsg?'<p>'+isoMsg+'</p>':'')+'<p class="note">'+boss(s)+': '+quip+'</p>'
+ +'<h3>ข่าวปีหน้า</h3><ul>'+news.map(n=>'<li>'+n+'</li>').join('')+'</ul>'
+ +(avail.length?'<h3>แผนลงทุนปีหน้า (เลือกได้หลายอย่าง)</h3>'+avail.map(b=>'<button class="ch" data-b="'+b.k+'" aria-pressed="false"><b>'+b.n+' · '+fM(b.c*(b.rep?1:infl(s,0.03)))+'</b><span>'+b.h+(b.k==='six'&&s.big.six?' · ทบทวนให้กลับมาสดใหม่':'')+'</span></button>').join(''):'')
+ +'<button class="b alt" id="rGo">เริ่มปีที่ '+ny+'</button>';
+ $('ovR').hidden=false;
+ $('rBody').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;const k=b.dataset.b;s.inv[k]=!s.inv[k];b.setAttribute('aria-pressed',s.inv[k])};
+ $('rGo').onclick=()=>{let spent=0;
+  BIG.forEach(b=>{if(!s.inv[b.k])return;const c=b.c*(b.rep?1:infl(s,0.03));spent+=c;
+   if(b.k==='mach'){s.mach=100;s.age=0}else if(b.k==='exp'){s.cap+=5000;s.fixAdd+=70000}else if(b.k==='iso'){if(!s.big.iso)s.rep+=10;s.big.iso=true}else if(b.k==='six'){s.big.six=true;s.fr.six=100}else s.big[b.k]=true;
+   s.log.push('ปี '+ny+': ลงทุน '+b.n)});
+  s.cash-=spent;s.yearInv=(s.yearInv||0)+spent;s.say=['ฝ่ายบัญชี',spent?'ปีใหม่เริ่มด้วยการจ่าย '+fM(spent)+' บาท หวังว่าจะคุ้มนะคะ':'ปีใหม่แล้ว ไม่ลงทุนอะไรเพิ่ม ฝ่ายบัญชีโล่งใจ'];
+  $('ovR').hidden=true;
+  if(s.cash<0){s.over=true;s.dead=ny;render();finalReport();return}
+  render()};
+}
+
+function finalReport(){
+ const s=G,ys=s.years.filter(Boolean),S=k=>ys.reduce((a,o)=>a+o[k],0),sales=S('sales');
+ let title,txt;
+ if(s.dead){title='โรงงานเจ๊งในปีที่ '+s.dead;txt='ลุงยามล็อกประตูเป็นครั้งสุดท้าย แมวยังนอนอยู่บนเครื่องกลึง ลองอีกรอบนะนาย'}
+ else if(s.cash>40e6){title='ตำนานแห่งวงการเพลา (ระดับ Deming Grand Prize)';txt='ลูกค้าทั่วโลกต่อคิว นักศึกษาฝึกงานแย่งกันมาดูงาน'}
+ else if(s.cash>20e6){title='เจ้าพ่อเพลาภาคกลาง';txt='โรงงานเติบโตมั่นคง น้องต้นบอกว่าจะสานต่อให้ดีกว่าเดิม'}
+ else if(s.cash>8e6){title='ผู้บริหารมือดี';txt='รอดครบ 20 ปีพร้อมกำไร ฝ่ายบัญชีได้เก้าอี้ใหม่แล้ว'}
+ else{title='รอดมาได้ 20 ปี';txt='ไม่รวย แต่ไม่เจ๊ง พี่สมชายบอกว่า "แค่นี้ก็ภูมิใจแล้วครับนาย"'}
+ const tips=[];
+ if(ys.length>3){const a=ys.slice(0,3),b=ys.slice(-3),r=x=>x.reduce((t,o)=>t+o.coq,0)/x.reduce((t,o)=>t+o.sales,0);tips.push('COQ ช่วง 3 ปีแรก '+pc(r(a))+' ของยอดขาย · 3 ปีหลัง '+pc(r(b)))}
+ if(S('hid')>S('coq')*0.25)tips.push('ต้นทุนแฝงรวม '+fM(S('hid'))+' บาท ไม่อยู่ใน COQ ที่รายงาน แต่หายไปจริง');
+ if(S('IF')+S('EF')>S('P')+S('A'))tips.push('ความล้มเหลว (IF + EF) มากกว่าเงินป้องกันและประเมิน ลองลงทุนป้องกันเร็วขึ้นและทบทวนสม่ำเสมอ');
+ else tips.push('คุณลงทุนป้องกันและประเมินมากกว่าความล้มเหลว นี่คือมุมมองต้นทุนคุณภาพสมัยใหม่');
+ tips.push('การป้องกันที่ไม่ทบทวนจะย่อหย่อนลง และลูกค้ายอมรับของเสียน้อยลงทุกยุค คุณภาพจึงเป็นการปรับปรุงต่อเนื่อง ไม่ใช่โครงการครั้งเดียว');
+ try{QCLOG.report(s.dead?{score:0,grade:'เจ๊ง',detail:'เจ๊งปีที่ '+s.dead}:{score:QCLOG.lin(s.cash,[[0,35],[8e6,49],[8e6+1,50],[20e6,64],[20e6+1,65],[40e6,79],[40e6+1,80],[70e6,100]]),detail:'เงินสด '+Math.round(s.cash)})}catch(_e){}
+ $('rBody').innerHTML='<p class="who">รายงานสรุป '+ys.length+' ปี</p><h2>'+title+'</h2><p>'+txt+'</p><div class="big">เงินสด '+fM(s.cash)+' บาท</div>'
+ +'<div class="yfig"><svg id="fy" aria-label="COQ เป็นร้อยละของยอดขายรายปี"></svg></div><p class="note">กราฟ: ต้นทุนคุณภาพและต้นทุนแฝงเป็นร้อยละของยอดขาย ปีที่ 1 ถึง '+ys.length+'</p>'
+ +'<table><tr><td>ยอดขายรวม</td><td class="n">'+fM(sales)+'</td></tr><tr><td>COQ รวม</td><td class="n">'+fM(S('coq'))+' ('+pc(S('coq')/sales)+')</td></tr><tr><td>P · A</td><td class="n">'+fM(S('P'))+' · '+fM(S('A'))+'</td></tr><tr><td>IF · EF</td><td class="n">'+fM(S('IF'))+' · '+fM(S('EF'))+'</td></tr><tr><td>ต้นทุนแฝงรวม</td><td class="n">'+fM(S('hid'))+'</td></tr></table>'
+ +'<ul>'+tips.map(t=>'<li>'+t+'</li>').join('')+'</ul>'
+ +'<button class="b" id="fSee">ดูกราฟในเกม</button><button class="b alt" id="fNew">เล่นใหม่</button>';
+ $('ovR').hidden=false;$('rBody').onclick=null;
+ requestAnimationFrame(()=>{const items=Array.from({length:20},(_,i)=>{const o=s.years[i];return o?{P:o.P/o.sales,A:o.A/o.sales,IF:o.IF/o.sales,EF:o.EF/o.sales,hid:o.hid/o.sales}:null});let mx=0.3;items.forEach(r=>{if(r)mx=Math.max(mx,r.P+r.A+r.IF+r.EF+r.hid)});bars($('fy'),items,Array.from({length:20},(_,i)=>i+1),Math.ceil(mx*10)/10,v=>Math.round(v*100)+'%',-1,Math.ceil(mx*10))});
+ $('fSee').onclick=()=>{$('ovR').hidden=true;view='y';render()};$('fNew').onclick=()=>{$('ovR').hidden=true;newGame()};
+}
+
+function newGame(){G=fresh();view='m';G.say=['พี่สมชาย','นายครับ 20 ปีนี้ฝากโรงงานด้วยนะครับ อย่าเพิ่งเจ๊งตั้งแต่ปีแรก 555'];render()}
+
+$('gP').onclick=e=>{if(G.over)return;const o=e.target.closest('[data-o]'),a=e.target.closest('[data-a]');
+ if(o){G.pend[o.dataset.o]=!G.pend[o.dataset.o];render()}else if(a){G[a.dataset.a]=!G[a.dataset.a];render()}};
+$('gA').onclick=e=>{if(G.over)return;const i=e.target.closest('[data-i]'),a=e.target.closest('[data-a]');
+ if(i){G.ins=cl(G.ins+ +i.dataset.i,0,3);render()}else if(a){G[a.dataset.a]=!G[a.dataset.a];render()}};
+$('go').onclick=()=>step();$('goY').onclick=runYear;
+$('vM').onclick=()=>{view='m';render()};$('vY').onclick=()=>{view='y';render()};
+$('help').onclick=()=>{$('ovI').hidden=false;$('iok').textContent='กลับไปทำงาน'};$('iok').onclick=()=>{$('ovI').hidden=true};
+const ro=new ResizeObserver(draw);ro.observe($('ch'));
+window.__G=()=>G;
+newGame();
+}
+</script>
+</body>
+</html>

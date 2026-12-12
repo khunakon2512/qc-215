@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ยามเฝ้าแผนภูมิ</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600&family=Sarabun:wght@400;600&display=swap">
+<style>
+/* VOICE: เวรกะดึกหน้าเครื่องกลึง ทุกจุดที่หลุดเส้นคือคำถามว่า "หยุดดีไหม" แจ้งบ่อยไปช่างก็เลิกเชื่อ
+   IDEA: ออกแบบแผนภูมิ X̄ (n, ความกว้างเส้น, ความถี่สุ่ม) แล้วเดินเครื่อง 30 วันให้ดูผล α β ARL เป็นเงิน
+   COLOUR and TYPE: กรมท่ากับส้มอิฐ พื้นครีม · Kanit หัวข้อ Sarabun เนื้อความ
+   LAYOUT: จอเดียว แถบสถานะ เรื่องเล่า พื้นที่หลัก (ออกแบบ / เดินเครื่อง / รายงาน / คำถาม) ปุ่มเดียวล่าง */
+:root{color-scheme:light dark;
+--bg:light-dark(#F6F4EE,#0F1A2B);--card:light-dark(#FFFFFF,#18263C);--ink:light-dark(#14263F,#EEF1F5);
+--soft:light-dark(#4A5A70,#AFC0D4);--line:light-dark(#DCD6C6,#2C3D57);--acc:light-dark(#B85A14,#F0A472);
+--navy:light-dark(#14263F,#2F5D8A);--ok:light-dark(#1B7A6C,#5FC2AE);--bad:light-dark(#A8323A,#F2818A);
+--blue:light-dark(#2F5D8A,#8DB3D6);--bub:light-dark(#FFF4E6,#2E2416);--hi:light-dark(#FDEBD8,#3A2A18)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 'Sarabun',Tahoma,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:'Kanit',Tahoma,sans-serif;font-weight:500;margin:0}
+.app{height:100dvh;max-width:560px;margin:0 auto;display:flex;flex-direction:column;padding:8px 12px 6px;gap:6px}
+header{display:flex;align-items:center;gap:6px}
+header h1{font-size:18px;line-height:1.2;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{font:500 13px 'Kanit',sans-serif;padding:3px 10px;border-radius:999px;background:var(--navy);color:#F6F4EE;white-space:nowrap}
+.ib{width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 17px 'Kanit',sans-serif;cursor:pointer;flex:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 8px;font-size:11.5px;color:var(--soft);line-height:1.15}
+.stats b{display:block;font:500 15px 'Kanit',sans-serif;color:var(--ink);white-space:nowrap;margin-top:2px}
+.stats .warn b{color:var(--bad)}
+.story{background:var(--bub);border:2px solid var(--acc);border-radius:14px;padding:6px 10px;font-size:14.5px;line-height:1.38;max-height:24dvh;overflow:auto;flex:none}
+.story .who{font:500 14px 'Kanit',sans-serif;color:var(--acc)}
+.story .ask{display:block;margin-top:4px;font-weight:600}
+.num{font-weight:600;color:var(--acc);font-variant-numeric:tabular-nums;white-space:nowrap}
+.main{flex:1;min-height:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.main h3{font-size:15px}
+.note{font-size:12.5px;color:var(--soft);line-height:1.3}
+.ctl{display:grid;grid-template-columns:74px 1fr;align-items:center;gap:4px 8px;font-size:13.5px}
+.ctl>span{color:var(--soft);line-height:1.15}
+.seg{display:flex;gap:4px}
+.seg button{flex:1;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 14px 'Kanit',sans-serif;cursor:pointer;padding:0 4px;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--navy);color:#F6F4EE;border-color:var(--navy)}
+.seg .v{flex:1.3;display:flex;align-items:center;justify-content:center;font:600 17px 'Kanit',sans-serif;color:var(--acc);border:0;background:none}
+.met{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;text-align:center}
+.met div{background:var(--bg);border-radius:10px;padding:4px 2px;font-size:11.5px;color:var(--soft);line-height:1.2}
+.met b{display:block;font:600 15px 'Kanit',sans-serif;color:var(--ink);white-space:nowrap}
+.met .a b{color:var(--acc)}
+.fig svg{width:100%;height:auto;display:block}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:3px 3px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font:500 12px 'Kanit',sans-serif;color:var(--soft)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.o{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:9px 11px;cursor:pointer;font:14.5px/1.3 'Sarabun',sans-serif}
+.o[aria-pressed=true]{border:2px solid var(--acc);background:var(--hi)}
+.o:disabled{opacity:.6}.o.right,.o.wrong{opacity:1}.o.right{border:2px solid var(--ok)}.o.wrong{border:2px solid var(--bad)}
+.line{border-left:4px solid var(--soft);padding:4px 9px;font-size:14px;background:var(--bg);border-radius:0 10px 10px 0}
+.line.ok{border-color:var(--ok)}.line.mid{border-color:var(--acc)}.line.no{border-color:var(--bad)}
+.runbar{display:flex;gap:4px}
+.runbar button{flex:1;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 14px 'Kanit',sans-serif;cursor:pointer}
+.runbar button[aria-pressed=true]{background:var(--navy);color:#F6F4EE}
+button.b{height:50px;border-radius:14px;border:0;font:500 16.5px 'Kanit',sans-serif;cursor:pointer;background:var(--acc);color:light-dark(#FFFFFF,#14263F);width:100%;flex:none}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.credit{position:relative;z-index:6;margin:0;text-align:center;font-size:12px;color:var(--soft);line-height:1.2}
+.ov{position:fixed;inset:0;background:rgba(10,18,30,.55);display:flex;align-items:center;justify-content:center;padding:10px 10px 26px;z-index:5}
+.ov[hidden]{display:none}
+.dlg{background:var(--bg);color:var(--ink);border-radius:18px;max-width:520px;width:100%;max-height:calc(100dvh - 40px);overflow:auto;padding:14px 13px}
+.dlg h2{font-size:clamp(17px,5vw,20px);line-height:1.25;margin-bottom:5px}
+.dlg h3{font-size:14.5px;margin:10px 0 4px}
+.dlg p,.dlg li{font-size:14.5px;margin:5px 0}
+.dlg ul{padding-left:20px}
+.dlg .who{font:500 14px 'Kanit',sans-serif;color:var(--acc)}
+.dlg .bb{width:100%;height:50px;border-radius:14px;border:0;background:var(--acc);color:light-dark(#FFFFFF,#14263F);font:500 17px 'Kanit',sans-serif;margin-top:10px;cursor:pointer}
+.grade{display:inline-block;font:600 28px/1 'Kanit',sans-serif;padding:6px 14px;border-radius:12px;background:var(--navy);color:#F6F4EE;margin-right:8px;vertical-align:middle}
+.big{font:600 clamp(22px,6.5vw,28px)/1.15 'Kanit',sans-serif;color:var(--acc)}
+.sv-ax{stroke:var(--line)}.sv-t{fill:var(--soft)}.sv-ink{fill:var(--ink)}.sv-cl{stroke:var(--bad)}.sv-cc{stroke:var(--soft)}
+.sv-h0{fill:none;stroke:var(--ink)}.sv-h1{fill:none;stroke:var(--blue)}.sv-a{fill:var(--bad);fill-opacity:.75}.sv-b{fill:var(--blue);fill-opacity:.3}
+.sv-pl{fill:none;stroke:var(--ink);stroke-opacity:.75}.sv-sh{fill:var(--acc);fill-opacity:.18}
+.sv-fa{fill:var(--acc)}.sv-td{fill:var(--ok)}.sv-ig{fill:var(--soft)}
+@media (max-height:700px){.story{max-height:20dvh;font-size:13.5px}button.b{height:46px}}
+</style>
+<script src="../config.js"></script><script src="../games.js"></script><script src="../qc-log.js"></script>
+</head>
+<body>
+<div class="app">
+<header><h1>ยามเฝ้าแผนภูมิ</h1><span class="chip" id="cn"></span><button class="ib" id="help" aria-label="อธิบายสัญลักษณ์">?</button></header>
+<div class="stats">
+<div>คะแนน<b id="sS"></b></div><div id="sBw">งบคงเหลือ<b id="sB"></b></div><div id="sTw">ช่างเชื่อแผนภูมิ<b id="sT"></b></div>
+</div>
+<div class="story" id="story"></div>
+<div class="main" id="main"></div>
+<button class="b" id="go"></button>
+<p class="credit">จัดทำโดย หลักสูตรครุศาสตร์เครื่องกล มทร.ธัญบุรี</p>
+</div>
+<div class="ov" id="ovI"><div class="dlg" id="iBody"></div></div>
+<div class="ov" id="ovH" hidden><div class="dlg" id="hBody"></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fm=v=>Math.round(v).toLocaleString('th-TH');
+const f2=(v,d)=>(+v).toFixed(d);
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+function erf(x){const t=1/(1+0.3275911*Math.abs(x)),y=1-t*(0.254829592+t*(-0.284496736+t*(1.421413741+t*(-1.453152027+t*1.061405429))))*Math.exp(-x*x);return x>=0?y:-y}
+const Phi=z=>z===Infinity?1:z===-Infinity?0:0.5*(1+erf(z/Math.SQRT2));
+function rn(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+const T=720,RATE=60,BUDGET=300000;
+/* ความหยาบผิว: ล็อกนอร์มอลแบบมาตรฐาน (เบ้ขวา) */
+const LS=0.6,LM=Math.exp(LS*LS/2),LV=Math.sqrt((Math.exp(LS*LS)-1)*Math.exp(LS*LS));
+const zl=()=>(Math.exp(LS*rn())-LM)/LV;
+const W={};for(let n=1;n<=10;n++){const a=new Float32Array(20000);for(let i=0;i<a.length;i++){let s=0;for(let j=0;j<n;j++)s+=zl();a[i]=s/n}W[n]=a}
+
+const SC=[
+{key:'M1',title:'เส้นแคบของลุงชัย',who:'ลุงชัย (หัวหน้าไลน์)',dist:'n',unit:'mm',mu:25.000,sg:0.015,dp:3,sp:10/3,two:true,cfa:2000,cm:5,cd:300,r:3,ks:[[2,1]],d0:{n:5,L:2,h:1,m:'c'},
+ say:'ผมตั้งเส้นควบคุมไว้ที่ ±2σ เพราะยิ่งแคบยิ่งเข้ม ของเสียไม่มีทางหลุด! เดือนนี้เพลา Ø25.00 ± 0.05 mm (σ = 0.015) ทุกครั้งที่เปลี่ยนเม็ดมีด ค่าชดเชยมักเพี้ยนไป <span class="num">2σ = 0.030 mm</span> เดือนละราว 3 ครั้ง',
+ cost:'วัดชิ้นละ 5 บาท · หยุดเครื่องหาสาเหตุครั้งละ 2,000 · ของเสียหลุดชิ้นละ 300 บาท',
+ lesson:'เส้น ±2σ ให้ α = 0.0455 (ARL₀ ≈ 22) ถ้าสุ่มทุกชั่วโมงจะหยุดเครื่องโดยเปล่าประโยชน์เดือนละราว 33 ครั้ง ส่วนเส้น ±3σ ให้ α = 0.0027 (ARL₀ ≈ 370) และการเลื่อนขนาด 2σ ที่ n = 5 ก็ยังจับได้ภายใน 1–2 จุด (ตารางที่ 6.3) เส้นแคบจึงไม่ได้ "เข้ม" กว่า แค่ "ตื่นตูม" กว่า'},
+{key:'M2',title:'ลูกค้ายานยนต์',who:'คุณสมศรี (ลูกค้ายานยนต์)',dist:'n',unit:'mm',mu:25.000,sg:0.015,dp:3,sp:10/3,two:true,cfa:2000,cm:5,cd:2000,r:4,ks:[[1,1]],d0:{n:5,L:3,h:1,m:'c'},
+ say:'เพลาเสียหลุดมาถึงสายประกอบของเรา คิดค่าเคลมชิ้นละ <span class="num">2,000 บาท</span> นะคะ · พี่หนุ่ม: เดือนนี้มีดสึกเร็ว ค่าเฉลี่ยเลื่อนทีละนิด <span class="num">1σ = 0.015 mm</span> เดือนละราว 4 ครั้ง',
+ cost:'วัดชิ้นละ 5 บาท · หยุดเครื่องครั้งละ 2,000 · ของเสียหลุดชิ้นละ 2,000 บาท',
+ lesson:'การเลื่อนเล็ก 1σ ที่ n = 5 จับได้ด้วยโอกาสแค่ 0.22 ต่อจุด (ARL₁ ≈ 4.5) ทางแก้คือเพิ่มขนาดกลุ่มย่อย เพราะเส้นควบคุมแคบลงตาม σ/√n: 1 − β = P(Z > 3 − k√n) ที่ n = 10 ได้ราว 0.56 (ARL₁ ≈ 1.8) ใช้ชิ้นเท่าเดิมต่อวันได้โดยสุ่มห่างขึ้นแต่ทีละมากขึ้น'},
+{key:'M3',title:'ความหยาบผิวเบ้ขวา',who:'พี่หนุ่ม (ช่างเครื่อง)',dist:'l',unit:'µm',mu:0.80,sg:0.10,dp:2,sp:4,two:false,cfa:2000,cm:30,cd:400,r:3,ks:[[1.5,1]],d0:{n:1,L:3,h:1,m:'c'},
+ say:'เดือนนี้คุมความหยาบผิว Ra เป้า 0.80 µm (σ = 0.10) ห้ามเกิน 1.20 µm ข้อมูล Ra <b>เบ้ขวา</b> ไม่เป็นระฆัง เครื่องวัดผิวชิ้นละ <span class="num">30 บาท</span> ลุงชัยบอกให้วัดทีละชิ้น (n = 1) จะได้ประหยัด · มีดทื่อทำให้ Ra เพิ่มขึ้น <span class="num">1.5σ = 0.15 µm</span> เดือนละราว 3 ครั้ง',
+ cost:'วัดชิ้นละ 30 บาท · หยุดเครื่องครั้งละ 2,000 · ของเสียหลุดชิ้นละ 400 บาท',
+ lesson:'ตัวเลข α ในแผงออกแบบคิดจากการแจกแจงปกติ แต่ Ra เบ้ขวา ถ้าใช้ n = 1 (แผนภูมิค่ารายชิ้น) หางยาวด้านบนจะหลุดเส้นบ่อยกว่าทฤษฎีหลายเท่า ทฤษฎีบทขีดจำกัดกลางทำให้ค่าเฉลี่ยของ 3–5 ชิ้นใกล้การแจกแจงปกติ α จริงจึงใกล้ทฤษฎี และเมื่อวัดแพงควรสุ่มห่างขึ้นแทนการวัดถี่ (หัวข้อ 6.2)'},
+{key:'M4',title:'คำสั่งเสี่ยใหญ่',who:'เสี่ยใหญ่',dist:'n',unit:'mm',mu:25.000,sg:0.015,dp:3,sp:10/3,two:true,cfa:2000,cm:5,cd:800,r:3,ks:[[1,0.4],[1.5,0.4],[2,0.2]],d0:{n:5,L:3,h:1,m:'s'},
+ say:'เส้นควบคุมอะไรกันให้หยุดเครื่องบ่อย ๆ! ขีดพิกัด <span class="num">24.95–25.05 mm</span> ลงบนแผนภูมิ X̄ เลย ค่าเฉลี่ยยังอยู่ในพิกัดก็แปลว่าดี ผมตั้งไว้ให้แล้ว · เดือนนี้การเลื่อนมีหลายขนาด 1σ 1.5σ 2σ รวมเดือนละราว 3 ครั้ง',
+ cost:'วัดชิ้นละ 5 บาท · หยุดเครื่องครั้งละ 2,000 · ของเสียหลุดชิ้นละ 800 บาท',
+ lesson:'พิกัดใช้กับชิ้นงานรายชิ้น แต่จุดบนแผนภูมิ X̄ คือค่าเฉลี่ยที่กระจายแคบกว่ารายชิ้น √n เท่า ค่าเฉลี่ยจึงแทบไม่มีวันหลุดพิกัดแม้กระบวนการเลื่อนจนเพลาเสียเป็นกอง β เกือบ 1 ของเสียไหลถึงลูกค้าทั้งเดือน ต้องใช้เส้น μ ± 3σ/√n เท่านั้น (หัวข้อ 6.1)'}];
+const QZ=[
+{who:'เจ๊แอน (หัวหน้า QC)',q:'เส้น ±3σ มี ARL₀ ≈ 370 หมายความว่าอะไร',o:['แม้กระบวนการปกติดี ก็จะมีจุดหลุดเส้น (สัญญาณหลอก) เฉลี่ย 1 ครั้งทุก 370 จุด','ทุก 370 ชิ้นจะมีของเสีย 1 ชิ้น','ถ้ากระบวนการเลื่อน จะจับได้ภายใน 370 จุดเสมอ','กลุ่มย่อยต้องมีขนาด 370 ชิ้น'],a:0,ex:'ARL₀ = 1/α = 1/0.0027 ≈ 370 จุด ถ้าสุ่มทุกชั่วโมงตลอด 24 ชั่วโมงคือราว 1 ครั้งทุก 15 วัน จุดหลุดนาน ๆ ครั้งไม่ใช่เรื่องแปลก แต่ต้องตรวจหาสาเหตุทุกครั้ง'},
+{who:'เจ๊แอน (หัวหน้า QC)',q:'σ = 0.02 mm ใช้ n = 4 ได้ SE = σ/√n = 0.01 mm ถ้าต้องการ SE = 0.005 mm ต้องใช้ n เท่าใด',o:['8','16','6','2'],a:1,ex:'SE ลดตามรากที่สองของ n อยากได้ SE ครึ่งหนึ่งต้องเพิ่ม n 4 เท่า: 0.02/√16 = 0.005 mm (แบบฝึกหัดข้อ 1)'},
+{who:'เจ๊แอน (หัวหน้า QC)',q:'ทำไมแผนภูมิ X̄ ที่ n = 5 ใช้กับ Ra ที่เบ้ขวาได้ แต่แผนภูมิค่ารายชิ้นเตือนหลอกบ่อยกว่าที่คาด',o:['ค่าเฉลี่ยของหลายชิ้นเข้าใกล้การแจกแจงปกติตามทฤษฎีบทขีดจำกัดกลาง ส่วนค่ารายชิ้นยังเบ้','เพราะ n = 5 วัดแม่นกว่า n = 1','เพราะ Ra เป็นข้อมูลนับ ไม่ใช่ข้อมูลวัด','เพราะแผนภูมิค่ารายชิ้นใช้เส้น ±2σ'],a:0,ex:'α ของเส้น ±3σ คิดจากการแจกแจงปกติ ค่าเฉลี่ยของ 5 ชิ้นใกล้ปกติจึงได้ α ใกล้ทฤษฎี ส่วนค่ารายชิ้นที่เบ้ขวาหลุดฝั่งหางยาวบ่อยกว่า (แบบฝึกหัดข้อ 2)'},
+{who:'เจ๊แอน (หัวหน้า QC)',q:'เพลา 10 ชิ้นได้ช่วงความเชื่อมั่น 95% ของ μ = 25.0078–25.0142 mm ซึ่งไม่ครอบคลุมเป้า 25.000 mm สรุปว่าอย่างไร',o:['มีหลักฐานว่าค่าเฉลี่ยกระบวนการสูงกว่าเป้าจริง ไม่ใช่ความบังเอิญจากการสุ่ม','μ มีโอกาส 95% อยู่ในช่วงนี้ ส่วนเป้าอาจถูกก็ได้','เพลา 95% มีขนาด 25.0078–25.0142 mm','สรุปไม่ได้ ต้องใช้ n ≥ 30 เสมอ'],a:0,ex:'ช่วงนี้ใช้ t₀.₀₂₅,₉ = 2.262 เพราะไม่ทราบ σ ช่วงไม่ครอบคลุม 25.000 จึงสรุปได้ว่าค่าเฉลี่ยสูงกว่าเป้าจริง (ตัวอย่างที่ 6.3) ช่วงความเชื่อมั่นบอกเรื่อง μ ไม่ใช่ขนาดของเพลารายชิ้น'}];
+
+/* ---------- คณิต ---------- */
+function lims(sc,d){if(d.m==='s')return[sc.two?-sc.sp:-Infinity,sc.sp];const w=d.L/Math.sqrt(d.n);return[-w,w]}
+function det(sc,d,k){const[lo,hi]=lims(sc,d);
+ if(sc.dist==='n'){const se=1/Math.sqrt(d.n);return 1-Phi((hi-k)/se)+Phi((lo-k)/se)}
+ const w=W[d.n];let c=0;for(let i=0;i<w.length;i++){const x=w[i]+k;if(x>hi||x<lo)c++}return c/w.length}
+function detN(sc,d,k){const[lo,hi]=lims(sc,d),se=1/Math.sqrt(d.n);return 1-Phi((hi-k)/se)+Phi((lo-k)/se)}
+function pdef(sc,k){if(sc.dist==='n')return Phi(-sc.sp-k)+1-Phi(sc.sp-k);const x=LM+(sc.sp-k)*LV;return x<=0?1:1-Phi(Math.log(x)/LS)}
+function exp(sc,d){const N=T/d.h,a=det(sc,d,0),fa=N*a,me=N*d.n*sc.cm;let dc=0,dn=0,tr=0;const rows=[];
+ sc.ks.forEach(([k,pr])=>{const p1=det(sc,d,k),arl=1/Math.max(p1,1e-12),dl=Math.min(d.h*(arl-0.5),T/2),pc=dl*RATE*(pdef(sc,k)-pdef(sc,0));dn+=sc.r*pr*pc;dc+=sc.r*pr*pc*sc.cd;tr+=sc.r*pr;rows.push({k,p1,arl,dl})});
+ return{a,fa,me,dn,dc,tot:fa*sc.cfa+me+dc+tr*sc.cfa,rows}}
+function optimum(sc){let b=null;for(let n=1;n<=10;n++)for(let L=1.5;L<=4.001;L+=0.25)for(const h of[0.5,1,2,4]){const d={n,L,h,m:'c'},e=exp(sc,d);if(!b||e.tot<b.e.tot)b={d,e}}return b}
+
+/* ---------- สถานะ ---------- */
+let G;
+function newGame(){G={i:-1,score:0,spent:0,trust:80,log:[],done:false};nextMonth()}
+function nextMonth(){G.i++;if(G.i>=SC.length){finale();return}
+ if(G.i>0)G.trust=Math.min(100,G.trust+10);
+ const sc=SC[G.i];G.m={sc,d:Object.assign({},sc.d0),step:'design',opt:optimum(sc)};render()}
+function stat(){$('cn').textContent='เดือน '+(G.i+1)+'/4';$('sS').textContent=G.score+' / 100';const left=BUDGET-G.spent-(G.m&&G.m.run?G.m.run.cost*G.m.run.frac:0);
+ $('sB').textContent=fm(left);$('sBw').className=left<60000?'warn':'';$('sT').textContent=Math.round(G.trust)+'%';$('sTw').className=G.trust<60?'warn':''}
+function story(){const m=G.m,sc=m.sc;let h='<span class="who">'+sc.who+':</span> '+sc.say+'<span class="ask">'+sc.cost+'</span>';$('story').innerHTML=h}
+
+function render(){stat();const m=G.m,el=$('main'),go=$('go');go.onclick=onGo;
+ if(m.step==='design'){story();el.innerHTML=designHTML();bindDesign();go.textContent='เริ่มเดินเครื่อง 30 วัน';go.disabled=false}
+ else if(m.step==='run'){el.innerHTML=runHTML();bindRun();go.textContent='ดูรายงานประจำเดือน';go.disabled=!m.run.fin}
+ else if(m.step==='report'){el.innerHTML=reportHTML();go.textContent=G.spent>BUDGET?'ดูสรุปผล':'คำถามจากเจ๊แอน';go.disabled=false}
+ else if(m.step==='quiz'){el.innerHTML=quizHTML();bindQuiz();go.textContent=G.i<SC.length-1?'ไปเดือนถัดไป':'ดูสรุปผล';go.disabled=m.qa==null}}
+
+/* ---------- ออกแบบ ---------- */
+function designHTML(){const m=G.m,sc=m.sc,d=m.d;
+ const seg=(k,vals,lab)=>'<div class="seg">'+vals.map((v,j)=>'<button data-'+k+'="'+v+'" aria-pressed="'+(d[k]==v)+'">'+lab[j]+'</button>').join('')+'</div>';
+ return'<h3>ออกแบบแผนภูมิ X̄ ของเดือนนี้</h3><div class="ctl">'
+ +'<span>เส้นบนแผนภูมิ</span>'+seg('m',['c','s'],['เส้นควบคุม','พิกัดชิ้นงาน'])
+ +'<span>ขนาดกลุ่ม n</span><div class="seg"><button data-dn="-1" aria-label="ลด n">−</button><span class="v" id="vn">'+d.n+' ชิ้น</span><button data-dn="1" aria-label="เพิ่ม n">+</button></div>'
+ +'<span>ความกว้างเส้น ±Lσ</span><div class="seg"><button data-dl="-0.25" aria-label="ลด L" '+(d.m==='s'?'disabled':'')+'>−</button><span class="v" id="vl">'+(d.m==='s'?'ใช้พิกัด':'±'+f2(d.L,2)+'σ')+'</span><button data-dl="0.25" aria-label="เพิ่ม L" '+(d.m==='s'?'disabled':'')+'>+</button></div>'
+ +'<span>สุ่มทุก h</span>'+seg('h',[0.5,1,2,4],['30 นาที','1 ชม.','2 ชม.','4 ชม.'])
+ +'</div><div id="dout"></div>'}
+function dOut(){const m=G.m,sc=m.sc,d=m.d,N=T/d.h,[lo,hi]=lims(sc,d),se=sc.sg/Math.sqrt(d.n);
+ const aN=detN(sc,d,0),k0=sc.ks.reduce((a,x)=>x[1]>a[1]?x:a)[0];
+ const U=sc.mu+hi*sc.sg,L=isFinite(lo)?sc.mu+lo*sc.sg:null;
+ let h='<div class="met"><div>SE = σ/√n<b>'+f2(se,sc.dp+1)+'</b></div><div>UCL'+(L!==null?' / LCL':'')+'<b>'+f2(U,sc.dp+1)+(L!==null?'<br>'+f2(L,sc.dp+1):'')+'</b></div><div class="a">α ทฤษฎี<b>'+(aN<0.0001?aN.toExponential(1):f2(aN,4))+'</b></div>'
+ +'<div>ARL₀ (จุด)<b>'+(aN<1e-6?'มากมหาศาล':fm(1/aN))+'</b></div><div>จุดต่อเดือน<b>'+fm(N)+'</b></div><div class="a">สัญญาณหลอก/เดือน<b>≈ '+f2(N*aN,1)+'</b></div></div>';
+ h+='<div class="fig">'+bell(sc,d,k0)+'</div>';
+ h+='<table><tr><th>ถ้าเลื่อน</th><th class="n">1 − β</th><th class="n">ARL₁ (จุด)</th><th class="n">จับได้ใน ≈</th></tr>'+sc.ks.map(([k])=>{const p=detN(sc,d,k),arl=1/Math.max(p,1e-12),dl=d.h*(arl-0.5);return'<tr><td>'+k+'σ = '+f2(k*sc.sg,sc.dp)+' '+sc.unit+'</td><td class="n">'+f2(p,3)+'</td><td class="n">'+(arl>9999?'> 9,999':f2(arl,1))+'</td><td class="n">'+(dl>T?'ไม่ทันในเดือน':f2(dl,1)+' ชม.')+'</td></tr>'}).join('')+'</table>';
+ h+='<p class="note">ค่าวัดเดือนนี้ = '+fm(N)+' จุด × '+d.n+' ชิ้น × '+sc.cm+' = <b>'+fm(N*d.n*sc.cm)+' บาท</b> · ระหว่างที่ยังจับการเลื่อนไม่ได้ ของเสียไหลออกชั่วโมงละ ≈ '+sc.ks.map(([k])=>f2(RATE*(pdef(sc,k)-pdef(sc,0)),1)+' ชิ้น ('+k+'σ)').join(' · ')+' · ตัวเลข α β ในแผงนี้คิดจากการแจกแจงปกติ</p>';
+ $('dout').innerHTML=h}
+function bindDesign(){const m=G.m,el=$('main');
+ el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{m.d.m=b.dataset.m;render()});
+ el.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{m.d.h=+b.dataset.h;el.querySelectorAll('[data-h]').forEach(x=>x.setAttribute('aria-pressed',x===b));dOut()});
+ el.querySelectorAll('[data-dn]').forEach(b=>b.onclick=()=>{m.d.n=Math.min(10,Math.max(1,m.d.n+ +b.dataset.dn));$('vn').textContent=m.d.n+' ชิ้น';dOut()});
+ el.querySelectorAll('[data-dl]').forEach(b=>b.onclick=()=>{m.d.L=Math.min(4,Math.max(1.5,m.d.L+ +b.dataset.dl));$('vl').textContent='±'+f2(m.d.L,2)+'σ';dOut()});
+ dOut()}
+function bell(sc,d,k){const W_=340,H=112,l=6,r=6,tp=12,bp=16,pw=W_-l-r,ph=H-tp-bp,se=1/Math.sqrt(d.n),[lo,hi]=lims(sc,d);
+ const span=Math.max(4*se+k,isFinite(hi)?hi*1.15:0,Math.abs(isFinite(lo)?lo:0)*1.15),x0=-Math.max(4*se,isFinite(lo)?Math.abs(lo)*1.15:4*se),x1=span;
+ const X=x=>l+pw*(x-x0)/(x1-x0),pk=1/(se*Math.sqrt(2*Math.PI)),Y=y=>tp+ph*(1-y/pk),f=(x,c)=>Math.exp(-0.5*((x-c)/se)**2)/(se*Math.sqrt(2*Math.PI));
+ let a='',b='',c0='',c1='',M=180;for(let i=0;i<M;i++){const xa=x0+(x1-x0)*i/M,xm=x0+(x1-x0)*(i+0.5)/M,w=(pw/M+0.4).toFixed(2),out=xm>hi||xm<lo;
+  if(out){const y=f(xm,0);a+='<rect class="sv-a" x="'+X(xa).toFixed(1)+'" y="'+Y(y).toFixed(1)+'" width="'+w+'" height="'+(Y(0)-Y(y)).toFixed(1)+'"/>'}else{const y=f(xm,k);b+='<rect class="sv-b" x="'+X(xa).toFixed(1)+'" y="'+Y(y).toFixed(1)+'" width="'+w+'" height="'+(Y(0)-Y(y)).toFixed(1)+'"/>'}}
+ for(let i=0;i<=M;i++){const x=x0+(x1-x0)*i/M;c0+=(i?'L':'M')+X(x).toFixed(1)+' '+Y(f(x,0)).toFixed(1);c1+=(i?'L':'M')+X(x).toFixed(1)+' '+Y(f(x,k)).toFixed(1)}
+ let s='<svg viewBox="0 0 '+W_+' '+H+'" role="img" aria-label="การแจกแจงของค่าเฉลี่ยตอนปกติ (ดำ) และตอนเลื่อน '+k+'σ (ฟ้า) พื้นที่แดงคือ α พื้นที่ฟ้าคือ β">'+b+a+'<path class="sv-h0" d="'+c0+'" stroke-width="1.8"/><path class="sv-h1" d="'+c1+'" stroke-width="1.8" stroke-dasharray="5 3"/><line class="sv-ax" x1="'+l+'" y1="'+Y(0)+'" x2="'+(l+pw)+'" y2="'+Y(0)+'"/>';
+ [[lo,d.m==='s'?'LSL':'LCL'],[hi,d.m==='s'?'USL':'UCL']].forEach(([v,t])=>{if(isFinite(v))s+='<line class="sv-cl" x1="'+X(v)+'" y1="'+tp+'" x2="'+X(v)+'" y2="'+Y(0)+'" stroke-width="1.5" stroke-dasharray="4 3"/><text class="sv-t" x="'+X(v)+'" y="'+(tp-2)+'" font-size="10" text-anchor="middle">'+t+'</text>'});
+ s+='<text class="sv-t" x="'+X(0)+'" y="'+(H-3)+'" font-size="10" text-anchor="middle">ปกติ</text><text class="sv-t" x="'+Math.min(X(k),W_-30)+'" y="'+(H-3)+'" font-size="10" text-anchor="middle">เลื่อน '+k+'σ</text>';
+ return s+'</svg><p class="note">เส้นดำ = ค่าเฉลี่ย x̄ ตอนกระบวนการปกติ · เส้นฟ้าประ = ตอนเลื่อน '+k+'σ · <b style="color:var(--bad)">แดง = α</b> (เตือนหลอก) · <b style="color:var(--blue)">ฟ้า = β</b> (เลื่อนแล้วจับไม่ได้)</p>'}
+
+/* ---------- เดินเครื่อง ---------- */
+function poisson(l){const L=Math.exp(-l);let k=0,p=1;do{k++;p*=Math.random()}while(p>L);return k-1}
+function simulate(sc,d){const [lo,hi]=lims(sc,d);let nS=poisson(sc.r);const sh=[];for(let i=0;i<nS;i++){const u=Math.random();let acc=0,k=sc.ks[0][0];for(const[kk,pr]of sc.ks){acc+=pr;if(u<=acc){k=kk;break}}sh.push({t:Math.random()*T,k,sg:sc.two&&Math.random()<0.5?-1:1})}
+ sh.sort((a,b)=>a.t-b.t);const pts=[],per=[];let cur=null,si=0,fa=0,td=0,ig=0,cost=0,stops=0,trust=G.trust,meas=0,defN=0;
+ const closeP=(t)=>{const hrs=t-cur.t,dn=hrs*RATE*(pdef(sc,cur.k)-pdef(sc,0));defN+=dn;per.push({a:cur.t,b:t,k:cur.k});cur=null};
+ for(let t=d.h;t<=T+1e-9;t+=d.h){
+  while(si<sh.length&&sh[si].t<=t){const s=sh[si++];if(cur){if(s.k>cur.k){closeP(s.t);cur=s}}else cur=s}
+  let x=0;for(let j=0;j<d.n;j++)x+=sc.dist==='n'?rn():zl();x/=d.n;if(cur)x+=cur.k*cur.sg;meas+=d.n*sc.cm;
+  let ev=0;if(x>hi||x<lo){const pIg=trust<60?(60-trust)/100:0;if(Math.random()<pIg){ev=3;ig++}else{stops++;if(cur){ev=2;td++;closeP(t);trust=Math.min(100,trust+6)}else{ev=1;fa++;trust=Math.max(0,trust-2)}}}
+  pts.push({t,x,ev,tr:trust})}
+ if(cur)closeP(T);
+ while(si<sh.length){const s=sh[si++];per.push({a:s.t,b:T,k:s.k});defN+=(T-s.t)*RATE*(pdef(sc,s.k)-pdef(sc,0))}
+ cost=meas+stops*sc.cfa+defN*sc.cd;
+ return{pts,per,fa,td,ig,stops,meas,defN,cost,nS:sh.length,trust,frac:0,fin:false,shown:0,spd:1}}
+function runHTML(){const r=G.m.run;return'<h3>เดินเครื่อง 30 วัน · สุ่มทุก '+(G.m.d.h<1?'30 นาที':G.m.d.h+' ชม.')+' ครั้งละ '+G.m.d.n+' ชิ้น</h3><div class="fig" id="rfig"></div><div class="met" id="rmet"></div><div class="runbar"><button data-s="1" aria-pressed="'+(r.spd===1)+'">ช้า</button><button data-s="4" aria-pressed="'+(r.spd===4)+'">เร็ว ×4</button><button data-s="0">ข้ามไปสิ้นเดือน</button></div><p class="note" id="rnote">จุดส้ม = หยุดเครื่องแล้วไม่เจออะไร (เตือนหลอก) · จุดเขียว = หยุดแล้วเจอการเลื่อนจริง · จุดเทา = ช่างไม่เชื่อ ไม่หยุดเครื่อง · แถบส้มจางจะเปิดเผยตอนสิ้นเดือนว่าเลื่อนจริงช่วงไหน</p>'}
+function bindRun(){const r=G.m.run;$('main').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const s=+b.dataset.s;if(s===0){r.shown=r.pts.length}else{r.spd=s;$('main').querySelectorAll('[data-s]').forEach(x=>x.setAttribute('aria-pressed',x===b))}});drawRun()}
+function drawRun(){const m=G.m,r=m.run,sc=m.sc,d=m.d,f=$('rfig');if(!f)return;const k=Math.floor(Math.min(r.shown,r.pts.length)),P=r.pts.slice(0,k);
+ const W_=340,H=170,l=34,rr=6,tp=8,bp=16,pw=W_-l-rr,ph=H-tp-bp,[lo,hi]=lims(sc,d);
+ let mx=Math.max(isFinite(hi)?hi:0,...r.pts.map(p=>p.x))*1.05,mn=Math.min(isFinite(lo)?lo:0,...r.pts.map(p=>p.x))*1.05;if(mx-mn<1e-6){mx=1;mn=-1}
+ const X=t=>l+pw*t/T,Y=v=>tp+ph*(mx-v)/(mx-mn),U=v=>f2(sc.mu+v*sc.sg,sc.dp+1);
+ let s='<svg viewBox="0 0 '+W_+' '+H+'" role="img" aria-label="แผนภูมิ X̄ ตลอด 30 วัน">';
+ if(r.fin)r.per.forEach(p=>{s+='<rect class="sv-sh" x="'+X(p.a)+'" y="'+tp+'" width="'+Math.max(1,X(p.b)-X(p.a))+'" height="'+ph+'"/>'});
+ s+='<line class="sv-cc" x1="'+l+'" x2="'+(l+pw)+'" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke-width="1"/>';
+ [[hi,d.m==='s'?'USL':'UCL'],[lo,d.m==='s'?'LSL':'LCL']].forEach(([v,t])=>{if(isFinite(v)&&v<=mx&&v>=mn)s+='<line class="sv-cl" x1="'+l+'" x2="'+(l+pw)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke-dasharray="4 3" stroke-width="1.3"/><text class="sv-t" x="'+(l-3)+'" y="'+(Y(v)+3)+'" font-size="9" text-anchor="end">'+U(v)+'</text>'});
+ s+='<text class="sv-t" x="'+(l-3)+'" y="'+(Y(0)+3)+'" font-size="9" text-anchor="end">'+U(0)+'</text>';
+ if(P.length)s+='<polyline class="sv-pl" stroke-width="'+(P.length>400?0.6:1)+'" points="'+P.map(p=>X(p.t).toFixed(1)+','+Y(p.x).toFixed(1)).join(' ')+'"/>';
+ P.forEach(p=>{if(p.ev)s+='<circle class="'+['','sv-fa','sv-td','sv-ig'][p.ev]+'" cx="'+X(p.t).toFixed(1)+'" cy="'+Y(p.x).toFixed(1)+'" r="3"/>'});
+ for(let dd=0;dd<=30;dd+=5)s+='<text class="sv-t" x="'+X(dd*24)+'" y="'+(H-3)+'" font-size="9" text-anchor="'+(dd===30?'end':'middle')+'">'+(dd?'วัน '+dd:'0')+'</text>';
+ f.innerHTML=s+'</svg>';
+ const c=P.reduce((a,p)=>{if(p.ev===1)a.fa++;if(p.ev===2)a.td++;if(p.ev===3)a.ig++;return a},{fa:0,td:0,ig:0}),day=k?Math.min(30,Math.floor(P[k-1].t/24)):0;
+ const frac=k/r.pts.length;r.frac=frac;const trust=k?P[k-1].tr:G.trust;
+ $('rmet').innerHTML='<div>วันที่<b>'+day+' / 30</b></div><div class="a">เตือนหลอก<b>'+c.fa+' ครั้ง</b></div><div>จับการเลื่อนได้<b>'+c.td+' ครั้ง</b></div><div>ช่างไม่เชื่อ<b>'+c.ig+' ครั้ง</b></div><div>ช่างเชื่อแผนภูมิ<b>'+Math.round(trust)+'%</b></div><div>ค่าวัด + หยุดเครื่อง<b>'+fm((frac*r.meas)+(c.fa+c.td)*sc.cfa)+'</b></div>';
+ $('sT').textContent=Math.round(trust)+'%'}
+function animate(){const r=G.m.run;let last=performance.now();const step=now=>{if(G.m.step!=='run'||G.m.run!==r)return;const dt=now-last;last=now;
+ if(!r.fin){r.shown=Math.min(r.pts.length,r.shown+r.pts.length*dt/9000*r.spd);drawRun();if(r.shown>=r.pts.length){r.fin=true;finishRun()}}
+ if(!r.fin)requestAnimationFrame(step)};requestAnimationFrame(step)}
+function finishRun(){const m=G.m,r=m.run;drawRun();$('rnote').innerHTML='สิ้นเดือน · แถบส้มจาง = ช่วงที่กระบวนการเลื่อนจริง '+r.nS+' ครั้ง · '+(r.ig?'ช่างไม่เชื่อแผนภูมิ '+r.ig+' ครั้ง ':'')+'กดดูรายงาน';$('go').disabled=false;G.trust=r.trust;stat();
+ const L=r.fa>=15?'ลุงชัย: หยุดเครื่องทั้งเดือนจนช่างเรียกแผนภูมินี้ว่า "เด็กเลี้ยงแกะ" แล้วนะ':r.nS>r.td+0&&r.defN>20?'คุณสมศรี: ทำไมเพลาเสียมาถึงเราเยอะจังคะ แผนภูมิไม่เตือนเหรอ':r.td===r.nS&&r.fa<=3?'เสี่ยใหญ่: เดือนนี้เงียบดี จับได้ทุกครั้ง แบบนี้สิมืออาชีพ':'พี่หนุ่ม: เดือนนี้พอไหว ลองดูรายงานกันครับ';
+ $('story').innerHTML='<span class="who">'+L.split(':')[0]+':</span>'+L.slice(L.indexOf(':')+1)}
+
+/* ---------- รายงาน ---------- */
+function monthScore(){const m=G.m,e=exp(m.sc,m.d),ratio=m.opt.e.tot/e.tot,pts=ratio>=0.85?20:Math.round(20*Math.max(0,(ratio-0.25)/0.6));return{e,ratio,pts}}
+function dTxt(d){return'n = '+d.n+' · '+(d.m==='s'?'ใช้พิกัด':'±'+f2(d.L,2)+'σ')+' · ทุก '+(d.h<1?'30 นาที':d.h+' ชม.')}
+function reportHTML(){const m=G.m,sc=m.sc,r=m.run,S=m.S,e=S.e,o=m.opt;
+ return'<h3>รายงานเดือนที่ '+(G.i+1)+' · '+sc.title+'</h3><table><tr><th>รายการ</th><th class="n">คาดหมาย</th><th class="n">เกิดจริง</th></tr>'
+ +'<tr><td>ค่าวัด</td><td class="n">'+fm(e.me)+'</td><td class="n">'+fm(r.meas)+'</td></tr>'
+ +'<tr><td>เตือนหลอก (ครั้ง)</td><td class="n">'+f2(e.fa,1)+'</td><td class="n">'+r.fa+'</td></tr>'
+ +'<tr><td>การเลื่อนจริง / จับได้</td><td class="n">'+sc.r+'</td><td class="n">'+r.nS+' / '+r.td+'</td></tr>'
+ +'<tr><td>หยุดเครื่องรวม (บาท)</td><td class="n">'+fm(e.fa*sc.cfa+sc.r*sc.cfa)+'</td><td class="n">'+fm(r.stops*sc.cfa)+'</td></tr>'
+ +'<tr><td>ของเสียหลุด (ชิ้น)</td><td class="n">'+fm(e.dn)+'</td><td class="n">'+fm(r.defN)+'</td></tr>'
+ +'<tr><td><b>รวม (บาท)</b></td><td class="n"><b>'+fm(e.tot)+'</b></td><td class="n"><b>'+fm(r.cost)+'</b></td></tr></table>'
+ +(sc.dist==='l'?'<p class="note">α จริงของดีไซน์นี้กับข้อมูลเบ้ = <b>'+f2(e.a,4)+'</b> เทียบทฤษฎีปกติ '+f2(detN(sc,m.d,0),4)+'</p>':'')
+ +'<div class="line '+(S.pts>=18?'ok':S.pts>=10?'mid':'no')+'">ดีไซน์ของคุณ ('+S.pts+'/20): '+dTxt(m.d)+' · ค่าคาดหมาย '+fm(e.tot)+' บาท<br><span class="note">ดีไซน์ที่คุ้มที่สุด: '+dTxt(o.d)+' · '+fm(o.e.tot)+' บาท · คะแนนคิดจากค่าคาดหมาย ไม่ใช่ดวง</span></div>'
+ +(r.ig?'<div class="line no">ผลข้างเคียง: ช่างไม่เชื่อแผนภูมิ ปล่อยผ่าน '+r.ig+' จุด เพราะเตือนหลอกบ่อย ความเชื่อใจเหลือ '+Math.round(G.trust)+'%</div>':'')
+ +'<div class="line '+(G.spent>BUDGET?'no':'mid')+'">ค่าใช้จ่ายสะสม '+fm(G.spent)+' จากงบ '+fm(BUDGET)+' บาท</div>'
+ +'<p class="note"><b>บทเรียน:</b> '+sc.lesson+'</p>'}
+
+/* ---------- คำถาม ---------- */
+function quizHTML(){const m=G.m,q=QZ[G.i];return'<h3>'+q.who+' ถาม (5 คะแนน)</h3><p style="margin:0;font-weight:600">'+q.q+'</p>'+m.qo.map(j=>'<button class="o'+(m.qa!=null?(j===q.a?' right':j===m.qa?' wrong':''):'')+'" data-q="'+j+'" '+(m.qa!=null?'disabled':'')+'>'+q.o[j]+'</button>').join('')+(m.qa!=null?'<div class="line '+(m.qa===q.a?'ok':'no')+'">'+(m.qa===q.a?'ถูกต้อง +5 · ':'ยังไม่ถูก · ')+q.ex+'</div>':'')}
+function bindQuiz(){const m=G.m;$('main').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{if(m.qa!=null)return;m.qa=+b.dataset.q;if(m.qa===QZ[G.i].a)G.score+=5;render()})}
+
+function onGo(){if(G.done){newGame();return}const m=G.m;
+ if(m.step==='design'){m.run=simulate(m.sc,m.d);m.step='run';render();animate();return}
+ if(m.step==='run'){if(!m.run.fin)return;m.S=monthScore();G.score+=m.S.pts;G.spent+=m.run.cost;m.run.frac=0;G.log.push({t:m.sc.title,d:dTxt(m.d),pts:m.S.pts,cost:m.run.cost,exp:m.S.e.tot,opt:m.opt.e.tot});m.step='report';render();
+  $('story').innerHTML='<span class="who">เจ๊แอน (หัวหน้า QC):</span> '+(m.S.pts>=18?'ดีไซน์นี้คุ้มมาก เก่งเกินคาด':m.S.pts>=10?'พอใช้ แต่ยังมีทางที่ถูกกว่านี้':'ดีไซน์นี้เผาเงินบริษัทนะ ดูบทเรียนข้างล่างก่อน')+(G.spent>BUDGET?' ... เดี๋ยวนะ งบหมดแล้ว!':'');return}
+ if(m.step==='report'){if(G.spent>BUDGET){finale(true);return}m.step='quiz';m.qo=[0,1,2,3].sort(()=>Math.random()-0.5);$('story').innerHTML='<span class="who">เจ๊แอน:</span> ก่อนขึ้นเดือนใหม่ ตอบเจ๊ข้อนึงก่อน';render();return}
+ if(m.step==='quiz'){if(m.qa==null)return;nextMonth()}}
+
+function finale(broke){G.done=true;const gr=broke?'เจ๊ง':G.score>=85?'A':G.score>=70?'B':G.score>=55?'C':G.score>=40?'D':'F';
+ const title=broke?'โรงงานเจ๊ง!':{A:'ยามระดับตำนาน',B:'ยามมือดี',C:'พอเอาตัวรอด',D:'เตือนมั่วบ้างถูกบ้าง',F:'เด็กเลี้ยงแกะ'}[gr];
+ try{QCLOG.report({score:G.score,grade:gr,detail:''})}catch(_e){}
+ $('iBody').innerHTML='<p class="who">สรุปผล</p><h2><span class="grade">'+gr+'</span>'+title+'</h2><div class="big">'+G.score+' / 100 คะแนน</div><p class="note">'+(broke?'<b>งบคุณภาพหมดก่อนครบ 4 เดือน</b> · ':'')+'ใช้เงินจริง '+fm(G.spent)+' จากงบ '+fm(BUDGET)+' บาท · ช่างเชื่อแผนภูมิ '+Math.round(G.trust)+'%</p>'
+ +'<table><tr><th>เดือน</th><th>ดีไซน์</th><th class="n">คะแนน</th><th class="n">จ่ายจริง</th></tr>'+G.log.map((x,i)=>'<tr><td>'+(i+1)+' '+x.t+'</td><td>'+x.d+'</td><td class="n">'+x.pts+'/20</td><td class="n">'+fm(x.cost)+'</td></tr>').join('')+'</table>'
+ +'<h3>สรุปบทที่ 6 ฉบับยามเฝ้าแผนภูมิ</h3><ul><li>ค่าเฉลี่ย x̄ กระจายแคบกว่ารายชิ้น SE = σ/√n เส้นควบคุมจึงเป็น μ ± 3σ/√n ไม่ใช่พิกัด</li><li>แผนภูมิควบคุมคือการทดสอบสมมติฐานทุกจุด α = เตือนหลอก β = เลื่อนแล้วจับไม่ได้ ขยายเส้น α ลด β เพิ่ม</li><li>ARL₀ = 1/α ≈ 370 · ARL₁ = 1/(1 − β) การเลื่อนเล็กจับยาก แก้ด้วยการเพิ่ม n</li><li>ทฤษฎีบทขีดจำกัดกลางทำให้ x̄ ใกล้ปกติแม้ข้อมูลรายชิ้นเบ้</li><li>เตือนหลอกบ่อย ช่างจะเลิกเชื่อ ต้นทุนแฝงที่ไม่อยู่ในสูตร</li></ul><button class="bb" id="again">เล่นอีกรอบ</button>';
+ $('ovI').hidden=false;$('iBody').scrollTop=0;$('again').onclick=()=>{$('ovI').hidden=true;newGame()};$('go').textContent='เล่นอีกรอบ';$('go').disabled=false;$('go').onclick=onGo}
+
+$('help').onclick=()=>{$('hBody').innerHTML='<h2>สัญลักษณ์บนจอ</h2><table>'
+ +[['n','จำนวนชิ้นที่วัดในการสุ่มแต่ละครั้ง (กลุ่มย่อย) แล้วหาค่าเฉลี่ย x̄ พล็อตเป็น 1 จุด'],['σ','ส่วนเบี่ยงเบนมาตรฐานของชิ้นงานรายชิ้น (เพลา 0.015 mm · Ra 0.10 µm)'],['SE = σ/√n','ความคลาดเคลื่อนมาตรฐาน ความกว้างการกระจายของ x̄ แคบกว่ารายชิ้น √n เท่า'],['±Lσ','ความกว้างเส้นควบคุม UCL/LCL = μ ± L·σ/√n มาตรฐาน Shewhart คือ L = 3'],['พิกัดชิ้นงาน','24.95–25.05 mm ใช้กับเพลารายชิ้น ถ้าเอามาขีดบนแผนภูมิ X̄ จะกว้างเกินไป'],['h','ระยะห่างระหว่างการสุ่มแต่ละครั้ง (30 วัน = 720 ชั่วโมง)'],['α','โอกาสที่จุดหลุดเส้นทั้งที่กระบวนการปกติ = เตือนหลอก (ความผิดพลาดประเภทที่ 1)'],['ARL₀ = 1/α','จำนวนจุดเฉลี่ยกว่าจะเกิดเตือนหลอก 1 ครั้ง'],['k','ขนาดการเลื่อนของค่าเฉลี่ย เป็นจำนวนเท่าของ σ'],['β','โอกาสที่กระบวนการเลื่อนแล้วแต่จุดยังอยู่ในเส้น (ความผิดพลาดประเภทที่ 2)'],['1 − β','โอกาสจับการเลื่อนได้ในจุดถัดไป = P(Z > L − k√n) + P(Z < −L − k√n)'],['ARL₁ = 1/(1 − β)','จำนวนจุดเฉลี่ยกว่าจะจับการเลื่อนได้'],['จับได้ใน','≈ h × (ARL₁ − 0.5) ชั่วโมง ระหว่างนี้ของเสียไหลออก'],['ช่างเชื่อแผนภูมิ','เตือนหลอก −2% · จับได้จริง +6% · ต่ำกว่า 60% ช่างเริ่มปล่อยผ่านจุดที่หลุดเส้น']].map(([a,b])=>'<tr><td style="white-space:nowrap"><b>'+a+'</b></td><td>'+b+'</td></tr>').join('')
+ +'</table><h3>ค่าใช้จ่ายต่อเดือน</h3><p>ค่าวัด + (เตือนหลอก + จับได้จริง) × ค่าหยุดเครื่อง + ของเสียที่หลุดระหว่างรอจับ × ค่าของเสีย</p><button class="bb" id="hOk">กลับไปเฝ้าเครื่อง</button>';$('ovH').hidden=false;$('hOk').onclick=()=>{$('ovH').hidden=true}};
+$('iBody').innerHTML='<p class="who">บทที่ 6 · การประยุกต์สถิติในการควบคุมคุณภาพ</p><h2>ยามเฝ้าแผนภูมิ</h2><p>คุณได้รับมอบหมายให้ออกแบบแผนภูมิ X̄ ของไลน์กลึงเพลา ทุกจุดที่หลุดเส้นคือการหยุดเครื่อง ถ้าเตือนพลาด ของเสียหลุดถึงลูกค้า ถ้าเตือนหลอกบ่อย ช่างก็เลิกเชื่อแผนภูมิ</p><ul><li>4 เดือน แต่ละเดือนมีโจทย์และคนสั่งต่างกัน</li><li>ปรับ n ความกว้างเส้น และความถี่การสุ่ม ดู α β ARL เปลี่ยนตาม</li><li>เดินเครื่อง 30 วันดูผลจริง แล้วตอบคำถามจากเจ๊แอน</li><li>คะแนน: ดีไซน์เดือนละ 20 (เทียบดีไซน์ที่คุ้มที่สุด) + คำถาม 4 ข้อ ข้อละ 5</li><li>งบรวม 300,000 บาท ใช้เกินเมื่อไร โรงงานเจ๊ง</li></ul><p class="note">ข้อมูลและตัวละครสมมุติเพื่อการเรียน · กด ? ได้ทุกเมื่อเพื่อดูความหมายของสัญลักษณ์</p><button class="bb" id="iGo">รับเวรเฝ้าเครื่อง</button>';
+$('iGo').onclick=()=>{$('ovI').hidden=true;newGame()};
+window.__G=()=>G;window.__exp=exp;window.__SC=SC;window.__opt=optimum;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="color-scheme" content="light only">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ราคาของความคลาดเคลื่อน · Taguchi</title>
+<meta name="claude:search" content="Interactive one-screen learning media about the Taguchi quadratic loss function L(y)=k(y-T)^2 for a shaft with 25.00 +/- 0.05 mm tolerance. Three tabs: slide a measured value and see loss, compare two shafts that both pass, and compare whole lots by mean offset and spread. No scoring. Also called loss function explorer.">
+<style>
+:root{color-scheme:light only;--bg:#f7f5f0;--ink:#17233b;--mut:#5b6678;--card:#fff;--ln:#e3dfd6;--or:#a94a0e;--bl:#2f5f8f;--gr:#1f7a4c;--rd:#c0392b}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+button,input,select{color:var(--ink);font-family:inherit;-webkit-appearance:none;appearance:none}
+button small{color:var(--mut)}
+svg text{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,"Sarabun","Noto Sans Thai",system-ui,sans-serif;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding:10px 12px calc(40px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:8px}
+h1{font-size:17px;flex:1;line-height:1.3}
+h1 small{display:block;font-weight:500;color:var(--or);font-size:12px}
+#help{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--or);background:#fff;color:var(--or);font-weight:700;font-size:17px}
+.formula{background:var(--ink);color:#fff;border-radius:12px;text-align:center;padding:8px;margin:8px 0;font-size:16px}
+.formula b{color:#ffcf8a}
+.tabs{display:flex;gap:6px;margin-bottom:8px}
+.tabs button{flex:1;padding:8px 4px;border:1px solid var(--ln);background:#fff;border-radius:10px;font:inherit;font-size:13px;color:var(--mut)}
+.tabs button.on{background:var(--or);border-color:var(--or);color:#fff;font-weight:600}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:10px;margin-bottom:8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+label{font-size:13px;color:var(--mut)}
+input[type=range]{width:100%;accent-color:var(--or);-webkit-appearance:auto;appearance:auto;background:transparent}
+.big{font-size:22px;font-weight:700}
+.chip{flex:1;min-width:120px;border-radius:10px;padding:8px;border:1px solid var(--ln);background:#fff}
+.chip .t{font-size:12px;color:var(--mut)}
+.gp{border-top:3px solid var(--bl)}.tg{border-top:3px solid var(--or)}
+.ok{color:var(--gr)}.bad{color:var(--rd)}
+svg{width:100%;height:auto;display:block}
+.note{font-size:13px;color:var(--mut)}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+.btns button,.pick button{border:1px solid var(--ln);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px}
+.pick button{border-radius:10px;flex:1}
+.pick{display:flex;gap:6px;margin-top:6px}
+.sel{border-color:var(--or)!important;background:#fbe9db!important}
+.say{background:#fbe9db;border-left:4px solid var(--or);border-radius:8px;padding:8px 10px;font-size:14px;margin-top:6px}
+.credit{position:fixed;left:0;right:0;bottom:0;background:#f7f5f0ee;border-top:1px solid var(--ln);text-align:center;font-size:12px;color:var(--mut);padding:7px 6px calc(7px + env(safe-area-inset-bottom));z-index:5}
+#ov{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:18px;z-index:9}
+#ov .box{background:#fff;border-radius:14px;padding:16px;max-width:420px;font-size:14px}
+#ov h3{color:var(--or);margin-bottom:6px}#ov ul{padding-left:18px;margin:6px 0 10px}
+#ov button{width:100%;padding:9px;border:0;border-radius:10px;background:var(--or);color:#fff;font:inherit;font-weight:600}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style><script src="../config.js"></script><script src="../games.js"></script><script src="../qc-log.js"></script>
+</head><body>
+<header><h1><small>2.2 ปรมาจารย์ · Taguchi</small>ราคาของความคลาดเคลื่อน</h1><button id="help" aria-label="วิธีใช้">?</button></header>
+<div class="formula">L(y) = k (y − T)² ; k = A / Δ² <span style="font-size:12px;opacity:.8"> · เพลา Ø25.00 ± 0.05</span></div>
+<div class="tabs"><button data-t="1" class="on">① เลื่อนดู</button><button data-t="2">② สองเส้นที่ผ่าน</button><button data-t="3">③ ทั้งล็อต</button></div>
+
+<div id="p1">
+ <div class="card"><svg id="ch1" viewBox="0 0 320 170"></svg>
+  <label>ค่าที่วัดได้ y = <b id="yv"></b> mm</label>
+  <input type="range" id="y1" min="24.93" max="25.07" step="0.001" value="25.035"></div>
+ <div class="card"><div class="row"><label>A = ความเสียหายเมื่อชิ้นงานเบี่ยงเท่า Δ (0.05 mm)</label></div>
+  <div class="row"><input type="range" id="A" min="100" max="1000" step="50" value="500" style="flex:1"><b id="Av" style="min-width:70px;text-align:right"></b></div>
+  <div class="note" id="kv"></div></div>
+ <div class="row"><div class="chip gp"><div class="t">มุมมอง "ผ่าน/ไม่ผ่าน"</div><div class="big" id="lg1"></div><div id="vd1" class="note"></div></div>
+ <div class="chip tg"><div class="t">มุมมอง Taguchi</div><div class="big" id="lt1"></div><div id="vd2" class="note"></div></div></div>
+ <div class="say" id="say1"></div>
+</div>
+
+<div id="p2" hidden>
+ <div class="card"><div class="note" style="margin-bottom:6px">เพลา 3 เส้นในล็อตเดียวกัน (A = <b id="A2"></b> บาท) กดเลือกสองเส้นเพื่อเทียบ</div>
+  <svg id="ch2" viewBox="0 0 320 150"></svg>
+  <div class="pick" id="pk"></div></div>
+ <div class="row"><div class="chip gp"><div class="t">ผ่าน/ไม่ผ่าน บอกว่า</div><div id="c2g" style="font-size:14px"></div></div>
+ <div class="chip tg"><div class="t">Taguchi บอกว่า</div><div id="c2t" style="font-size:14px"></div></div></div>
+ <div class="say" id="say2"></div>
+</div>
+
+<div id="p3" hidden>
+ <div class="card"><svg id="ch3" viewBox="0 0 320 140"></svg>
+  <label>ค่าเฉลี่ยเลื่อนจากเป้าหมาย (y̅ − T) = <b id="dv"></b> mm</label>
+  <input type="range" id="d3" min="-0.04" max="0.04" step="0.001" value="0.03">
+  <label>ความกระจาย σ = <b id="sv"></b> mm</label>
+  <input type="range" id="s3" min="0.005" max="0.03" step="0.0005" value="0.01">
+  <div class="btns" style="margin-top:6px"><button id="pa">ล็อต ก: ตรงเป้า กระจายกว้าง</button><button id="pb">ล็อต ข: เบี่ยงเบน กระจายแคบ</button></div></div>
+ <div class="row"><div class="chip gp"><div class="t">ผ่าน/ไม่ผ่าน (เสียราว)</div><div class="big" id="l3g"></div><div class="note" id="o3"></div></div>
+ <div class="chip tg"><div class="t">Taguchi เฉลี่ย/ชิ้น</div><div class="big" id="l3t"></div><div class="note">= k(σ² + (y̅−T)²)</div></div></div>
+ <div class="say" id="say3"></div>
+</div>
+
+<div class="credit">จัดทำโดย หลักสูตรครุศาสตร์เครื่องกล มทร.ธัญบุรี</div>
+<div id="ov"><div class="box"><h3>วิธีใช้</h3>
+ <ul><li><b>① เลื่อนดู</b> เลื่อน y แล้วดูว่าความสูญเสียต่างกันอย่างไรระหว่างสองมุมมอง</li>
+ <li><b>② สองเส้นที่ผ่าน</b> เส้นที่เกือบเกินพิกัดกับเส้นตรงเป้า ถูกตัดสินว่า "ผ่าน" เหมือนกัน แต่ต้นทุนต่างกัน</li>
+ <li><b>③ ทั้งล็อต</b> เทียบล็อตที่ตรงเป้าแต่กระจายกว้างกับล็อตที่เบี่ยงแต่กระจายแคบ</li></ul>
+ <div class="note" style="margin-bottom:10px">สื่อนี้ไม่เก็บคะแนน ตัวเลขเป็นตัวอย่างสมมุติ</div><button id="cl">เข้าใจแล้ว</button></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const T=25,D=0.05;
+let A=500;const kk=()=>A/(D*D);
+const L=y=>kk()*(y-T)*(y-T);
+const G=y=>Math.abs(y-T)<=D+1e-9?0:A;
+const f0=n=>Math.round(n).toLocaleString('th-TH');
+const fy=y=>y.toFixed(3);
+function curve(svg,xlo,xhi,ymax,marks,opts){
+ const W=320,H=opts.h,pl=34,pr=8,pt=8,pb=24;const X=x=>pl+(x-xlo)/(xhi-xlo)*(W-pl-pr),Y=v=>pt+(1-Math.min(v,ymax)/ymax)*(H-pt-pb);
+ let s='<rect x="'+X(T-D)+'" y="'+pt+'" width="'+(X(T+D)-X(T-D))+'" height="'+(H-pt-pb)+'" fill="#2d8a5b" opacity=".08"/>';
+ s+='<line x1="'+pl+'" y1="'+(H-pb)+'" x2="'+(W-pr)+'" y2="'+(H-pb)+'" stroke="#999"/>';
+ s+='<line x1="'+X(T)+'" y1="'+pt+'" x2="'+X(T)+'" y2="'+(H-pb)+'" stroke="#bbb" stroke-dasharray="3 3"/>';
+ [T-D,T,T+D].forEach(v=>{s+='<text x="'+X(v)+'" y="'+(H-8)+'" font-size="10" fill="#5b6678" text-anchor="middle">'+v.toFixed(2)+'</text>'});
+ // goalpost
+ let g='M'+X(xlo)+' '+Y(A)+' L'+X(T-D)+' '+Y(A)+' L'+X(T-D)+' '+Y(0)+' L'+X(T+D)+' '+Y(0)+' L'+X(T+D)+' '+Y(A)+' L'+X(xhi)+' '+Y(A);
+ s+='<path d="'+g+'" fill="none" stroke="#2f5f8f" stroke-width="2"/>';
+ let p='';for(let i=0;i<=80;i++){const x=xlo+(xhi-xlo)*i/80;p+=(i?'L':'M')+X(x).toFixed(1)+' '+Y(L(x)).toFixed(1)}
+ s+='<path d="'+p+'" fill="none" stroke="#c95a14" stroke-width="2.5"/>';
+ s+='<text x="4" y="'+(pt+10)+'" font-size="10" fill="#5b6678">บาท</text>';
+ marks.forEach(m=>{s+='<line x1="'+X(m.y)+'" y1="'+Y(0)+'" x2="'+X(m.y)+'" y2="'+Y(L(m.y))+'" stroke="'+m.c+'" stroke-dasharray="2 2"/><circle cx="'+X(m.y)+'" cy="'+Y(L(m.y))+'" r="5" fill="'+m.c+'"/><circle cx="'+X(m.y)+'" cy="'+Y(G(m.y))+'" r="4" fill="#fff" stroke="'+m.c+'" stroke-width="2"/>';
+  if(m.l)s+='<text x="'+X(m.y)+'" y="'+(Y(L(m.y))-8)+'" font-size="11" font-weight="700" fill="'+m.c+'" text-anchor="middle">'+m.l+'</text>'});
+ $(svg).innerHTML=s}
+function p1(){A=+$('A').value;$('Av').textContent=f0(A)+' บาท';$('kv').textContent='k = '+f0(A)+' / '+D+'² = '+f0(kk())+' บาท/mm²';
+ const y=+$('y1').value;$('yv').textContent=fy(y);
+ curve('ch1',24.93,25.07,A*1.6,[{y,c:'#17233b'}],{h:170});
+ $('lg1').textContent=f0(G(y))+' บาท';$('lt1').textContent=f0(L(y))+' บาท';
+ const inn=Math.abs(y-T)<=D+1e-9;
+ $('vd1').innerHTML=inn?'<span class="ok">ผ่าน</span> ถือว่าไม่เสียอะไร':'<span class="bad">ไม่ผ่าน</span> เสียเต็ม A';
+ $('vd2').textContent='ยิ่งห่างเป้าหมาย ยิ่งเสียมากขึ้นแบบกำลังสอง';
+ const r=Math.abs(y-T)/D;
+ $('say1').textContent=r<0.02?'ตรงเป้าหมายพอดี ความสูญเสียเกือบเป็นศูนย์ทั้งสองมุมมอง':(inn?'ชิ้นนี้ "ผ่าน" แต่เบี่ยงไป '+(r*100).toFixed(0)+'% ของพิกัด จึงเสียแล้ว '+f0(L(y))+' บาท ตามมุมมอง Taguchi':'เกินพิกัดไปแล้ว Taguchi เสีย '+f0(L(y))+' บาท ซึ่งมากกว่า A เพราะยังเบี่ยงเพิ่มต่อเนื่อง')}
+const SH=[{n:'เส้น ก',y:25.000},{n:'เส้น ข',y:25.048},{n:'เส้น ค',y:25.052}];let sel=[0,1];
+function p2(){$('A2').textContent=f0(A);
+ curve('ch2',24.93,25.07,A*1.6,sel.map((i,j)=>({y:SH[i].y,c:j?'#b02a1c':'#1f7a4c',l:SH[i].n})),{h:150});
+ $('pk').innerHTML=SH.map((s,i)=>'<button class="'+(sel.includes(i)?'sel':'')+'" data-i="'+i+'">'+s.n+'<br><small>'+fy(s.y)+'</small></button>').join('');
+ $('pk').querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(sel.includes(i))sel=sel.filter(x=>x!==i);else sel=[sel[sel.length-1],i].filter(x=>x!==undefined);if(sel.length<2)sel=[i,(i+1)%3];p2()});
+ const [a,b]=sel.map(i=>SH[i]);
+ const gv=s=>G(s.y)?'ไม่ผ่าน เสีย '+f0(A):'ผ่าน เสีย 0';
+ $('c2g').innerHTML=a.n+': '+gv(a)+'<br>'+b.n+': '+gv(b);
+ $('c2t').innerHTML=a.n+': เสีย '+f0(L(a.y))+' บาท<br>'+b.n+': เสีย '+f0(L(b.y))+' บาท';
+ const da=Math.abs(a.y-b.y);
+ $('say2').textContent=da<0.01?'สองเส้นนี้ห่างกันแค่ '+(da*1000).toFixed(0)+' ไมครอน แต่ผ่าน/ไม่ผ่านตัดสินต่างกันทันที ทั้งที่ในโลกจริงพฤติกรรมแทบเหมือนกัน':'ถ้าทั้งสองเส้น "ผ่าน" เหมือนกัน แต่ Taguchi เห็นว่าเส้นที่ห่างเป้าหมายกว่าเสียมากกว่า '+(L(b.y)>L(a.y)?(L(a.y)>0?(L(b.y)/L(a.y)).toFixed(1)+' เท่า':'อย่างชัดเจน'):(L(a.y)/Math.max(L(b.y),1)).toFixed(1)+' เท่า')+' ผลที่ตามมาคือลูกค้าเจอเพลาหลวมหรือสึกเร็วกว่า'}
+const ncdf=z=>{const t=1/(1+.2316419*Math.abs(z));const d=.3989423*Math.exp(-z*z/2);let p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p};
+function p3(){const d=+$('d3').value,s=+$('s3').value;$('dv').textContent=(d>=0?'+':'')+d.toFixed(3);$('sv').textContent=s.toFixed(3);
+ const out=ncdf((-D-d)/s)+(1-ncdf((D-d)/s));
+ const lt=kk()*(s*s+d*d);
+ $('l3g').textContent=f0(out*A)+' บาท';$('o3').textContent='ของเสีย '+(out*100).toFixed(1)+'% ×A';
+ $('l3t').textContent=f0(lt)+' บาท';
+ // distribution
+ const W=320,H=140,pl=10,pr=10,pt=8,pb=24,xlo=24.9,xhi=25.1;const X=x=>pl+(x-xlo)/(xhi-xlo)*(W-pl-pr),Y=v=>pt+(1-v)*(H-pt-pb);
+ const pdf=x=>Math.exp(-Math.pow(x-(T+d),2)/(2*s*s));
+ let p='M'+X(xlo)+' '+Y(0);for(let i=0;i<=100;i++){const x=xlo+(xhi-xlo)*i/100;p+='L'+X(x).toFixed(1)+' '+Y(.9*pdf(x)*Math.min(1,0.012/s*1.2)).toFixed(1)}p+='L'+X(xhi)+' '+Y(0)+'Z';
+ let v='<rect x="'+X(T-D)+'" y="'+pt+'" width="'+(X(T+D)-X(T-D))+'" height="'+(H-pt-pb)+'" fill="#2d8a5b" opacity=".08"/><path d="'+p+'" fill="#c95a14" opacity=".45" stroke="#c95a14"/>';
+ v+='<line x1="'+X(T)+'" y1="'+pt+'" x2="'+X(T)+'" y2="'+(H-pb)+'" stroke="#17233b" stroke-dasharray="3 3"/><line x1="'+pl+'" y1="'+(H-pb)+'" x2="'+(W-pr)+'" y2="'+(H-pb)+'" stroke="#999"/>';
+ [T-D,T,T+D].forEach(q=>{v+='<text x="'+X(q)+'" y="'+(H-8)+'" font-size="10" fill="#5b6678" text-anchor="middle">'+q.toFixed(2)+'</text>'});
+ $('ch3').innerHTML=v;
+ $('say3').textContent=out*A<lt?'ล็อตนี้ผ่าน/ไม่ผ่านเห็นว่าเสียเพียง '+f0(out*A)+' บาท แต่ Taguchi เห็นว่าเสียจริงราว '+f0(lt)+' บาทต่อชิ้น เพราะหลายชิ้น "ผ่าน" แต่ห่างเป้าหมาย':'ล็อตนี้ของเสียมาก ทั้งสองมุมมองเห็นตรงกันว่าเสียหายสูง'}
+$('pa').onclick=()=>{$('d3').value=0;$('s3').value=0.025;p3();$('say3').textContent+=' (ล็อต ก: ตรงเป้า แต่กระจายกว้าง)'};
+$('pb').onclick=()=>{$('d3').value=0.03;$('s3').value=0.01;p3();$('say3').textContent+=' (ล็อต ข: เบี่ยงเบน แต่กระจายแคบ) เทียบกับล็อต ก ดู 2 ตัวเลขนี้ให้ดี'};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));['1','2','3'].forEach(t=>$('p'+t).hidden=t!==b.dataset.t);if(b.dataset.t==='2')p2();if(b.dataset.t==='3')p3();if(b.dataset.t==='1')p1()});
+$('A').oninput=()=>{p1();if(!$('p2').hidden)p2();if(!$('p3').hidden)p3()};$('y1').oninput=p1;$('d3').oninput=p3;$('s3').oninput=p3;
+$('help').onclick=()=>$('ov').style.display='flex';$('cl').onclick=()=>$('ov').style.display='none';
+p1();
+</script></body></html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>บทที่ 6 หลักการแผนภูมิควบคุม · QC 02-211-215</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600&family=Sarabun:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#F6F4EE,#0F1A2B);--card:light-dark(#FFFFFF,#18263C);--ink:light-dark(#14263F,#EEF1F5);
+--soft:light-dark(#4A5A70,#AFC0D4);--line:light-dark(#DCD6C6,#2C3D57);--acc:light-dark(#B85A14,#F0A472);
+--navy:light-dark(#14263F,#2F5D8A);--ok:light-dark(#1B7A6C,#5FC2AE);--hi:light-dark(#FDEBD8,#3A2A18)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'Sarabun',Tahoma,sans-serif}
+h1{font:500 clamp(22px,6.4vw,30px)/1.2 'Kanit',Tahoma,sans-serif;margin:0}
+.wrap{max-width:760px;margin:0 auto;padding:16px 14px 60px}
+.k{font:500 14px 'Kanit',sans-serif;color:var(--acc)}
+.sub{margin:3px 0 0;color:var(--soft);font-size:14px}
+.idbox{display:flex;align-items:center;gap:8px;margin:14px 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.idbox .who{flex:1;font:500 15.5px 'Kanit',sans-serif}
+.idbox .who small{display:block;font:13px 'Sarabun',sans-serif;color:var(--soft)}
+.btn{border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);font:500 15px 'Kanit',sans-serif;padding:9px 14px;cursor:pointer;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:9px}
+a.g{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;min-height:84px}
+a.g:hover,a.g:focus-visible{border-color:var(--acc);outline:none}
+a.g b{font:500 16.5px/1.3 'Kanit',sans-serif}
+a.g span{font-size:13.5px;color:var(--soft)}
+a.g .tag{align-self:flex-start;font:500 12px 'Kanit',sans-serif;border-radius:999px;padding:1px 9px;margin-top:6px;background:var(--bg);color:var(--soft);border:1px solid var(--line)}
+a.g .tag.s{background:var(--hi);color:var(--acc);border-color:var(--acc)}
+a.g .tag.done{background:var(--ok);color:light-dark(#fff,#0F1A2B);border-color:var(--ok)}
+.off{background:var(--hi);border:1px solid var(--acc);border-radius:12px;padding:8px 12px;font-size:14px;margin:12px 0}
+.foot{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:4px;text-align:center;font-size:12px;color:var(--soft);z-index:5}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="k" id="course"></p>
+<h1>บทที่ 6 หลักการแผนภูมิควบคุม</h1>
+<p class="sub">เกมที่มีป้าย "เก็บคะแนน" จะส่งคะแนนให้อาจารย์อัตโนมัติเมื่อเล่นจบ เล่นซ้ำได้</p>
+<div id="demo" class="off" hidden>โหมดทดลอง · รายชื่อเป็นชื่อสมมุติ คะแนนเก็บในเครื่องนี้เท่านั้น ไม่ส่งเข้า Google Sheet</div>
+<div id="off" class="off" hidden>ยังไม่ได้ตั้งค่าระบบเก็บคะแนน (config.js) เล่นได้ตามปกติแต่ยังไม่บันทึกคะแนน</div>
+<div class="idbox" id="meBox" hidden><div class="who" id="meName"></div><button class="btn" id="meCh">เปลี่ยนชื่อ</button></div>
+<div class="grid" id="list"></div>
+</div>
+<div class="foot">จัดทำโดย หลักสูตรครุศาสตร์เครื่องกล มทร.ธัญบุรี</div>
+<script src="../config.js"></script>
+<script src="../games.js"></script>
+<script src="../qc-log.js"></script>
+<script>
+(function(){
+var CH=6,Q=window.QCLOG,esc=Q.esc,C=window.QC_CONFIG||{};
+document.getElementById('course').textContent=C.course||'';
+function draw(){var b=Q.myBest();
+ document.getElementById('list').innerHTML=(window.QC_GAMES||[]).filter(function(g){return g.ch===CH}).map(function(g){var s=b[g.id];
+  return'<a class="g" href="'+g.id+'.html"><b>'+esc(g.name)+'</b><span>'+esc(g.note||'')+'</span><span class="tag'+(g.scored?(s!=null?' done':' s'):'')+'">'+(g.scored?(s!=null?'ส่งแล้ว · ดีที่สุด '+s+' คะแนน':'เก็บคะแนน'):'สื่อประกอบ ไม่เก็บคะแนน')+'</span></a>'}).join('')}
+function showMe(){var w=Q.me();document.getElementById('meBox').hidden=false;
+ document.getElementById('meName').innerHTML=w?esc(w.n)+'<small>คะแนนจะบันทึกในชื่อนี้</small>':'ยังไม่ได้เลือกชื่อ<small>เลือกชื่อก่อนเริ่มเล่น</small>';
+ document.getElementById('meCh').textContent=w?'เปลี่ยนชื่อ':'เลือกชื่อ';draw()}
+document.getElementById('meCh').onclick=function(){Q.pick(true).then(showMe)};
+window.addEventListener('pageshow',draw);
+draw();
+if(!Q.on){document.getElementById('off').hidden=false;return}
+if(Q.demo)document.getElementById('demo').hidden=false;
+Q.isOpen(CH).then(function(ok){if(!ok){document.getElementById('list').innerHTML='';Q.lockPage();return}
+ if(Q.preview()){document.getElementById('demo').textContent='โหมดอาจารย์ดูตัวอย่าง · เปิดได้ทุกบท ไม่บันทึกคะแนน';document.getElementById('demo').hidden=false;return}
+ showMe();if(!Q.me())Q.pick(false).then(showMe)});
+})();
+</script>
+</body>
+</html>

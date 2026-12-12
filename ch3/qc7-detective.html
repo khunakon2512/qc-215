@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>นักสืบโรงกลึง: คดีของเสียพุ่ง</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600&family=Sarabun:wght@400;600&display=swap">
+<style>
+/* VOICE: คดีสืบสวนในโรงกลึง ตัวละครกวน ๆ แต่ข้อมูลจริงจัง
+   IDEA: บอร์ดนักสืบ ใบตรวจสอบ → พาเรโต → แบ่งชั้น → ผังก้างปลา → ทำไม-ทำไม
+   COLOUR and TYPE: กรมท่ากับส้มอิฐ พื้นครีม · Kanit หัวข้อ Sarabun เนื้อความ
+   LAYOUT: จอเดียว สถานะบน บอร์ดข้อมูล 3 แท็บกลาง เสียงในโรงงาน ปุ่ม 2 ปุ่มล่าง */
+:root{color-scheme:light dark;
+--bg:light-dark(#F6F4EE,#0F1A2B);--card:light-dark(#FFFFFF,#18263C);--ink:light-dark(#14263F,#EEF1F5);
+--soft:light-dark(#4A5A70,#AFC0D4);--line:light-dark(#DCD6C6,#2C3D57);--acc:light-dark(#B85A14,#F0A472);
+--navy:light-dark(#14263F,#2F5D8A);--ok:light-dark(#1B7A6C,#5FC2AE);--bad:light-dark(#A8323A,#F2818A);
+--bar:light-dark(#2F5D8A,#8DB3D6);--bar2:light-dark(#B85A14,#F0A472);--bub:light-dark(#FFF4E6,#2E2416);--hi:light-dark(#FDEBD8,#3A2A18)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 'Sarabun',Tahoma,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:'Kanit',Tahoma,sans-serif;font-weight:500;margin:0}
+.app{height:100dvh;max-width:560px;margin:0 auto;display:flex;flex-direction:column;padding:8px 12px 6px;gap:6px}
+header{display:flex;align-items:center;gap:6px}
+header h1{font-size:18px;line-height:1.2;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{font:500 13px 'Kanit',sans-serif;padding:3px 10px;border-radius:999px;background:var(--navy);color:#F6F4EE;white-space:nowrap}
+.ib{width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 17px 'Kanit',sans-serif;cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 7px;font-size:11.5px;color:var(--soft);line-height:1.15}
+.stats b{display:block;font:500 15px 'Kanit',sans-serif;color:var(--ink);white-space:nowrap;margin-top:2px}
+.stats .c b{color:var(--acc)}
+.board{flex:1;min-height:0;background:var(--card);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;padding:6px 8px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.tab{height:34px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 14px 'Kanit',sans-serif;cursor:pointer}
+.tab[aria-selected=true]{background:var(--navy);color:#F6F4EE;border-color:var(--navy)}
+.ctl{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 2px;align-items:center}
+.pill{height:30px;padding:0 9px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:13px 'Sarabun',sans-serif;cursor:pointer;white-space:nowrap}
+.pill[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:light-dark(#FFFFFF,#14263F)}
+.pill:disabled{opacity:.4;cursor:default}
+select{height:30px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:13px 'Sarabun',sans-serif;padding:0 6px}
+.view{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}
+.view svg{width:100%;height:100%;max-height:100%}
+.view .msg{text-align:center;color:var(--soft);font-size:14px;padding:10px}
+.note{font-size:12px;color:var(--soft);line-height:1.3}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:3px 3px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font:500 12px 'Kanit',sans-serif;color:var(--soft)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.tot td{font-weight:600}
+.say{display:flex;gap:7px;background:var(--bub);border:2px solid var(--acc);border-radius:14px;padding:7px 10px;font-size:14.5px;line-height:1.35;min-height:58px;align-items:flex-start}
+.say b{flex:none;font-family:'Kanit',sans-serif;font-weight:500;color:var(--acc);white-space:nowrap}
+.btns{display:grid;grid-template-columns:1.3fr 1fr;gap:6px}
+button.b{height:50px;border-radius:14px;border:0;font:500 16px/1.15 'Kanit',sans-serif;cursor:pointer;padding:0 8px}
+.go{background:var(--navy);color:#F6F4EE}.ac{background:var(--acc);color:light-dark(#FFFFFF,#14263F)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.credit{margin:0;text-align:center;font-size:12px;color:var(--soft);line-height:1.2}
+.prog{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--acc)}
+.ov{position:fixed;inset:0;background:rgba(10,18,30,.55);display:flex;align-items:center;justify-content:center;padding:10px;z-index:5}
+.ov[hidden]{display:none}
+.dlg{background:var(--bg);color:var(--ink);border-radius:18px;max-width:520px;width:100%;max-height:95dvh;overflow:auto;padding:14px 13px}
+.dlg h2{font-size:clamp(17px,5vw,20px);line-height:1.25;margin-bottom:5px}
+.dlg h3{font-size:14.5px;margin:10px 0 4px}
+.dlg p,.dlg li{font-size:14.5px;margin:5px 0}
+.dlg ul{padding-left:20px;margin:6px 0}
+.who{font:500 14px 'Kanit',sans-serif;color:var(--acc)}
+.q{background:var(--card);border-left:4px solid var(--acc);border-radius:0 10px 10px 0;padding:5px 9px;margin:5px 0;font-size:14px}
+.q b{font-family:'Kanit',sans-serif;font-weight:500;color:var(--acc)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.o{text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:7px 9px;cursor:pointer;font:13px/1.25 'Sarabun',sans-serif;min-height:44px}
+.o b{display:block;font:500 14px 'Kanit',sans-serif}
+.o[aria-pressed=true]{border:2px solid var(--acc);background:var(--hi)}
+.o.w{grid-column:1/-1}
+.o.sm{min-height:38px;padding:5px 6px;text-align:center;font-size:13px}
+.o.good{border:2px solid var(--ok)}.o.badx{border:2px solid var(--bad);opacity:.7}
+.tag{display:inline-block;font:12px 'Kanit',sans-serif;padding:1px 7px;border-radius:999px;background:var(--navy);color:#F6F4EE;margin-top:3px}
+.res{border-left:4px solid var(--soft);padding:5px 9px;margin:6px 0;font-size:14px;background:var(--card);border-radius:0 10px 10px 0}
+.res.ok{border-color:var(--ok)}.res.no{border-color:var(--bad)}
+.dlg .bb{width:100%;height:50px;border-radius:14px;border:0;background:var(--acc);color:light-dark(#FFFFFF,#14263F);font:500 17px 'Kanit',sans-serif;margin-top:10px;cursor:pointer}
+.dlg .bb.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.row2{display:grid;grid-template-columns:1fr 1.4fr;gap:6px}
+.grade{display:inline-block;font:600 28px/1 'Kanit',sans-serif;padding:6px 14px;border-radius:12px;background:var(--navy);color:#F6F4EE;margin-right:8px;vertical-align:middle}
+.big{font:600 clamp(22px,6.5vw,28px)/1.15 'Kanit',sans-serif;color:var(--acc)}
+.fish text{font-family:'Sarabun',sans-serif}
+.sv-ax{stroke:var(--line)}.sv-t{fill:var(--soft)}.sv-ink{fill:var(--ink)}.sv-bar{fill:var(--bar)}.sv-bar2{fill:var(--bar2)}.sv-cum{stroke:var(--acc);fill:none}.sv-dot{fill:var(--acc)}.sv-ref{stroke:var(--bad)}
+.sv-spine{stroke:var(--ink)}.sv-head{fill:var(--navy)}.sv-headt{fill:#F6F4EE}
+@media (max-height:700px){.say{min-height:50px;font-size:13.5px}button.b{height:46px}.stats b{font-size:14px}}
+</style>
+<script src="../config.js"></script><script src="../games.js"></script><script src="../qc-log.js"></script>
+</head>
+<body>
+<div class="app">
+<header><h1>คดีของเสียพุ่ง</h1><span class="chip" id="day"></span><button class="ib" id="help" aria-label="วิธีเล่น">?</button></header>
+<div class="stats">
+<div>ของเสียรวม<b id="sD"></b></div><div>อัตราของเสีย<b id="sR"></b></div>
+<div class="c">ค่าเสียหาย<b id="sL"></b></div><div class="c">ค่าสืบสวน<b id="sC"></b></div>
+</div>
+<div class="board">
+<div class="tabs" role="tablist"><button class="tab" data-t="sheet" role="tab">ใบตรวจสอบ</button><button class="tab" data-t="pareto" role="tab">พาเรโต</button><button class="tab" data-t="strat" role="tab">แบ่งชั้น</button></div>
+<div class="ctl" id="ctl"></div>
+<div class="view" id="view"></div>
+</div>
+<div class="prog" id="prog" hidden><i id="progI"></i></div>
+<div class="say" id="say"></div>
+<div class="btns"><button class="b go" id="next"></button><button class="b ac" id="acc">ฟันธง</button></div>
+<p class="credit">จัดทำโดย หลักสูตรครุศาสตร์เครื่องกล มทร.ธัญบุรี</p>
+</div>
+
+<div class="ov" id="ovI"><div class="dlg" id="iBody"></div></div>
+<div class="ov" id="ovM" hidden><div class="dlg" id="mBody"></div></div>
+<div class="ov" id="ovA" hidden><div class="dlg" id="aBody"></div></div>
+<div class="ov" id="ovH" hidden><div class="dlg" id="hBody"></div></div>
+
+<script>
+{
+const TYPES=[{k:'big',n:'ขนาดโตเกินพิกัด',s:'โต',c:60},{k:'rough',n:'ผิวหยาบเกินข้อกำหนด',s:'ผิวหยาบ',c:60},{k:'small',n:'ขนาดเล็กเกินพิกัด',s:'เล็ก',c:200},{k:'scr',n:'รอยขีดข่วน',s:'ขีดข่วน',c:120},{k:'cham',n:'ลบมุมผิดขนาด',s:'ลบมุม',c:40},{k:'thr',n:'เกลียวเสีย',s:'เกลียว',c:200}];
+const TN=Object.fromEntries(TYPES.map(t=>[t.k,t]));
+const BASE={big:.006,rough:.012,small:.004,scr:.004,cham:.003,thr:.002};
+const SURF=['rough','scr'];
+const FIELDS=[{k:'m',n:'เครื่อง'},{k:'s',n:'กะ'},{k:'op',n:'ช่าง'},{k:'lot',n:'ล็อตเหล็ก'},{k:'z',n:'ตำแหน่งบนเพลา'}];
+const FA={m:'ค',s:'ก',op:'ช',lot:'ล',z:'ต'};
+const ZONES=['ช่วงหัวจับ','ช่วงกลาง','ช่วงปลาย'];
+const DISP={m:v=>v,s:v=>'กะ'+v,op:v=>v,lot:v=>'ล็อต '+v,z:v=>v};
+const FCOST=300,DAYS=5,PCS=400;
+const TESTS=[{k:'tool',n:'เปลี่ยนมีดใหม่ทุกเครื่อง',c:1500},{k:'lot',n:'ใช้เหล็กล็อต A อย่างเดียว',c:1500},{k:'cal',n:'สอบเทียบไมโครมิเตอร์ทุกตัว',c:1500},{k:'jaw',n:'ใส่ปลอกอ่อนที่ปากจับ',c:1500},{k:'bew',n:'ย้ายน้องบิวไปกวาดพื้น',c:0}];
+const BONES=['คน','เครื่องจักร','วิธีการ','วัสดุ','การวัด','สภาพแวดล้อม'];
+const WHERE=['M1','M2','กะเช้า','กะบ่าย','พี่หนุ่ม','น้องบิว','ลุงชัย','เจ๊ติ๋ม','ล็อต A','ล็อต B','ช่วงหัวจับ','ช่วงกลาง','ช่วงปลาย','กระจายทุกกลุ่ม'];
+const ACTS=['root','symptom','inspect','blame'];
+const CASES=[
+{id:'A',title:'คดีเพลาอ้วน',test:'tool',head:'big',where:'M2',
+ eff:(p,t)=>t==='big'&&p.m==='M2'?7:1,
+ cards:[['มีด M2 สึก','มีดกลึงของเครื่อง M2 สึก',['เครื่องจักร'],1],['สลักป้อมมีด M1 หลวม','สลักยึดป้อมมีดของเครื่อง M1 หลวม',['เครื่องจักร']],['น้องบิวยังไม่ชำนาญ','น้องบิวเพิ่งเข้างาน ยังไม่ชำนาญ',['คน']],['ลุงชัยสายตาไม่ดี','ลุงชัยสายตาไม่ดี ตั้งค่าผิด',['คน']],['รอบสูงเกินแบบ','ตั้งความเร็วรอบสูงกว่าที่แบบกำหนด',['วิธีการ']],['เหล็กเส้นคดงอ','เหล็กเส้นคดงอมาจากผู้ส่งมอบ',['วัสดุ']],['ไมโครมิเตอร์ไม่สอบเทียบ','ไมโครมิเตอร์ไม่ได้สอบเทียบตามรอบ',['การวัด']],['โรงงานร้อนตอนบ่าย','โรงงานร้อนตอนบ่าย เครื่องขยายตัว',['สภาพแวดล้อม']]],
+ why:[['ทำไมมีดของ M2 สึกจนขนาดโต?',['ใช้มีดเกินอายุการใช้งาน','มีดยี่ห้อถูก คุณภาพต่ำ','ลุงชัยกลึงแรงเกินไป']],
+      ['ทำไมจึงใช้มีดเกินอายุ?',['ช่างเปลี่ยนมีดเมื่อเห็นผิวงานเสียเท่านั้น','ช่างขี้เกียจเปลี่ยนมีด','เครื่อง M2 เก่ากว่า M1']],
+      ['ทำไมช่างเปลี่ยนมีดตามความรู้สึก?',['ไม่มีมาตรฐานงานกำหนดรอบเปลี่ยนมีด','ช่างไม่ใส่ใจงาน','หัวหน้าไม่ดุ']]],
+ acts:{root:'กำหนดมาตรฐานรอบเปลี่ยนมีด (เช่น ทุก 150 ชิ้น) ติดใบขั้นตอนที่เครื่อง',symptom:'เปลี่ยนมีด M2 ใหม่ แล้วจบเรื่อง',inspect:'เพิ่มการตรวจขนาด 100% ก่อนส่ง',blame:'ตักเตือนลุงชัยกับน้องบิวเป็นลายลักษณ์อักษร'},
+ truth:'ขนาดโตเกินพิกัดมาจากเครื่อง M2 เกือบทั้งหมด เพราะมีดกลึงสึก ตัดเนื้องานได้น้อยลง สาเหตุรากคือไม่มีมาตรฐานรอบเปลี่ยนมีด'},
+{id:'B',title:'คดีผิวหยาบปริศนา',test:'lot',head:'rough',where:'ล็อต B',
+ eff:(p,t)=>t==='rough'&&p.lot==='B'?5:1,
+ cards:[['เหล็กล็อต B แข็งไม่สม่ำเสมอ','เหล็กล็อต B (เจ้าใหม่) ความแข็งไม่สม่ำเสมอ',['วัสดุ'],1],['อัตราป้อนสูงเกิน','ตั้งอัตราป้อนสูงเกินกว่าที่แบบกำหนด',['วิธีการ']],['น้องบิวยังไม่ชำนาญ','น้องบิวเพิ่งเข้างาน ยังไม่ชำนาญ',['คน']],['กะบ่ายรีบกลับบ้าน','ช่างกะบ่ายรีบทำงานเพราะอยากกลับบ้าน',['คน']],['สปินเดิล M1 สั่น','สปินเดิลของเครื่อง M1 สั่น',['เครื่องจักร']],['มีดกลึงทื่อ','มีดกลึงทื่อ',['เครื่องจักร']],['เกจวัดผิวอ่านยาก','เกจเทียบความหยาบผิวอ่านค่ายาก',['การวัด']],['ฝุ่นเศษเหล็กเยอะ','ฝุ่นและเศษเหล็กในโรงงานเยอะ',['สภาพแวดล้อม']]],
+ why:[['ทำไมเหล็กล็อต B ทำให้ผิวหยาบ?',['ความแข็งไม่สม่ำเสมอ มีจุดแข็งในเนื้อเหล็ก','สีของเหล็กต่างจากเดิม','เหล็กล็อต B ยาวกว่าเดิม']],
+      ['ทำไมเหล็กแบบนี้เข้ามาถึงไลน์ผลิตได้?',['ไม่มีการตรวจรับหรือขอใบรับรองวัสดุ','รถส่งของมาสาย','คลังวางล็อต B ไว้ใกล้เครื่อง']],
+      ['ทำไมจึงไม่ตรวจรับ?',['เปลี่ยนผู้ส่งมอบรายใหม่โดยไม่ประเมินและไม่มีเกณฑ์ตรวจรับ','พนักงานคลังขี้เกียจ','ของถูกก็ต้องไม่ดีเป็นธรรมดา']]],
+ acts:{root:'กำหนดเกณฑ์ตรวจรับ ประเมินผู้ส่งมอบรายใหม่ และขอใบรับรองวัสดุทุกล็อต',symptom:'คืนเหล็กล็อต B ที่เหลือในคลัง แล้วจบเรื่อง',inspect:'เพิ่มการตรวจผิว 100% ก่อนส่ง',blame:'ย้ายน้องบิวไปแผนกอื่น'},
+ truth:'ผิวหยาบเกิดกับเหล็กล็อต B (ผู้ส่งมอบรายใหม่) เป็นส่วนใหญ่ เพราะความแข็งไม่สม่ำเสมอ สาเหตุรากคือเปลี่ยนผู้ส่งมอบโดยไม่ประเมินและไม่มีเกณฑ์ตรวจรับ'},
+{id:'C',title:'คดีกะบ่ายต้องสาป',test:'cal',head:'big',where:'กะบ่าย',
+ eff:(p,t)=>p.s==='บ่าย'?(t==='big'?7:t==='small'?.3:1):1,
+ cards:[['ไมโครมิเตอร์กะบ่ายเพี้ยน','ไมโครมิเตอร์ที่ใช้ในกะบ่ายเพี้ยน',['การวัด'],1],['กะบ่ายรีบกลับบ้าน','ช่างกะบ่ายรีบทำงานเพราะอยากกลับบ้าน',['คน']],['เจ๊ติ๋มอ่านแบบผิด','เจ๊ติ๋มอ่านแบบผิด',['คน']],['ตั้งค่าชดเชยผิดตอนเปลี่ยนกะ','ตั้งค่าชดเชยมีดผิดตอนส่งต่อกะ',['วิธีการ']],['แท่นเลื่อน M2 หลวม','แท่นเลื่อนของเครื่อง M2 หลวม',['เครื่องจักร']],['มีดสึกช่วงบ่าย','มีดกลึงสึกช่วงบ่าย',['เครื่องจักร']],['เหล็กเจ้าใหม่','เหล็กจากผู้ส่งมอบรายใหม่',['วัสดุ']],['แสงไม่พอตอนเย็น','แสงสว่างไม่พอช่วงเย็น',['สภาพแวดล้อม']]],
+ why:[['ทำไมไมโครมิเตอร์ของกะบ่ายเพี้ยน?',['เคยตกพื้น ค่าศูนย์เลื่อน','แบตเตอรี่ใกล้หมด','คนกะบ่ายจับแรงเกินไป']],
+      ['ทำไมเพี้ยนแล้วไม่มีใครรู้?',['ไม่มีการตรวจค่าศูนย์ก่อนใช้และไม่ได้สอบเทียบ','ไม่มีใครกล้าบอกหัวหน้า','ยี่ห้อดี ไม่น่าเพี้ยน']],
+      ['ทำไมจึงไม่สอบเทียบ?',['ไม่มีทะเบียนเครื่องมือวัดและรอบสอบเทียบ','ช่างไม่ใส่ใจ','ฝ่ายบัญชีไม่ให้งบ']]],
+ acts:{root:'ทำทะเบียนเครื่องมือวัด กำหนดรอบสอบเทียบ และตรวจค่าศูนย์ทุกต้นกะ',symptom:'ส่งไมโครมิเตอร์ตัวนี้ไปซ่อม แล้วจบเรื่อง',inspect:'เพิ่มผู้ตรวจอีกคนในกะบ่าย',blame:'ตำหนิช่างกะบ่ายทุกคน'},
+ truth:'ขนาดโตเกินพบมากในกะบ่ายทั้งสองเครื่อง เพราะไมโครมิเตอร์กะบ่ายอ่านค่าสูงกว่าจริง เพลาหลายชิ้นจึงถูกตัดสินว่าโตเกินทั้งที่ดีอยู่ (และขนาดเล็กเกินในกะบ่ายก็ลดลงผิดปกติ) สาเหตุรากคือไม่มีทะเบียนและรอบสอบเทียบเครื่องมือวัด'},
+{id:'D',title:'คดีรอยขีดข่วนลึกลับ',test:'jaw',head:'scr',where:'ช่วงหัวจับ',
+ eff:(p,t)=>t==='scr'?7:1,zone:true,
+ cards:[['ปากจับเหล็กกดผิวสำเร็จ','จับยึดผิวที่กลึงเสร็จแล้วด้วยปากจับเหล็ก',['วิธีการ','เครื่องจักร'],1],['วางเพลาซ้อนกันในกระบะ','วางเพลาซ้อนกันในกระบะ',['วิธีการ']],['ช่างใส่แหวนทำงาน','ช่างใส่แหวนขณะทำงาน',['คน']],['มีดกลึงบิ่น','มีดกลึงบิ่น',['เครื่องจักร']],['เหล็กมีรอยจากผู้ส่งมอบ','เหล็กมีรอยมาจากผู้ส่งมอบ',['วัสดุ']],['ปากไมโครมิเตอร์ขูดผิว','ปากไมโครมิเตอร์ขูดผิวตอนวัด',['การวัด']],['เศษเหล็กกระเด็นใส่','เศษเหล็กกระเด็นใส่ชิ้นงาน',['สภาพแวดล้อม','เครื่องจักร']],['ไฟส่องตรวจไม่พอ','ไฟส่องตรวจไม่พอ มองรอยไม่เห็น',['สภาพแวดล้อม','การวัด']]],
+ why:[['ทำไมรอยขีดข่วนไปกองอยู่ที่ช่วงหัวจับ?',['ปากจับเหล็กกดลงบนผิวที่กลึงเสร็จแล้ว','ช่างจับเพลาด้วยมือตรงนั้น','สีของหัวจับหลุดติดเพลา']],
+      ['ทำไมใช้ปากจับเหล็กจับผิวสำเร็จ?',['ไม่มีปากจับอ่อนหรือปลอกรองให้ใช้','ช่างชอบแบบนี้ จับแน่นดี','หัวจับรุ่นนี้ดีที่สุดแล้ว']],
+      ['ทำไมไม่มีปากจับอ่อน?',['ใบขั้นตอนงานไม่ได้กำหนดวิธีจับยึดสำหรับการกลึงด้านที่สอง','ช่างไม่เคยขอ','ฝ่ายจัดซื้อลืม']]],
+ acts:{root:'ปรับใบขั้นตอนงานให้ใช้ปากจับอ่อนเมื่อจับผิวสำเร็จ และจัดหาให้ครบทุกเครื่อง',symptom:'ขัดรอยออกทุกชิ้นก่อนส่ง',inspect:'ตรวจผิว 100% ภายใต้ไฟส่องสว่าง',blame:'หักเงินช่างที่ทำให้เกิดรอย'},
+ truth:'รอยขีดข่วนกระจายเท่ากันทุกเครื่อง ทุกกะ ทุกช่าง ทุกล็อต แต่ไปกองอยู่ที่ช่วงหัวจับ เพราะปากจับเหล็กกดลงบนผิวที่กลึงเสร็จแล้วตอนกลับด้านกลึง สาเหตุรากคือใบขั้นตอนงานไม่ได้กำหนดวิธีจับยึด'}];
+const RUMOR=[
+['คลัง','เหล็กเจ้าใหม่ (ล็อต B) ถูกกว่าเดิม 15% เสี่ยสั่งเองเลยนะ'],
+['พี่ต้อย (ผู้ตรวจกะบ่าย)','ไมโครมิเตอร์ตัวที่ฉันใช้เคยหล่นพื้นนิดเดียวเอง ยังใช้ได้... มั้ง'],
+['ลุงชัย','มีดผมเปลี่ยนตอนผิวงานเริ่มด้าน ดูด้วยตาก็รู้ ประสบการณ์ 30 ปี'],
+['น้องบิว','เพลารุ่นนี้ต้องกลับด้านไปกลึงอีกฝั่ง ปากจับเหล็กแน่นมากครับ ไม่หลุดแน่นอน'],
+['เจ๊ติ๋ม','ฉันว่าเครื่อง M1 เสียงแปลก ๆ นะ ฟังดี ๆ สิ'],
+['ลุงยาม','เมื่อคืนผมเห็นแมวเดินผ่านเครื่อง M2 เกี่ยวไหมครับ'],
+['แม่ครัว','ข้าวมันไก่หมดตั้งแต่ 11 โมง ช่างหิวกันทั้งโรงงานเลย 555'],
+['พี่หนุ่ม','กะบ่ายร้อนจะตาย ผมว่าเพลาขยายตัวแน่ ๆ'],
+['เสี่ยใหญ่','ทำไมยังไม่เจอสาเหตุ! ไล่น้องบิวออกก็จบแล้วมั้ง']];
+const TIPS=['ข้อมูลที่ไม่ได้บันทึกตั้งแต่แรก จะเอามาแบ่งชั้นทีหลังไม่ได้นะ ต้องเพิ่มช่องในใบตรวจสอบตั้งแต่เช้า','พาเรโตบอกว่า "ปัญหาอะไร" การแบ่งชั้นบอกว่า "เกิดที่ไหน"','ผังก้างปลาเป็นแค่สมมติฐาน ต้องพิสูจน์ด้วยข้อมูลก่อนลงมือแก้','ข่าวลือในโรงงานมีทุกวัน เรื่องจริงทั้งนั้นแต่ไม่ได้แปลว่าเป็นสาเหตุ ดูข้อมูลเป็นหลัก','ช่องในใบตรวจสอบยิ่งเยอะ ผู้ตรวจยิ่งกรอกไม่ครบ เลือกเท่าที่จำเป็น','ทดลองแก้ชั่วคราวหนึ่งวัน ถ้าของเสียชนิดนั้นลดชัด สมมติฐานก็มีน้ำหนัก'];
+
+const $=id=>document.getElementById(id);
+const fm=v=>Math.round(v).toLocaleString('th-TH');
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s);
+let G,order=shuf([0,1,2,3]),played=0;
+
+function simDay(d,fields,test){
+ const C=G.C,cells=[['M1','เช้า'],['M1','บ่าย'],['M2','เช้า'],['M2','บ่าย']],ops=['พี่หนุ่ม','น้องบิว','ลุงชัย','เจ๊ติ๋ม'];
+ const miss=Math.max(0,fields.length-3)*0.12,R={d,fields:fields.slice(),test,prod:{m:{},s:{},op:{},lot:{}},def:[],n:0,missing:0};
+ const on=test!==C.test;
+ cells.forEach((c,i)=>{let op=ops[(i+d)%4];if(test==='bew'&&op==='น้องบิว')op='ลุงยาม';
+  for(let j=0;j<PCS/4;j++){const p={m:c[0],s:c[1],op,lot:test==='lot'?'A':(Math.random()<.5?'A':'B')};R.n++;
+   for(const k of['m','s','op','lot'])R.prod[k][p[k]]=(R.prod[k][p[k]]||0)+1;
+   let tot=0;const pr=TYPES.map(t=>{const v=BASE[t.k]*(on?C.eff(p,t.k):1);tot+=v;return v});
+   if(Math.random()<tot){let u=Math.random()*tot,ti=0;while(u>pr[ti]){u-=pr[ti];ti++}const t=TYPES[ti].k;
+    let z=null;if(SURF.includes(t)){z=(C.zone&&on&&t==='scr'&&Math.random()<6/7)?ZONES[0]:rnd(ZONES)}
+    const tr={...p,z},rec={};
+    for(const f of fields){if(f==='z'&&!z){rec.z=undefined;continue}if(Math.random()<miss){rec[f]=null;R.missing++}else rec[f]=tr[f]}
+    R.def.push({t,tr,rec})}}});
+ return R}
+
+function lastWeek(){const c={};TYPES.forEach(t=>c[t.k]=0);let n=0;for(let d=0;d<5;d++){const r=simDay(10+d,[],null);n+=r.n;r.def.forEach(x=>c[x.t]++)}return{c,n}}
+
+function newCase(){
+ const C=CASES[order[played%4]];played++;
+ G={C,day:0,days:[],LW:null,loss:0,spent:0,tab:'pareto',scope:'lw',meas:'n',fac:'m',ftype:'all',over:false,
+  whyOpts:C.why.map(w=>shuf(w[1].map((s,i)=>({s,ok:i===0})))),cardOrd:shuf(C.cards.map((c,i)=>i)),actOrd:shuf(ACTS)};
+ G.LW=lastWeek();
+ const tot=Object.values(G.LW.c).reduce((a,b)=>a+b,0);
+ $('iBody').innerHTML='<p class="who">คดีที่ '+((played-1)%4+1)+' จาก 4 · '+C.title+'</p><h2>คดีของเสียพุ่ง</h2>'
+ +'<p>โรงกลึงเพลา Ø25.00 ± 0.05 mm มีเครื่องกลึง 2 เครื่อง (M1, M2) ทำงาน 2 กะ (เช้า, บ่าย) ช่าง 4 คนหมุนเวียนเครื่องทุกวัน ผลิตวันละ 400 ชิ้น ปกติของเสียราว 3%</p>'
+ +'<div class="q"><b>เสี่ยใหญ่:</b> สัปดาห์ก่อนของเสีย '+tot+' ชิ้นจาก 2,000 ชิ้น ('+(tot/20).toFixed(1)+'%)! ให้เวลา 5 วัน หาสาเหตุมาให้ได้ ไม่งั้นผมจะไล่น้องบิวออก เพราะของเสียพุ่งตั้งแต่เขาเข้ามา!</div>'
+ +'<h3>วิธีสืบ</h3><ul><li>ตอนนี้มีแค่<b>ใบตรวจสอบแบบจำแนกชนิด</b>ของสัปดาห์ก่อน ดูพาเรโตได้เลย</li><li>ทุกเช้า<b>ออกแบบใบตรวจสอบ</b>ว่าจะบันทึกอะไรเพิ่ม ช่องละ 300 บาทต่อวัน ไม่บันทึกวันไหน วันนั้นแบ่งชั้นไม่ได้</li><li>ทดลองแก้ชั่วคราวได้วันละ 1 อย่าง (1,500 บาท) เพื่อพิสูจน์สมมติฐาน</li><li>พร้อมเมื่อไรกด <b>ฟันธง</b> เขียนหัวปลา ผังก้างปลา ถามทำไม และเลือกวิธีแก้</li><li>ของเสียที่เกิดระหว่างสืบนับเป็นค่าเสียหายด้วย ยิ่งช้ายิ่งเสียเงิน</li></ul>'
+ +'<p class="note">ข้อมูลและตัวละครสมมุติเพื่อการเรียน</p><button class="bb" id="iGo">รับคดี</button>';
+ $('ovI').hidden=false;$('iGo').onclick=()=>{$('ovI').hidden=true;say(['เจ๊แอน (หัวหน้า QC)','เริ่มจากดูพาเรโตของสัปดาห์ก่อนก่อนนะ ว่าปัญหาไหนใหญ่สุด แล้วกด วางแผนวันที่ 1']);};
+ say(['เสี่ยใหญ่','รับคดีหรือยัง!']);render();
+}
+
+function say(s){G.say=s;$('say').innerHTML='<b>'+s[0]+':</b><span>'+s[1]+'</span>'}
+
+function morning(){
+ const d=G.day+1,f=G.days.length?G.days[G.days.length-1].fields.slice():['m'],st={fields:new Set(f),test:null};
+ const lines=d===1?[['เสี่ยใหญ่','ผมบอกแล้วไง น้องบิวนั่นแหละตัวปัญหา! ไล่ออกไปซะ'],['เจ๊แอน',TIPS[0]]]:[rnd(RUMOR),['เจ๊แอน',TIPS[(d-1)%TIPS.length]]];
+ const draw=()=>{const nf=st.fields.size,tc=st.test?TESTS.find(t=>t.k===st.test).c:0;
+  $('mBody').innerHTML='<p class="who">เช้าวันที่ '+d+' จาก 5</p><h2>ออกแบบใบตรวจสอบวันนี้</h2>'
+  +lines.map(l=>'<div class="q"><b>'+l[0]+':</b> '+l[1]+'</div>').join('')
+  +'<h3>บันทึกอะไรเพิ่มนอกจากชนิดข้อบกพร่อง (ช่องละ 300 บาท)</h3><div class="grid2">'
+  +FIELDS.map(x=>'<button class="o sm" data-f="'+x.k+'" aria-pressed="'+st.fields.has(x.k)+'">'+x.n+'</button>').join('')+'</div>'
+  +(nf>3?'<p class="note" style="color:var(--bad)">พี่ต้อย (ผู้ตรวจ): ช่องเยอะขนาดนี้ ตรวจไม่ทันนะคะ บางช่องขอเว้นว่างแล้วกัน (ข้อมูลหายราว '+Math.round((nf-3)*12)+'%)</p>':'')
+  +'<p class="note">ตำแหน่งบนเพลาบันทึกได้เฉพาะผิวหยาบและรอยขีดข่วน</p>'
+  +'<h3>ทดลองแก้ชั่วคราว 1 วัน (ไม่บังคับ)</h3><div class="grid2">'
+  +TESTS.map(t=>'<button class="o sm" data-x="'+t.k+'" aria-pressed="'+(st.test===t.k)+'">'+t.n+'<br><span class="note">'+(t.c?fm(t.c)+' บาท':'ฟรี')+'</span></button>').join('')+'</div>'
+  +'<p>ค่าสืบสวนวันนี้ <b>'+fm(nf*FCOST+tc)+' บาท</b></p><button class="bb" id="mGo">เริ่มผลิตวันที่ '+d+'</button>'};
+ draw();$('ovM').hidden=false;
+ $('mBody').onclick=e=>{const b=e.target.closest('[data-f],[data-x]');
+  if(b&&b.dataset.f){const k=b.dataset.f;st.fields.has(k)?st.fields.delete(k):st.fields.add(k);draw();return}
+  if(b&&b.dataset.x){st.test=st.test===b.dataset.x?null:b.dataset.x;draw();return}
+  if(e.target.id==='mGo'){$('ovM').hidden=true;runDay(d,[...st.fields],st.test)}};
+}
+
+function runDay(d,fields,test){
+ G.busy=true;render();$('prog').hidden=false;const t0=performance.now(),dur=matchMedia('(prefers-reduced-motion:reduce)').matches?200:1600;
+ say(['พี่ต้อย (ผู้ตรวจ)','กำลังผลิตและตรวจวันที่ '+d+' ...']);
+ const tick=()=>{const k=Math.min(1,(performance.now()-t0)/dur);$('progI').style.width=k*100+'%';if(k<1)return requestAnimationFrame(tick);
+  const R=simDay(d,fields,test);G.days.push(R);G.day=d;
+  const L=R.def.reduce((a,x)=>a+TN[x.t].c,0),T=test?TESTS.find(t=>t.k===test).c:0;
+  G.loss+=L;G.spent+=fields.length*FCOST+T;G.busy=false;$('prog').hidden=true;
+  if(G.scope==='lw')G.scope='wk';
+  let line=['พี่ต้อย','วันที่ '+d+' ผลิต 400 ชิ้น ของเสีย '+R.def.length+' ชิ้น ('+(R.def.length/4).toFixed(1)+'%) เสียหาย '+fm(L)+' บาท'+(R.missing?' · ขอโทษค่ะ เว้นว่างไป '+R.missing+' ช่อง':'')];
+  if(test==='bew')line=['น้องบิว','กวาดพื้นสะอาดเอี่ยมเลยครับ ลุงยามมาช่วยกลึงแทน... ของเสียวันนี้ '+R.def.length+' ชิ้น'];
+  if(d===DAYS)line=['เสี่ยใหญ่','ครบ 5 วันแล้ว! สรุปมาเดี๋ยวนี้ กด ฟันธง'];
+  say(line);render()};
+ requestAnimationFrame(tick);
+}
+
+function vbH(){const v=$('view');return Math.max(170,Math.min(330,Math.round(340*v.clientHeight/Math.max(1,v.clientWidth))))}
+function agg(){const c={};TYPES.forEach(t=>c[t.k]=0);let n=0;G.days.forEach(r=>{n+=r.n;r.def.forEach(x=>c[x.t]++)});return{c,n}}
+
+function render(){
+ if(!G)return;
+ $('day').textContent='วันที่ '+G.day+'/5';
+ const A=agg(),nd=Object.values(A.c).reduce((a,b)=>a+b,0);
+ $('sD').textContent=G.day?fm(nd)+' ชิ้น':'–';$('sR').textContent=G.day?(nd/A.n*100).toFixed(1)+'%':'–';
+ $('sL').textContent=fm(G.loss);$('sC').textContent=fm(G.spent);
+ $('next').textContent=G.day>=DAYS?'หมดเวลาแล้ว':'วางแผนวันที่ '+(G.day+1);
+ $('next').disabled=G.busy||G.day>=DAYS||G.over;$('acc').disabled=G.busy||G.day<1||G.over;
+ document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.t===G.tab));
+ ({sheet:vSheet,pareto:vPareto,strat:vStrat})[G.tab]();
+}
+
+function vSheet(){
+ $('ctl').innerHTML='<span class="note">ใบตรวจสอบแบบจำแนกชนิด (จำนวนชิ้น) · ค = เครื่อง ก = กะ ช = ช่าง ล = ล็อต ต = ตำแหน่ง</span>';
+ const D=G.days;let h='<table><tr><th>ข้อบกพร่อง</th><th class="n">สัปดาห์ก่อน</th>'+D.map(r=>'<th class="n">ว.'+r.d+'</th>').join('')+'<th class="n">รวมสัปดาห์นี้</th></tr>';
+ TYPES.forEach(t=>{let s=0;h+='<tr><td>'+t.n+'</td><td class="n">'+G.LW.c[t.k]+'</td>'+D.map(r=>{const v=r.def.filter(x=>x.t===t.k).length;s+=v;return'<td class="n">'+v+'</td>'}).join('')+'<td class="n">'+s+'</td></tr>'});
+ const lw=Object.values(G.LW.c).reduce((a,b)=>a+b,0);
+ h+='<tr class="tot"><td>รวม</td><td class="n">'+lw+'</td>'+D.map(r=>'<td class="n">'+r.def.length+'</td>').join('')+'<td class="n">'+D.reduce((a,r)=>a+r.def.length,0)+'</td></tr>';
+ h+='<tr><td class="note">ช่องที่บันทึก</td><td class="n note">–</td>'+D.map(r=>'<td class="n note">'+(r.fields.map(f=>FA[f]).join('')||'–')+'</td>').join('')+'<td></td></tr>';
+ h+='<tr><td class="note">ทดลองแก้</td><td class="n note">–</td>'+D.map(r=>'<td class="n note">'+(r.test?'✓':'–')+'</td>').join('')+'<td></td></tr></table>';
+ const tl=D.filter(r=>r.test).map(r=>'ว.'+r.d+' '+TESTS.find(t=>t.k===r.test).n);
+ $('view').innerHTML='<div style="overflow:auto">'+h+(tl.length?'<p class="note">ทดลองแก้: '+tl.join(' · ')+'</p>':'')+'</div>';
+}
+
+function vPareto(){
+ const sc=G.day?G.scope:'lw';
+ $('ctl').innerHTML='<button class="pill" data-sc="lw" aria-pressed="'+(sc==='lw')+'">สัปดาห์ก่อน</button><button class="pill" data-sc="wk" aria-pressed="'+(sc==='wk')+'"'+(G.day?'':' disabled')+'>สัปดาห์นี้</button><span style="flex:1"></span><button class="pill" data-me="n" aria-pressed="'+(G.meas==='n')+'">จำนวน</button><button class="pill" data-me="b" aria-pressed="'+(G.meas==='b')+'">บาท</button>';
+ const c=sc==='lw'?G.LW.c:agg().c;
+ const items=TYPES.map(t=>({t,v:G.meas==='n'?c[t.k]:c[t.k]*t.c})).sort((a,b)=>b.v-a.v),tot=items.reduce((a,b)=>a+b.v,0);
+ if(!tot){$('view').innerHTML='<p class="msg">ยังไม่มีข้อมูล</p>';return}
+ const W=340,H=vbH(),l=34,r=30,tp=12,bp=30,pw=W-l-r,ph=H-tp-bp,bw=pw/items.length;
+ let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="แผนภูมิพาเรโต">';
+ s+='<line class="sv-ax" x1="'+l+'" y1="'+(tp+ph)+'" x2="'+(l+pw)+'" y2="'+(tp+ph)+'"/><line class="sv-ax" x1="'+l+'" y1="'+tp+'" x2="'+l+'" y2="'+(tp+ph)+'"/><line class="sv-ax" x1="'+(l+pw)+'" y1="'+tp+'" x2="'+(l+pw)+'" y2="'+(tp+ph)+'"/>';
+ [0,.5,1].forEach(f=>{const y=tp+ph*(1-f);s+='<text class="sv-t" x="'+(l-3)+'" y="'+(y+3)+'" font-size="9" text-anchor="end">'+(G.meas==='n'?fm(tot*f):fm(tot*f/1000)+'k')+'</text><text class="sv-t" x="'+(l+pw+3)+'" y="'+(y+3)+'" font-size="9">'+f*100+'%</text>'});
+ const y80=tp+ph*.2;s+='<line class="sv-ref" x1="'+l+'" y1="'+y80+'" x2="'+(l+pw)+'" y2="'+y80+'" stroke-dasharray="4 3"/><text class="sv-t" x="'+(l+pw-2)+'" y="'+(y80-3)+'" font-size="9" text-anchor="end">80%</text>';
+ let cum=0,pts=[[l,tp+ph]];
+ items.forEach((it,i)=>{const h=ph*it.v/tot,x=l+i*bw+bw*.12;cum+=it.v;
+  s+='<rect class="sv-bar" x="'+x+'" y="'+(tp+ph-h)+'" width="'+(bw*.76)+'" height="'+h+'" rx="2"/>';
+  s+='<text class="sv-ink" x="'+(x+bw*.38)+'" y="'+(tp+ph-h-3)+'" font-size="10" text-anchor="middle">'+(G.meas==='n'?it.v:fm(it.v))+'</text>';
+  s+='<text class="sv-t" x="'+(x+bw*.38)+'" y="'+(H-bp+13)+'" font-size="10.5" text-anchor="middle">'+it.t.s+'</text>';
+  s+='<text class="sv-t" x="'+(x+bw*.38)+'" y="'+(H-bp+25)+'" font-size="9" text-anchor="middle">'+Math.round(cum/tot*100)+'%</text>';
+  pts.push([l+(i+1)*bw,tp+ph*(1-cum/tot)])});
+ s+='<polyline class="sv-cum" stroke-width="2" points="'+pts.map(p=>p.join(',')).join(' ')+'"/>'+pts.slice(1).map(p=>'<circle class="sv-dot" cx="'+p[0]+'" cy="'+p[1]+'" r="3"/>').join('')+'</svg>';
+ $('view').innerHTML=s;
+}
+
+function vStrat(){
+ const rec=f=>G.days.filter(r=>r.fields.includes(f)).length;
+ $('ctl').innerHTML=FIELDS.map(f=>'<button class="pill" data-fa="'+f.k+'" aria-pressed="'+(G.fac===f.k)+'">'+(f.k==='z'?'ตำแหน่ง':f.n)+' '+rec(f.k)+'ว.</button>').join('')
+ +'<select id="ft" aria-label="ชนิดข้อบกพร่อง"><option value="all">ทุกชนิด</option>'+TYPES.map(t=>'<option value="'+t.k+'"'+(G.ftype===t.k?' selected':'')+'>'+t.n+'</option>').join('')+'</select>';
+ if(G.ftype==='all')$('ft').value='all';
+ $('ft').onchange=e=>{G.ftype=e.target.value;vStrat()};
+ const f=G.fac,days=G.days.filter(r=>r.fields.includes(f));
+ if(!days.length){$('view').innerHTML='<p class="msg">ยังไม่ได้บันทึก "'+FIELDS.find(x=>x.k===f).n+'" ในใบตรวจสอบเลย<br>ต้องเพิ่มช่องนี้ตอนเช้า แล้วข้อมูลวันนั้นถึงจะแบ่งชั้นได้</p>';return}
+ const sel=x=>G.ftype==='all'||x.t===G.ftype;let bars=[],miss=0,note='';
+ if(f==='z'){
+  if(G.ftype!=='all'&&!SURF.includes(G.ftype)){$('view').innerHTML='<p class="msg">ตำแหน่งบนเพลาบันทึกเฉพาะผิวหยาบและรอยขีดข่วน</p>';return}
+  const c={};ZONES.forEach(z=>c[z]=0);days.forEach(r=>r.def.forEach(x=>{if(!sel(x)||!SURF.includes(x.t))return;const v=x.rec.z;if(v===null)miss++;else if(v)c[v]++}));
+  bars=ZONES.map(z=>({l:z,v:c[z],lab:c[z]+' ชิ้น'}));note='จำนวนผิวหยาบ+รอยขีดข่วนตามตำแหน่ง ('+days.length+' วัน)';
+ }else{
+  const prod={},c={};days.forEach(r=>{for(const k in r.prod[f]){prod[k]=(prod[k]||0)+r.prod[f][k];c[k]=c[k]||0}});
+  days.forEach(r=>r.def.forEach(x=>{if(!sel(x))return;const v=x.rec[f];if(v===null)miss++;else c[v]=(c[v]||0)+1}));
+  bars=Object.keys(prod).sort().map(k=>({l:DISP[f](k),v:c[k]/prod[k]*100,lab:c[k]+'/'+prod[k]}));note='อัตราของเสีย % ('+(G.ftype==='all'?'ทุกชนิด':TN[G.ftype].s)+') · '+days.length+' วันที่บันทึก';
+ }
+ const W=340,H=vbH(),l=30,tp=16,bp=34,pw=W-l-8,ph=H-tp-bp,mx=Math.max(...bars.map(b=>b.v),f==='z'?1:0.5)*1.15,bw=pw/bars.length;
+ let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="แผนภูมิแบ่งชั้น"><text class="sv-t" x="'+l+'" y="10" font-size="10">'+note+'</text>';
+ s+='<line class="sv-ax" x1="'+l+'" y1="'+(tp+ph)+'" x2="'+(l+pw)+'" y2="'+(tp+ph)+'"/>';
+ [0,.5,1].forEach(q=>{const y=tp+ph*(1-q);s+='<text class="sv-t" x="'+(l-3)+'" y="'+(y+3)+'" font-size="9" text-anchor="end">'+(f==='z'?Math.round(mx*q):(mx*q).toFixed(1))+'</text>'});
+ bars.forEach((b,i)=>{const h=ph*b.v/mx,x=l+i*bw+bw*.15;
+  s+='<rect class="'+(i%2?'sv-bar2':'sv-bar')+'" x="'+x+'" y="'+(tp+ph-h)+'" width="'+(bw*.7)+'" height="'+h+'" rx="2"/>';
+  s+='<text class="sv-ink" x="'+(x+bw*.35)+'" y="'+(tp+ph-h-3)+'" font-size="10.5" text-anchor="middle">'+(f==='z'?b.v:b.v.toFixed(1)+'%')+'</text>';
+  s+='<text class="sv-t" x="'+(x+bw*.35)+'" y="'+(H-bp+14)+'" font-size="'+(bars.length>3?10:11)+'" text-anchor="middle">'+b.l+'</text>';
+  if(f!=='z')s+='<text class="sv-t" x="'+(x+bw*.35)+'" y="'+(H-bp+26)+'" font-size="9" text-anchor="middle">'+b.lab+'</text>'});
+ if(miss)s+='<text class="sv-t" x="'+(W-4)+'" y="10" font-size="9.5" text-anchor="end">ไม่ระบุ '+miss+'</text>';
+ $('view').innerHTML=s+'</svg>';
+}
+
+$('ctl').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.sc){G.scope=b.dataset.sc}else if(b.dataset.me){G.meas=b.dataset.me}else if(b.dataset.fa){G.fac=b.dataset.fa}render()};
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{G.tab=t.dataset.t;render()});
+
+/* ---------- ฟันธง ---------- */
+function accuse(){
+ const C=G.C,A={st:1,prob:null,where:null,bone:{},sel:G.cardOrd[0],cause:null,lvl:0,wpts:[],tries:0,wmsg:'',act:null};G.A=A;
+ const cardBtn=(i,extra)=>{const c=C.cards[i];return'<button class="o" data-c="'+i+'" aria-pressed="'+extra+'">'+c[1]+(A.bone[i]?'<br><span class="tag">'+A.bone[i]+'</span>':'')+'</button>'};
+ const fish=()=>{let s='<svg class="fish" viewBox="0 0 340 168" role="img" aria-label="ผังก้างปลา"><line class="sv-spine" x1="8" y1="84" x2="262" y2="84" stroke-width="2.5"/><path class="sv-head" d="M262 54 L334 84 L262 114 Z"/>';
+  const pr=A.prob?TN[A.prob].s:'?',wh=A.where||'?';s+='<text class="sv-headt" x="290" y="81" font-size="10.5" text-anchor="middle">'+pr+'</text><text class="sv-headt" x="290" y="94" font-size="9.5" text-anchor="middle">'+wh+'</text>';
+  BONES.forEach((b,i)=>{const top=i<3,x=78+(i%3)*84,y2=top?18:150;s+='<line class="sv-spine" x1="'+x+'" y1="84" x2="'+(x-40)+'" y2="'+y2+'" stroke-width="1.6"/><text class="sv-ink" x="'+(x-40)+'" y="'+(top?12:163)+'" font-size="10.5" font-weight="600" text-anchor="middle">'+b+'</text>';
+   const nI=Object.keys(A.bone).filter(k=>A.bone[k]===b).length;for(let j=0;j<nI;j++){const t=(j+1)/(nI+1),yy=84+(y2-84)*t;s+='<circle class="sv-dot" cx="'+(x-40*t)+'" cy="'+yy+'" r="4"/>'}
+   s+='<text class="sv-t" x="'+(x-40)+'" y="'+(top?12:163)+'" font-size="9.5" text-anchor="middle" dx="'+(b.length*3.4+12)+'">('+nI+')</text>'});
+  return s+'</svg>'};
+ const draw=()=>{let h='<p class="who">ฟันธง · ขั้นที่ '+A.st+' จาก 5</p>';
+  if(A.st===1){h+='<h2>เขียนหัวปลา: ปัญหาอะไร เกิดที่ไหน</h2><h3>ปัญหาหลัก (จากพาเรโต)</h3><div class="grid3">'+TYPES.map(t=>'<button class="o sm" data-p="'+t.k+'" aria-pressed="'+(A.prob===t.k)+'">'+t.s+'</button>').join('')+'</div>'
+   +'<h3>เกิดที่ไหน (จากการแบ่งชั้น)</h3><div class="grid3">'+WHERE.map(w=>'<button class="o sm" data-w="'+w+'" aria-pressed="'+(A.where===w)+'">'+w+'</button>').join('')+'</div>'
+   +'<div class="row2"><button class="bb alt" id="aBack">กลับไปสืบต่อ</button><button class="bb" id="aNext"'+(A.prob&&A.where?'':' disabled')+'>ต่อไป</button></div>'}
+  else if(A.st===2){const n=Object.keys(A.bone).length;h+='<h2>ผังก้างปลา 6M: จัดสาเหตุเข้าก้าง</h2>'+fish()+'<p class="note">แตะการ์ดสาเหตุ แล้วแตะก้างที่ควรอยู่ · จัดแล้ว '+n+'/8</p><div class="grid3">'+BONES.map(b=>'<button class="o sm" data-b="'+b+'">'+b+'</button>').join('')+'</div><div class="grid2" style="margin-top:6px">'+G.cardOrd.map(i=>cardBtn(i,A.sel===i)).join('')+'</div><button class="bb" id="aNext"'+(n===8?'':' disabled')+'>ต่อไป</button>'}
+  else if(A.st===3){h+='<h2>สาเหตุไหนน่าจะเป็นมากที่สุด</h2><p class="note">ใช้หลักฐานจากการแบ่งชั้นและการทดลองแก้ ไม่ใช่ข่าวลือ</p><div class="grid2">'+G.cardOrd.map(i=>cardBtn(i,A.cause===i)).join('')+'</div><button class="bb" id="aNext"'+(A.cause!==null?'':' disabled')+'>ต่อไป</button>'}
+  else if(A.st===4){h+='<h2>ถามทำไม จนถึงสาเหตุราก</h2>';
+   if(!C.cards[A.cause][3]){h+='<div class="res no">เจ๊แอน: ถ้าเริ่มจากสาเหตุที่ไม่ใช่ ถามทำไมกี่ครั้งก็ไปได้สาเหตุรากที่ผิด ข้ามขั้นนี้ไปก่อนนะ</div><button class="bb" id="aNext">ต่อไป</button>'}
+   else{h+='<div class="q"><b>สาเหตุ:</b> '+C.cards[A.cause][1]+'</div>';
+    A.wpts.forEach((p,i)=>{h+='<div class="res ok"><b>ทำไม '+(i+1)+':</b> '+C.why[i][1][0]+'</div>'});
+    if(A.lvl<3){h+='<h3>'+C.why[A.lvl][0]+'</h3><div class="grid2">'+G.whyOpts[A.lvl].map((o,j)=>'<button class="o w" data-y="'+j+'">'+o.s+'</button>').join('')+'</div>'+(A.wmsg?'<div class="res no">'+A.wmsg+'</div>':'')}
+    else h+='<p><b>สาเหตุราก:</b> '+C.why[2][1][0]+'</p><button class="bb" id="aNext">ต่อไป</button>'}}
+  else if(A.st===5){h+='<h2>เลือกวิธีแก้ที่จะเสนอเสี่ย</h2><div class="grid2">'+G.actOrd.map(k=>'<button class="o w" data-a="'+k+'" aria-pressed="'+(A.act===k)+'">'+C.acts[k]+'</button>').join('')+'</div><button class="bb" id="aNext"'+(A.act?'':' disabled')+'>ส่งรายงานปิดคดี</button>'}
+  $('aBody').innerHTML=h;$('aBody').scrollTop=0};
+ draw();$('ovA').hidden=false;
+ $('aBody').onclick=e=>{const b=e.target.closest('button');if(!b)return;const ds=b.dataset;
+  if(b.id==='aBack'){$('ovA').hidden=true;return}
+  if(b.id==='aNext'){A.st++;if(A.st>5){$('ovA').hidden=true;finale();return}draw();return}
+  if(ds.p){A.prob=ds.p}else if(ds.w){A.where=ds.w}
+  else if(ds.c!==undefined){const i=+ds.c;if(A.st===2)A.sel=i;else A.cause=i}
+  else if(ds.b){if(A.sel!==null){A.bone[A.sel]=ds.b;const nx=G.cardOrd.find(i=>!A.bone[i]);A.sel=nx===undefined?null:nx}}
+  else if(ds.y!==undefined){const o=G.whyOpts[A.lvl][+ds.y];if(o.ok){A.wpts.push(A.tries===0?5:A.tries===1?2:0);A.lvl++;A.tries=0;A.wmsg=''}else{A.tries++;A.wmsg='เจ๊แอน: '+(/ขี้เกียจ|ไม่ใส่ใจ|ไม่ดุ|แรง|กล้า|ลืม|ชอบ|ขอ/.test(o.s)?'คำตอบนี้โทษคน ลองหากลไกหรือระบบที่ทำให้เกิดดูอีกที':'ยังไม่ใช่ ลองคิดว่าอะไรทำให้เกิดผลแบบนี้จริง ๆ')}}
+  else if(ds.a){A.act=ds.a}
+  else if(A.st===2&&b.id!=='aNext')return;
+  draw()};
+}
+
+function finale(){
+ G.over=true;const C=G.C,A=G.A;
+ const fishOk=C.cards.filter((c,i)=>c[2].includes(A.bone[i])).length;
+ const cost=G.loss+G.spent,eff=Math.max(0,Math.min(1,(16000-cost)/10000))*10;
+ const proof=G.days.some(r=>r.test===C.test);
+ const S=[['หัวปลา: ปัญหาหลักถูก',A.prob===C.head?10:0,10],['หัวปลา: เกิดที่ไหนถูก',A.where===C.where?15:0,15],['ผังก้างปลา: จัดถูก '+fishOk+'/8',fishOk/8*15,15],['เลือกสาเหตุถูก',C.cards[A.cause][3]?15:0,15],['ถามทำไมถึงสาเหตุราก',A.wpts.reduce((a,b)=>a+b,0),15],['วิธีแก้',{root:10,symptom:4,inspect:2,blame:0}[A.act],10],['พิสูจน์ด้วยการทดลองก่อนฟันธง',proof?10:0,10],['ความคุ้มค่า (ใช้ไป '+fm(cost)+' บาท)',eff,10]];
+ const sc=Math.round(S.reduce((a,s)=>a+s[1],0));let gr=sc>=85?'A':sc>=70?'B':sc>=55?'C':sc>=40?'D':'F';if(gr==='A'&&!proof)gr='B';
+ let title={A:'นักสืบคุณภาพระดับเชอร์ล็อก',B:'นักสืบมือดี เสี่ยขึ้นเงินเดือนให้',C:'พอใช้ จับถูกครึ่งหนึ่ง',D:'หลงทางในกองข้อมูล',F:'นักสืบมั่ว เสี่ยเรียกพบด่วน'}[gr],sub='';
+ if(A.act==='blame'){title='เชื่อเสี่ย ลงโทษคนผิด';sub='น้องบิวร้องไห้ ของเสียเดือนหน้ายังพุ่งเท่าเดิม เพราะปัญหาอยู่ที่ระบบ ไม่ใช่คน (Deming: ปัญหากว่า 85% มาจากระบบ)'}
+ else if(A.act==='symptom')sub='แก้อาการได้ แต่อีกไม่กี่เดือนปัญหาเดิมจะกลับมา เพราะสาเหตุรากยังอยู่';
+ else if(A.act==='inspect')sub='ตรวจ 100% จับของเสียได้ แต่ของเสียยังเกิดเท่าเดิม และค่าตรวจบานปลาย';
+ else if(!proof&&sc>=85)sub='คะแนนถึง A แต่ยังไม่ได้ทดลองพิสูจน์สาเหตุก่อนฟันธง ได้ B ไปก่อน';
+ else if(gr==='A')sub='ไล่จากพาเรโต แบ่งชั้น ก้างปลา ทดลองพิสูจน์ จนถึงสาเหตุราก ครบสูตร';
+ // หลักฐานจริงทั้งสัปดาห์
+ const all=G.days.flatMap(r=>r.def),prodAll={m:{},s:{},op:{},lot:{}};G.days.forEach(r=>{for(const f in r.prod)for(const k in r.prod[f])prodAll[f][k]=(prodAll[f][k]||0)+r.prod[f][k]});
+ let ev='';
+ if(C.id==='D'){const z={};ZONES.forEach(q=>z[q]=0);all.filter(x=>x.t==='scr'&&x.tr.z).forEach(x=>z[x.tr.z]++);ev='รอยขีดข่วนตามตำแหน่ง (ข้อมูลจริงทุกชิ้น): '+ZONES.map(q=>q+' '+z[q]).join(' · ')}
+ else{const f={A:'m',B:'lot',C:'s'}[C.id],c={};all.filter(x=>x.t===C.head).forEach(x=>c[x.tr[f]]=(c[x.tr[f]]||0)+1);ev=TN[C.head].n+' ตาม'+FIELDS.find(q=>q.k===f).n+' (ข้อมูลจริงทุกชิ้น): '+Object.keys(prodAll[f]).sort().map(k=>DISP[f](k)+' '+((c[k]||0)/prodAll[f][k]*100).toFixed(1)+'%').join(' · ')}
+ const rec=G.days.filter(r=>r.fields.length).length;
+ const tips=[];
+ if(A.where!==C.where)tips.push('หัวปลาที่ถูกคือ "'+TN[C.head].s+' ที่ '+C.where+'" ลองดูว่าคุณบันทึกปัจจัยนั้นในใบตรวจสอบหรือยัง');
+ if(!proof)tips.push('ยังไม่ได้ทดลองแก้ชั่วคราวเพื่อพิสูจน์ ('+TESTS.find(t=>t.k===C.test).n+') ผังก้างปลาเป็นแค่สมมติฐานจนกว่าข้อมูลจะยืนยัน');
+ if(fishOk<8)tips.push('ก้างปลาที่จัดพลาด: '+C.cards.map((c,i)=>c[2].includes(A.bone[i])?null:c[0]+' → '+c[2][0]).filter(Boolean).join(' · '));
+ if(G.days.some(r=>r.fields.length>3))tips.push('บางวันใส่ช่องเกิน 3 ช่อง ผู้ตรวจกรอกไม่ครบ ข้อมูลส่วนหนึ่งหายไป');
+ try{QCLOG.report({score:sc,grade:gr,detail:''})}catch(_e){}
+ $('aBody').innerHTML='<p class="who">ปิดคดี · '+C.title+'</p><h2><span class="grade">'+gr+'</span>'+title+'</h2><div class="big">'+sc+' / 100 คะแนน</div>'+(sub?'<p class="note">'+sub+'</p>':'')
+ +'<table>'+S.map(s=>'<tr><td>'+s[0]+'</td><td class="n">'+s[1].toFixed(s[1]%1?1:0)+' / '+s[2]+'</td></tr>').join('')+'</table>'
+ +'<h3>ความจริงของคดี</h3><div class="res ok">'+C.truth+'</div><p class="note">'+ev+'</p>'
+ +'<p class="note">ทำไม-ทำไม: '+C.why.map(w=>w[1][0]).join(' → ')+'</p>'
+ +(tips.length?'<h3>ข้อสังเกต</h3><ul>'+tips.map(t=>'<li>'+t+'</li>').join('')+'</ul>':'')
+ +'<h3>บทเรียน</h3><ul><li>ใบตรวจสอบต้องออกแบบให้บันทึกปัจจัยที่จะแบ่งชั้นตั้งแต่แรก</li><li>พาเรโตบอก "ปัญหาอะไร" การแบ่งชั้นบอก "เกิดที่ไหน" ผังก้างปลาบอก "อาจเป็นเพราะอะไร"</li><li>ถามทำไมจนเจอระบบหรือมาตรฐานที่ขาด ไม่ใช่หยุดที่การโทษคน</li></ul>'
+ +'<button class="bb" id="fNew">รับคดีใหม่</button>';
+ $('ovA').hidden=false;$('aBody').scrollTop=0;$('fNew').onclick=()=>{$('ovA').hidden=true;newCase()};
+ say(['เสี่ยใหญ่',A.act==='blame'?'ดีมาก! ลงโทษไปแล้ว... ทำไมเดือนหน้าของเสียยังเท่าเดิมล่ะ?':gr<='B'?'เก่งมาก! เดือนหน้าลองดูว่าของเสียลดจริงไหม':'อืม... ไว้คดีหน้าค่อยว่ากัน']);render();
+}
+
+$('next').onclick=()=>{if(!G.busy&&G.day<DAYS)morning()};
+$('acc').onclick=()=>{if(G.day>=1&&!G.over)accuse()};
+$('help').onclick=()=>{$('hBody').innerHTML='<h2>เครื่องมือคุณภาพในคดีนี้</h2><ul><li><b>ใบตรวจสอบ</b> เก็บข้อมูลให้เป็นระบบ ต้องคิดล่วงหน้าว่าจะบันทึกปัจจัยอะไร</li><li><b>พาเรโต</b> เรียงจากมากไปน้อย พร้อมเส้นร้อยละสะสม หา "ส่วนน้อยที่สำคัญ" · ดูตามบาทได้ด้วย</li><li><b>แบ่งชั้น</b> แยกข้อมูลตามเครื่อง กะ ช่าง ล็อต หรือตำแหน่ง หาว่าปัญหากระจุกที่ไหน</li><li><b>ผังก้างปลา 6M</b> คน เครื่องจักร วิธีการ วัสดุ การวัด สภาพแวดล้อม</li><li><b>ทำไม-ทำไม</b> ถามซ้ำจนถึงสาเหตุราก</li></ul><h3>คะแนน 100</h3><p class="note">หัวปลา 25 · ก้างปลา 15 · สาเหตุ 15 · ทำไม 15 · วิธีแก้ 10 · พิสูจน์ 10 · ความคุ้มค่า 10 · A ≥ 85 (ต้องพิสูจน์ด้วยการทดลองด้วย) · B ≥ 70 · C ≥ 55 · D ≥ 40</p><button class="bb" id="hOk">กลับไปสืบ</button>';$('ovH').hidden=false;$('hOk').onclick=()=>{$('ovH').hidden=true}};
+newCase();
+new ResizeObserver(()=>{if(G&&G.tab!=='sheet'&&!G.busy)render()}).observe($('view'));
+window.__G=()=>G;
+}
+</script>
+</body>
+</html>

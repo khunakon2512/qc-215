@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>คลินิกหมอกราฟ</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600&family=Sarabun:wght@400;600&display=swap">
+<style>
+/* VOICE: คลินิกที่คนไข้เป็นเครื่องจักรและข้อมูล บ่นอาการกวน ๆ หมอต้องอ่านกราฟให้ออก
+   IDEA: ฮิสโทแกรม แผนภาพการกระจาย แผนภูมิควบคุม และ Poka-Yoke เป็นเครื่องมือตรวจโรค
+   COLOUR and TYPE: กรมท่ากับส้มอิฐ พื้นครีม · Kanit หัวข้อ Sarabun เนื้อความ
+   LAYOUT: จอเดียว สถานะบน คนไข้บ่น กราฟกลาง เครื่องมือตรวจ ปุ่มวินิจฉัยล่าง */
+:root{color-scheme:light dark;
+--bg:light-dark(#F6F4EE,#0F1A2B);--card:light-dark(#FFFFFF,#18263C);--ink:light-dark(#14263F,#EEF1F5);
+--soft:light-dark(#4A5A70,#AFC0D4);--line:light-dark(#DCD6C6,#2C3D57);--acc:light-dark(#B85A14,#F0A472);
+--navy:light-dark(#14263F,#2F5D8A);--ok:light-dark(#1B7A6C,#5FC2AE);--bad:light-dark(#A8323A,#F2818A);
+--bar:light-dark(#2F5D8A,#8DB3D6);--bar2:light-dark(#B85A14,#F0A472);--bub:light-dark(#FFF4E6,#2E2416);--hi:light-dark(#FDEBD8,#3A2A18)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 'Sarabun',Tahoma,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:'Kanit',Tahoma,sans-serif;font-weight:500;margin:0}
+.app{height:100dvh;max-width:560px;margin:0 auto;display:flex;flex-direction:column;padding:8px 12px 6px;gap:6px}
+header{display:flex;align-items:center;gap:6px}
+header h1{font-size:18px;line-height:1.2;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{font:500 13px 'Kanit',sans-serif;padding:3px 10px;border-radius:999px;background:var(--navy);color:#F6F4EE;white-space:nowrap}
+.ib{width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 17px 'Kanit',sans-serif;cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 8px;font-size:11.5px;color:var(--soft);line-height:1.15}
+.stats b{display:block;font:500 15.5px 'Kanit',sans-serif;color:var(--ink);white-space:nowrap;margin-top:2px}
+.stats .c b{color:var(--acc)}
+.say{display:flex;gap:7px;background:var(--bub);border:2px solid var(--acc);border-radius:14px;padding:7px 10px;font-size:14.5px;line-height:1.35;min-height:58px;align-items:flex-start}
+.say b{flex:none;font-family:'Kanit',sans-serif;font-weight:500;color:var(--acc);max-width:40%}
+.board{flex:1;min-height:0;background:var(--card);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;padding:6px 8px}
+.view{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}
+.view svg{width:100%;height:100%}
+.ctl{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:4px}
+.ctl label{font-size:13px;color:var(--soft);display:flex;align-items:center;gap:6px;flex:1 1 100%}
+.ctl input[type=range]{flex:1;accent-color:var(--acc)}
+.pill{height:32px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:13px 'Sarabun',sans-serif;cursor:pointer;white-space:nowrap}
+.pill[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:light-dark(#FFFFFF,#14263F)}
+.pill.done{border-color:var(--ok);color:var(--ok)}
+.btns{display:grid;grid-template-columns:1fr;gap:6px}
+button.b{height:50px;border-radius:14px;border:0;font:500 16.5px/1.15 'Kanit',sans-serif;cursor:pointer;background:var(--acc);color:light-dark(#FFFFFF,#14263F)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.credit{margin:0;text-align:center;font-size:12px;color:var(--soft);line-height:1.2}
+.ov{position:fixed;inset:0;background:rgba(10,18,30,.55);display:flex;align-items:center;justify-content:center;padding:10px;z-index:5}
+.ov[hidden]{display:none}
+.dlg{background:var(--bg);color:var(--ink);border-radius:18px;max-width:520px;width:100%;max-height:95dvh;overflow:auto;padding:14px 13px}
+.dlg h2{font-size:clamp(17px,5vw,20px);line-height:1.25;margin-bottom:5px}
+.dlg h3{font-size:14.5px;margin:10px 0 4px}
+.dlg p,.dlg li{font-size:14.5px;margin:5px 0}
+.dlg ul{padding-left:20px;margin:6px 0}
+.who{font:500 14px 'Kanit',sans-serif;color:var(--acc)}
+.opts{display:grid;gap:6px}
+.o{text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:8px 10px;cursor:pointer;font:14px/1.3 'Sarabun',sans-serif;min-height:46px}
+.o .note{display:block}
+.o[aria-pressed=true]{border:2px solid var(--acc);background:var(--hi)}
+.res{border-left:4px solid var(--soft);padding:6px 10px;margin:6px 0;font-size:14px;background:var(--card);border-radius:0 10px 10px 0}
+.res.ok{border-color:var(--ok)}.res.no{border-color:var(--bad)}.res.mid{border-color:var(--acc)}
+.dlg .bb{width:100%;height:50px;border-radius:14px;border:0;background:var(--acc);color:light-dark(#FFFFFF,#14263F);font:500 17px 'Kanit',sans-serif;margin-top:10px;cursor:pointer}
+.dlg .bb.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.row2{display:grid;grid-template-columns:1fr 1.4fr;gap:6px}
+.note{font-size:12.5px;color:var(--soft);line-height:1.3}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:4px 3px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font:500 12.5px 'Kanit',sans-serif;color:var(--soft)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.grade{display:inline-block;font:600 28px/1 'Kanit',sans-serif;padding:6px 14px;border-radius:12px;background:var(--navy);color:#F6F4EE;margin-right:8px;vertical-align:middle}
+.big{font:600 clamp(22px,6.5vw,28px)/1.15 'Kanit',sans-serif;color:var(--acc)}
+.sv-ax{stroke:var(--line)}.sv-t{fill:var(--soft)}.sv-ink{fill:var(--ink)}.sv-bar{fill:var(--bar)}.sv-bar2{fill:var(--bar2)}
+.sv-spec{stroke:var(--bad)}.sv-tgt{stroke:var(--ok)}.sv-mean{stroke:var(--acc)}.sv-line{stroke:var(--ink);fill:none}.sv-dot{fill:var(--ink)}.sv-dot2{fill:var(--acc)}.sv-bad{fill:var(--bad)}.sv-okf{fill:var(--ok)}
+@media (max-height:700px){.say{min-height:50px;font-size:13.5px}button.b{height:46px}}
+</style>
+<script src="../config.js"></script><script src="../games.js"></script><script src="../qc-log.js"></script>
+</head>
+<body>
+<div class="app">
+<header><h1>คลินิกหมอกราฟ</h1><span class="chip" id="pn"></span><button class="ib" id="help" aria-label="ตำราหมอกราฟ">?</button></header>
+<div class="stats">
+<div class="c">งบคลินิก<b id="sB"></b></div><div>คะแนน<b id="sS"></b></div><div>รักษาหาย<b id="sH"></b></div>
+</div>
+<div class="say" id="say"></div>
+<div class="board"><div class="view" id="view"></div><div class="ctl" id="ctl"></div></div>
+<div class="btns"><button class="b" id="dx">วินิจฉัยและรักษา</button></div>
+<p class="credit">จัดทำโดย หลักสูตรครุศาสตร์เครื่องกล มทร.ธัญบุรี</p>
+</div>
+<div class="ov" id="ovI"><div class="dlg" id="iBody"></div></div>
+<div class="ov" id="ovD" hidden><div class="dlg" id="dBody"></div></div>
+<div class="ov" id="ovH" hidden><div class="dlg" id="hBody"></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fm=v=>Math.round(v).toLocaleString('th-TH');
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function rn(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+const arr=(n,f)=>Array.from({length:n},(_,i)=>f(i));
+const BUDGET=20000,SH={LSL:24.95,USL:25.05,T:25};
+const corr=(x,y)=>{const n=x.length,mx=x.reduce((a,b)=>a+b)/n,my=y.reduce((a,b)=>a+b)/n;let sxy=0,sxx=0,syy=0;for(let i=0;i<n;i++){sxy+=(x[i]-mx)*(y[i]-my);sxx+=(x[i]-mx)**2;syy+=(y[i]-my)**2}return sxy/Math.sqrt(sxx*syy)};
+
+/* treat: [ข้อความ, คะแนน, ค่ารักษา, ผลข้างเคียง(บาท), ผลที่เกิด] */
+const CASES={
+shift:{who:'เครื่อง M1',say:'หมอครับ ช่วงนี้ผมรู้สึกตัวโตขึ้นนิดหน่อย แต่ยังใส่ "กางเกงพิกัด" ได้อยู่นะ',kind:'hist',k:10,
+ gen(){const mu=25.011+Math.random()*0.003;return{v:arr(100,()=>mu+0.010*rn())}},
+ diag:[['ระฆังสมมาตร อยู่กลางพิกัดพอดี',0],['ระฆัง แต่ค่าเฉลี่ยเลื่อนออกจากเป้าหมาย',4],['สองยอด ข้อมูลสองแหล่งปนกัน',0],['หน้าผา มีการคัดชิ้นงานออก',0]],
+ treat:()=>[['ปรับค่าชดเชยให้ค่าเฉลี่ยกลับมาที่ 25.000 mm',6,500,0,'ค่าเฉลี่ยกลับมากลางพิกัด ระยะปลอดภัยเพิ่มขึ้นทั้งสองด้าน'],['ไม่ต้องทำอะไร ทุกชิ้นยังอยู่ในพิกัด',1,0,2000,'สัปดาห์ต่อมามีดสึกอีกนิดเดียว ชิ้นงานก็หลุดพิกัดบน ของเสีย 2,000 บาท'],['ตรวจ 100% ก่อนส่ง',1,3000,0,'จับของเสียได้ แต่ไม่ได้แก้ที่ต้นเหตุ และค่าตรวจแพง'],['แบ่งชั้นตามกะแล้วปรับแยกกะ',2,1000,0,'ทุกกะเลื่อนเหมือนกัน แบ่งชั้นแล้วไม่ได้อะไรเพิ่ม เสียเวลาไป 1 วัน']],
+ lesson:'อ่านฮิสโทแกรมต้องดูทั้งรูปทรงและตำแหน่งเทียบเส้นพิกัด ระฆังสวยแต่เลื่อนจากเป้า ระยะปลอดภัยด้านหนึ่งจะเหลือน้อย (ตัวอย่างที่ 4.1)'},
+bim:{who:'ไลน์กลึงเพลา M1 + M2',say:'ข้อมูลผมมีสองหัวครับหมอ! ผมเป็นโรคอะไร ติดต่อไหม',kind:'hist',k:10,
+ gen(){const bad=Math.random()<.5?'M1':'M2',off=(Math.random()<.5?1:-1)*0.026,v=[],m=[];for(let i=0;i<100;i++){const mm=i%2?'M2':'M1';m.push(mm);v.push(25+(mm===bad?off:0)+0.007*rn())}return{v,m,bad,off}},
+ tests:[{k:'strat',n:'แบ่งชั้นตามเครื่อง',c:1000,msg:d=>'แยกสีตามเครื่องแล้ว: ยอดที่เบี้ยวคือเครื่อง '+d.bad}],
+ diag:[['สองยอด ข้อมูลจากสองแหล่งปนกัน',4],['ระฆังสมมาตร',0],['หน้าผา มีการคัดชิ้นงานออก',0],['เบ้ เพราะมีขีดจำกัดทางกายภาพ',0]],
+ treat:d=>['M1','M2'].map(m=>['ปรับเครื่อง '+m+' ให้ตรงเป้า',d.bad===m?6:0,800,d.bad===m?0:2500,d.bad===m?'ยอดที่เบี้ยวกลับมารวมกับอีกยอด เหลือระฆังเดียวกลางพิกัด':'เครื่องที่ดีอยู่แล้วถูกปรับจนเบี้ยว เครื่องที่เสียก็ยังเสีย ของเสีย 2,500 บาท']).concat([['ปรับค่าชดเชยทั้งสองเครื่องเท่ากัน ให้ค่าเฉลี่ยรวมตรงเป้า',1,800,1500,'ค่าเฉลี่ยรวมตรงเป้า แต่สองยอดยังอยู่ แถมเครื่องที่ดีถูกปรับจนเบี้ยวไปด้วย'],['ส่งช่างทั้งสองเครื่องไปอบรมใหม่',1,2000,0,'อบรมก็ดี แต่ปัญหาอยู่ที่การตั้งเครื่อง ไม่ใช่ตัวคน']]),
+ lesson:'ฮิสโทแกรมสองยอดคือสัญญาณว่าข้อมูลมาจากสองแหล่ง ต้องแบ่งชั้นก่อนแก้ ไม่งั้นจะเดาว่าเครื่องไหนเบี้ยว (เชื่อมกับการแบ่งชั้นในบทที่ 3)'},
+cliff:{who:'แผนก QC',say:'ข้อมูลสัปดาห์นี้สวยมากค่ะหมอ ไม่มีของเสียเลยสักชิ้น! เสี่ยให้รางวัลแล้วด้วย',kind:'hist',k:10,
+ gen(){const v=[];let cut=0;while(v.length<100){const x=25.033+0.012*rn();if(x>SH.USL){cut++;continue}v.push(x)}return{v,cut}},
+ tests:[{k:'site',n:'ไปดูที่หน้างาน',c:800,msg:d=>'เจอน้องบิวคัดเพลาที่เกิน 25.05 ทิ้งก่อนส่งข้อมูลให้ QC ("กลัวโดนเสี่ยดุครับ") ทิ้งไปแล้ว '+d.cut+' ชิ้น'}],
+ diag:[['หน้าผา มีการคัดชิ้นงานออกก่อนเก็บข้อมูล',4],['ระฆังสมมาตร',0],['เบ้ เพราะมีขีดจำกัดทางกายภาพ',1],['ยอดแยกโดด',0]],
+ treat:()=>[['ขอข้อมูลก่อนคัด แล้วปรับค่าเฉลี่ยที่ชิดขอบบนลงมากลางพิกัด',6,800,0,'ของเสียที่ซ่อนอยู่หายไป ไม่ต้องคัดทิ้งอีก'],['ข้อมูลสวยแล้ว ไม่ต้องทำอะไร',0,0,3000,'ของเสียยังถูกทิ้งเงียบ ๆ ทุกวัน เสียไป 3,000 บาทโดยไม่มีใครรู้'],['ตำหนิน้องบิวที่แอบคัดของ',0,0,1500,'น้องบิวกลัวหนักกว่าเดิม คราวนี้ซ่อนของเสียเนียนขึ้นอีก (Deming ข้อ 8 ขจัดความกลัว)'],['ขอลูกค้าขยายพิกัดเป็น ±0.06 mm',1,500,0,'ลูกค้าปฏิเสธ แถมถามกลับว่าโรงงานมีปัญหาอะไร']],
+ lesson:'ฮิสโทแกรมที่ตัดขาดตรงขอบพิกัดพอดีแปลว่ามีคนคัดของออกก่อนเก็บข้อมูล ข้อมูลที่ "สวยเกินจริง" ซ่อนของเสียไว้'},
+iso:{who:'ห้องวัด',say:'มีค่าแปลก ๆ โผล่มาเป็นก้อน อยู่ห่างจากเพื่อน ๆ เหมือนเด็กโดนแกล้ง',kind:'hist',k:12,
+ gen(){const cause=Math.random()<.5?'lot':'gauge',v=[],src=[];for(let i=0;i<92;i++){v.push(25+0.009*rn());src.push(0)}for(let i=0;i<8;i++){v.push(25.043+0.0018*rn());src.push(1)}return{v,src,cause}},
+ tests:[{k:'raw',n:'ดูข้อมูลดิบ',c:500,msg:d=>d.cause==='lot'?'8 ค่าที่แยกโดดเป็นเพลาจากเหล็กล็อต C ทั้งหมด ล็อตอื่นปกติ':'8 ค่าที่แยกโดดวัดด้วยไมโครมิเตอร์ตัวที่ 3 ทั้งหมด วัดซ้ำด้วยตัวอื่นได้ค่าปกติ'}],
+ diag:[['ยอดแยกโดด มีบางค่าผิดไปจากกลุ่มหลัก',4],['สองยอด ข้อมูลสองแหล่งปนกัน',2],['หน้าผา',0],['ระฆังสมมาตร',0]],
+ treat:d=>[['กักเหล็กล็อต C และแจ้งผู้ส่งมอบ',d.cause==='lot'?6:1,500,d.cause==='lot'?0:1500,d.cause==='lot'?'กักล็อต C ไว้ทัน ผู้ส่งมอบยอมรับว่าเหล็กล็อตนั้นโตกว่าปกติ':'กักเหล็กไปฟรี ๆ ค่าแปลกยังโผล่ต่อ เพราะไมโครมิเตอร์ตัวที่ 3 ยังเพี้ยน'],['สอบเทียบไมโครมิเตอร์ตัวที่ 3',d.cause==='gauge'?6:1,500,d.cause==='gauge'?0:1500,d.cause==='gauge'?'สอบเทียบแล้วค่าแปลกหายไป ที่แท้เครื่องมือวัดเพี้ยน':'ไมโครมิเตอร์ปกติดี ค่าแปลกยังโผล่ต่อ เพราะเหล็กล็อต C ยังเข้าไลน์'],['ลบค่าที่แยกโดดทิ้ง ถือว่าเป็นค่าผิดพลาด',0,0,2500,'กราฟสวยขึ้น แต่สาเหตุจริงยังอยู่ ลูกค้าเจอเพลาโตเกินแล้วส่งคืน 2,500 บาท'],['ปรับค่าเฉลี่ยของเครื่องลง 0.005 mm',0,500,1500,'กลุ่มหลักที่ดีอยู่แล้วเลื่อนต่ำลง ค่าแปลกก็ยังโผล่']],
+ lesson:'ยอดแยกโดดชี้ว่ามีบางอย่างต่างจากกลุ่มหลัก เช่น วัดผิดหรือวัตถุดิบผิดล็อต ต้องกลับไปดูข้อมูลดิบ ห้ามลบทิ้งเพื่อให้กราฟสวย'},
+skew:{who:'ผิวงานกลึง (Ra)',say:'กราฟผมเอียง หางยาวข้างเดียว ผมพิการหรือเปล่าหมอ เกณฑ์คือ Ra ไม่เกิน 1.6 µm',kind:'hist',k:10,skew:true,
+ gen(){return{v:arr(100,()=>0.35+Math.exp(Math.log(0.42)+0.38*rn()))}},
+ diag:[['เบ้ หางยาวข้างเดียว เพราะค่าต่ำกว่าศูนย์ไม่ได้',4],['ยอดแยกโดด',0],['หน้าผา มีการคัดชิ้นงานออก',1],['สองยอด',0]],
+ treat:()=>[['ยอมรับรูปทรงเบ้ ประเมินด้วยเกณฑ์ด้านเดียว (ไม่เกิน 1.6 µm) ไม่ต้องปรับเครื่อง',6,0,0,'ถูกต้อง ความหยาบผิวต่ำกว่าศูนย์ไม่ได้ รูปทรงเบ้จึงเป็นธรรมชาติของข้อมูลนี้'],['ปรับเครื่องจนกว่าฮิสโทแกรมจะเป็นระฆัง',0,2000,1000,'ปรับไปหลายรอบ ผิวงานแย่ลงกว่าเดิม รูปทรงก็ยังเบ้อยู่ดี'],['แบ่งชั้นหาแหล่งที่สอง',1,1000,0,'แบ่งชั้นแล้วทุกกลุ่มก็เบ้เหมือนกัน'],['ตัดค่าทางหางขวาทิ้งให้ดูเป็นระฆัง',0,0,1500,'ตกแต่งข้อมูลจนลูกค้าจับได้ตอน audit โดนปรับ 1,500 บาท']],
+ lesson:'รูปทรงเบ้ไม่ได้แปลว่าป่วยเสมอ ค่าที่มีขีดจำกัดทางกายภาพ เช่น ความหยาบผิว ต่ำกว่าศูนย์ไม่ได้ จึงเบ้โดยธรรมชาติ (ตารางที่ 4.1)'},
+comb:{who:'น้องฝึกงาน',say:'หนูทำฮิสโทแกรมเองค่ะ ใส่ 40 ช่องให้ละเอียดสุด ๆ ทำไมมันเป็นฟันหวีจังคะ',kind:'hist',k:40,
+ gen(){return{v:arr(100,()=>25.002+0.010*rn())}},
+ diag:[['ระฆังสมมาตร แต่ใช้จำนวนช่วงมากเกินไปจนดูขรุขระ',4],['หลายยอด มีหลายแหล่งปนกัน',0],['ยอดแยกโดดหลายจุด',0],['หน้าผา มีการคัดชิ้นงานออก',0]],
+ treat:()=>[['ไม่ต้องแก้เครื่อง สร้างใหม่ด้วยจำนวนช่วงประมาณ √n = 10',6,0,0,'พอใช้ 10 ช่วง รูประฆังก็ชัดเจน กระบวนการปกติดี'],['แบ่งชั้นหาหลายแหล่ง',1,1000,0,'แบ่งชั้นแล้วไม่เจออะไร เพราะปัญหาอยู่ที่วิธีวาดกราฟ'],['ปรับค่าชดเชยเครื่องให้ข้อมูลเรียบขึ้น',0,500,1500,'เครื่องที่ดีอยู่แล้วถูกปรับจนเบี้ยว ของเสีย 1,500 บาท'],['สอบเทียบเครื่องมือวัด',2,500,0,'เครื่องมือวัดปกติดี ปัญหาอยู่ที่จำนวนช่วงของกราฟ']],
+ lesson:'รูปทรงฮิสโทแกรมขึ้นกับความกว้างช่วง ใช้จำนวนช่วงประมาณ √n และช่วงกว้างเท่ากัน ก่อนตีความรูปทรง'},
+feed:{who:'ลุงชัย',say:'ผิวหยาบเกินเกณฑ์ 1.6 µm บ่อย ผมสงสัยอัตราป้อน เลยลองกลึง 20 ชิ้น แต่ถ้าลดเยอะ เสี่ยด่าว่าช้าแน่',kind:'sc',
+ gen(){const x=arr(20,i=>0.08+i*0.22/19),y=x.map(f=>1000*f*f/(32*0.8)*(1+0.07*rn()));return{x,y,xl:'อัตราป้อน (mm/รอบ)',yl:'Ra (µm)',usl:1.6}},
+ diag:[['สัมพันธ์เชิงบวก ยิ่งป้อนเร็วผิวยิ่งหยาบ (โค้งขึ้นเล็กน้อย)',4],['สัมพันธ์เชิงลบ',0],['ไม่สัมพันธ์',0],['สัมพันธ์แบบเส้นโค้งคว่ำ',1]],
+ treat:()=>[['ตั้งอัตราป้อน 0.10 mm/รอบ',3,0,2500,'ผิวดีมาก แต่ผลิตช้าลงเกือบครึ่ง เสียโอกาส 2,500 บาท (เสี่ยบ่นทั้งวัน)'],['ตั้งอัตราป้อน 0.18 mm/รอบ',6,0,0,'Ra ประมาณ 1.3 µm ต่ำกว่าเกณฑ์ ได้ทั้งคุณภาพและความเร็ว'],['ตั้งอัตราป้อน 0.26 mm/รอบ',0,0,3000,'Ra ประมาณ 2.6 µm เกินเกณฑ์ ของเสียเพียบ 3,000 บาท'],['เปลี่ยนมีดจมูกโตขึ้นทันทีโดยไม่ทดลอง',2,1500,0,'ได้ผลบ้าง แต่ยังไม่มีข้อมูลยืนยัน และแพงกว่าการปรับอัตราป้อน']],
+ lesson:'แผนภาพการกระจายบอกทั้งทิศทางและรูปแบบความสัมพันธ์ ใช้อ่านค่าที่เหมาะสมได้ เมื่อมีทฤษฎีการตัดรองรับ (Ra ≈ f²/32rε) จึงเชื่อได้ว่าอัตราป้อนเป็นสาเหตุ (ตัวอย่างที่ 4.2)'},
+conf:{who:'พี่หนุ่ม',say:'ผมเพิ่มรอบแล้วผิวดีขึ้นเห็น ๆ หมอดูกราฟสิ! ขอให้ตั้งรอบสูงสุดทุกเครื่องเลย',kind:'sc',
+ gen(){const x=[],y=[],g=[];for(let i=0;i<24;i++){const nw=i>=12,s=nw?1000+Math.random()*400:600+Math.random()*400;x.push(s);y.push(nw?1.05+0.12*rn():2.0+0.15*rn());g.push(nw?1:0)}return{x,y,g,xl:'ความเร็วรอบ (rpm)',yl:'Ra (µm)',usl:1.6,gl:['มีดเก่า','มีดใหม่']}},
+ tests:[{k:'log',n:'ดูบันทึกการทำงาน',c:500,msg:()=>'บันทึกบอกว่าพี่หนุ่มเปลี่ยนมีดใหม่วันเดียวกับที่เริ่มเพิ่มรอบ แยกสีตามมีดแล้ว'}],
+ diag:[['สัมพันธ์เชิงลบ สรุปได้เลยว่ารอบสูงทำให้ผิวดี',0],['สัมพันธ์เชิงลบ แต่ยังสรุปเป็นเหตุและผลไม่ได้',4],['สัมพันธ์เชิงบวก',0],['ไม่สัมพันธ์',0]],
+ treat:()=>[['ทดลองซ้ำ ใช้มีดเดิมตลอด เปลี่ยนแค่ความเร็วรอบ',6,1000,0,'ผลทดลองใหม่: มีดเดียวกัน ความเร็วรอบแทบไม่มีผลต่อผิว ตัวการจริงคือมีดใหม่'],['ตั้งความเร็วรอบสูงสุดทุกเครื่อง',0,0,2500,'มีดสึกเร็วขึ้นเกือบเท่าตัว ผิวก็ไม่ได้ดีขึ้น เสียค่ามีด 2,500 บาท'],['กำหนดรอบเปลี่ยนมีดทันที เพราะน่าจะเป็นที่มีด',3,500,0,'เดาถูกทาง แต่ยังไม่ได้พิสูจน์ด้วยการทดลองที่เปลี่ยนทีละปัจจัย'],['ไม่ต้องทำอะไร',1,0,1000,'ผิวหยาบกลับมาทุกครั้งที่มีดเริ่มสึก']],
+ lesson:'ความสัมพันธ์ไม่ใช่เหตุและผล ถ้าเปลี่ยนสองปัจจัยพร้อมกันจะแยกไม่ออกว่าผลมาจากอะไร ต้องเปลี่ยนทีละปัจจัยและคงปัจจัยอื่นไว้'},
+seal:{who:'ช่างซ่อมบำรุง (ปั๊มไฮดรอลิก)',say:'ซีลปั๊มรั่วเป็นระยะครับ ผมพล็อตเฉพาะวันที่รั่วเทียบกับอุณหภูมิตอนเช้า ไม่เห็นเกี่ยวกันเลย พรุ่งนี้เช้า 12 °C เดินเครื่องได้ไหมครับ',kind:'sc',int:true,
+ gen(){const x=[],y=[],g=[];[12,14,15,17].forEach(t=>{x.push(t+Math.random());y.push(1+Math.floor(Math.random()*2));g.push(1)});[21,24,27,29].forEach(t=>{x.push(t+Math.random());y.push(1);g.push(1)});for(let i=0;i<16;i++){x.push(19+Math.random()*13);y.push(0);g.push(0)}return{x,y,g,xl:'อุณหภูมิตอนเช้า (°C)',yl:'จุดที่ซีลเสียหาย',only:1}},
+ tests:[{k:'all',n:'ขอข้อมูลทุกวัน รวมวันที่ไม่รั่ว',c:800,msg:()=>'เพิ่มวันที่ไม่รั่วอีก 16 วัน ทุกวันอุ่นกว่า 19 °C ส่วนวันที่เย็นกว่า 18 °C รั่วทุกครั้ง'}],
+ diag:[['ไม่สัมพันธ์ อุณหภูมิไม่เกี่ยว',0],['ข้อมูลยังไม่ครบ ต้องดูทุกวันรวมวันที่ไม่รั่ว',4],['สัมพันธ์เชิงบวก ยิ่งร้อนยิ่งรั่ว',0],['สัมพันธ์เชิงลบ อากาศเย็นซีลเสียหายบ่อย',(d,t)=>t.all?4:2]],
+ treat:()=>[['เดินเครื่องตามปกติ เพราะข้อมูลไม่ชี้ว่าอุณหภูมิเกี่ยว',0,0,4000,'เช้าที่หนาว ซีลรั่วกลางกะ น้ำมันเลอะทั้งไลน์ หยุดเครื่องครึ่งวัน 4,000 บาท'],['อุ่นห้องปั๊มให้เกิน 20 °C ก่อนเดินเครื่อง และสั่งซีลรุ่นทนเย็นมาเปลี่ยน',6,1500,0,'ตั้งแต่นั้นซีลไม่รั่วอีกเลย'],['เปลี่ยนยี่ห้อน้ำมันไฮดรอลิก',1,1000,1500,'เช้าที่หนาวซีลก็ยังรั่ว เสียหาย 1,500 บาท'],['ตรวจซีลทุกชั่วโมง',2,1500,0,'จับรอยรั่วได้เร็วขึ้น แต่ไม่ได้แก้สาเหตุ']],
+ lesson:'ดูเฉพาะวันที่มีปัญหาจะไม่เห็นความสัมพันธ์ ต้องรวมวันที่ไม่มีปัญหาด้วย'},
+ctrl:{who:'แผนภูมิ X̄ เครื่อง M2',say:'มีจุดหนึ่งกระโดดออกนอกเส้นควบคุม แต่ยังไม่เลยพิกัดนะครับ เสี่ยบอกว่าไม่เป็นไร ของยังขายได้',kind:'ct',
+ gen(){const j=13+Math.floor(Math.random()*5),v=arr(20,i=>i===j?25.031+Math.random()*0.003:25.0116+Math.max(-2.3,Math.min(2.3,rn()))*0.005);return{v,j}},
+ diag:[['ทุกจุดอยู่ในพิกัด กระบวนการปกติดี',0],['มีจุดเกินเส้นควบคุม มีสาเหตุพิเศษ แม้ยังไม่มีของเสีย',4],['มีชิ้นงานออกนอกพิกัดแล้ว',0],['เส้นควบคุมแคบเกินไป ควรใช้เส้นพิกัดแทน',0]],
+ treat:()=>[['หยุดหาสาเหตุพิเศษตอนนี้เลย',6,800,0,'เจอเม็ดมีดร้าวตั้งแต่ยังไม่มีของเสีย เปลี่ยนทันก่อนเพลาหลุดพิกัด'],['รอจนมีของเสียก่อนค่อยแก้',0,0,3000,'สองชั่วโมงต่อมาเม็ดมีดแตก เพลาหลุดพิกัดทั้งล็อต 3,000 บาท'],['ย้ายเส้นควบคุมไปไว้ที่เส้นพิกัด',0,0,2000,'แผนภูมิเงียบไปเลย จนกว่าของเสียจะเกิดจริง 2,000 บาท'],['ปรับค่าชดเชยทุกครั้งที่จุดขยับ',1,0,1000,'ปรับตามทุกจุด (tampering) กระบวนการแกว่งกว่าเดิม']],
+ lesson:'เส้นควบคุมมาจากเสียงของกระบวนการ ส่วนเส้นพิกัดมาจากลูกค้า จุดที่เกินเส้นควบคุมคือสัญญาณเตือนล่วงหน้าก่อนเกิดของเสีย (ตัวอย่างที่ 4.3 ตารางที่ 4.3)'},
+pk1:{who:'เจ๊ติ๋ม (สถานีเจาะ)',say:'ใส่ชิ้นงานกลับด้านในจิ๊กเจาะ เจาะรูผิดฝั่งเดือนละ 3–4 ชิ้น ฉันก็ตั้งใจแล้วนะ ชิ้นงานมันหน้าตาเหมือนกันทั้งสองด้าน',kind:'pk',
+ gen(){return{v:[4,3,4,3,5,4]}},
+ diag:[['วิธีสัมผัส (Contact) ตรวจรูปทรงหรือตำแหน่ง',4],['วิธีจำนวนคงที่ (Fixed-value)',0],['วิธีลำดับขั้น (Motion-step)',1],['ไม่ต้องใช้ Poka-Yoke แค่อบรมให้ระวัง',0]],
+ treat:()=>[['ติดหมุดนำทางในจิ๊ก ใส่กลับด้านไม่ได้ (แบบควบคุม)',6,1000,0,'ตั้งแต่ติดหมุด ไม่มีชิ้นงานกลับด้านอีกเลย'],['ติดเซนเซอร์ส่งเสียงเตือนเมื่อชิ้นงานกลับด้าน (แบบเตือน)',4,1500,0,'ลดลงเหลือเดือนละครั้ง ตอนเสียงเครื่องดังจนไม่ได้ยิน'],['ติดป้ายเตือนและอบรมช่างใหม่',1,500,1500,'ดีขึ้นสองสัปดาห์ แล้วก็กลับมาพลาดเหมือนเดิม'],['หักเงินช่างทุกครั้งที่พลาด',0,0,1500,'เจ๊ติ๋มเครียด แอบซ่อนชิ้นงานเสีย ลูกค้าเจอเอง']],
+ lesson:'คนพลาดได้เสมอ แต่ของเสียไม่จำเป็นต้องเกิด วิธีสัมผัสใช้รูปทรงบังคับให้ใส่ได้ทางเดียว แบบควบคุมได้ผลแน่นอนกว่าแบบเตือน (ตารางที่ 4.5)'},
+pk2:{who:'สถานีประกอบฝาครอบ',say:'ขันสกรูยึดฝาครอบไม่ครบ 6 ตัว หลุดไปถึงลูกค้าเดือนละหลายชิ้น ช่างบอกว่า "นับแล้วนะ แต่หาวนิดเดียวลืมเลย"',kind:'pk',
+ gen(){return{v:[6,5,7,6,5,6]}},
+ diag:[['วิธีจำนวนคงที่ (Fixed-value) นับว่าทำครบจำนวน',4],['วิธีสัมผัส (Contact)',1],['วิธีลำดับขั้น (Motion-step)',1],['ไม่ต้องใช้ Poka-Yoke แค่อบรมให้ระวัง',0]],
+ treat:()=>[['ไขควงไฟฟ้านับครั้ง ไม่ครบ 6 ครั้ง จิ๊กไม่ปล่อยชิ้นงาน (แบบควบคุม)',6,1500,0,'ไม่มีฝาครอบที่ขันไม่ครบหลุดออกไปอีก'],['ถาดใส่สกรูพอดี 6 ตัว ถ้าเหลือแปลว่าไม่ครบ (แบบเตือน)',4,300,0,'ลดลงมาก ยังพลาดบ้างตอนหยิบสกรูจากกล่องอื่นมาเติม'],['ติดป้าย "อย่าลืมขันให้ครบ 6 ตัว"',1,200,1500,'ป้ายกลายเป็นที่แปะโน้ตสั่งข้าว ลูกค้ายังเจอเหมือนเดิม'],['ตำหนิช่างทุกครั้งที่ลูกค้าเจอ',0,0,1500,'ช่างลาออก 1 คน คนใหม่พลาดหนักกว่าเดิม']],
+ lesson:'วิธีจำนวนคงที่ใช้กับงานที่ต้องทำครบจำนวน ถาดสกรูเป็นแบบเตือน ส่วนอุปกรณ์ที่ไม่ปล่อยชิ้นงานจนครบเป็นแบบควบคุม (ตารางที่ 4.5)'},
+pk3:{who:'เครื่องกลึง M1',say:'ช่างกดเริ่มหมุนก่อนขันหัวจับให้แน่น ชิ้นงานหลุดกระเด็นไปสองครั้งแล้ว โชคดีไม่มีใครเจ็บ',kind:'pk',
+ gen(){return{v:[1,0,2,1,1,2]}},
+ diag:[['วิธีลำดับขั้น (Motion-step) ตรวจว่าทำครบและถูกลำดับ',4],['วิธีจำนวนคงที่ (Fixed-value)',1],['วิธีสัมผัส (Contact)',1],['ไม่ต้องใช้ Poka-Yoke แค่อบรมให้ระวัง',0]],
+ treat:()=>[['อินเตอร์ล็อก เครื่องเริ่มไม่ได้จนกว่าจะล็อกหัวจับและปิดฝาครอบ (แบบควบคุม)',6,2000,0,'ไม่มีชิ้นงานหลุดอีก ช่างปลอดภัย'],['ไฟเตือนกะพริบถ้ายังไม่ปิดฝาครอบ (แบบเตือน)',3,800,1000,'ช่วยได้บ้าง แต่ยังมีคนรีบกดข้ามไฟเตือน'],['เช็กลิสต์กระดาษแขวนหน้าเครื่อง',1,200,1500,'วันที่งานเร่ง ไม่มีใครดูเช็กลิสต์'],['ไล่ช่างที่ประมาทออก',0,0,2000,'ช่างใหม่ก็พลาดแบบเดิม เพราะเครื่องยังกดเริ่มได้ก่อนขันหัวจับ']],
+ lesson:'งานที่เสี่ยงอันตรายควรใช้ Poka-Yoke แบบควบคุมที่ล็อกลำดับขั้น เครื่องเริ่มไม่ได้จนกว่าจะทำขั้นก่อนหน้าครบ (ตารางที่ 4.5)'}};
+const NAMES={hist:'ฮิสโทแกรม',sc:'แผนภาพการกระจาย',ct:'แผนภูมิควบคุม',pk:'ป้องกันความผิดพลาด'};
+
+let G;
+function newGame(){
+ const plan=shuf(['shift','bim','cliff','iso','skew','comb']).slice(0,4).concat(shuf(['feed','conf','seal']).slice(0,2),['ctrl',rnd(['pk1','pk2','pk3'])]);
+ G={list:shuf(plan),i:-1,budget:BUDGET,score:0,healed:0,log:[],over:false};
+ next();
+}
+function next(){
+ G.i++;if(G.i>=G.list.length){finale();return}
+ const id=G.list[G.i],C=CASES[id];
+ G.c={id,C,d:C.gen(),k:C.k||10,mean:false,tests:{},spent:0};
+ G.c.dOpts=shuf(C.diag.map((x,j)=>j));G.c.tList=C.treat(G.c.d);G.c.tOpts=shuf(G.c.tList.map((x,j)=>j));
+ say([C.who,C.say]);render();
+}
+function say(s){$('say').innerHTML='<b>'+s[0]+':</b><span>'+s[1]+'</span>'}
+function vbH(){const v=$('view');return Math.max(170,Math.min(440,Math.round(340*v.clientHeight/Math.max(1,v.clientWidth))))}
+
+function render(){
+ if(!G||!G.c)return;const c=G.c,C=c.C;
+ $('pn').textContent='คนไข้ '+(G.i+1)+'/8';
+ $('sB').textContent=fm(G.budget);$('sS').textContent=G.score;$('sH').textContent=G.healed+' ราย';
+ let h='';
+ if(C.kind==='hist'){const n=c.d.v.length;h+='<label>จำนวนช่วง k = <b id="kv">'+c.k+'</b><input type="range" id="kk" min="4" max="40" value="'+c.k+'" aria-label="จำนวนช่วง"><span class="note">√n ≈ '+Math.round(Math.sqrt(n))+'</span></label><button class="pill" id="mn" aria-pressed="'+c.mean+'">แสดงค่าเฉลี่ย</button>'}
+ (C.tests||[]).forEach(t=>{const done=c.tests[t.k];h+='<button class="pill'+(done?' done':'')+'" data-t="'+t.k+'"'+(done?' disabled':'')+'>'+(done?'✓ ':'')+t.n+(done?'':' · '+fm(t.c))+'</button>'});
+ $('ctl').innerHTML=h;
+ if($('kk'))$('kk').oninput=e=>{c.k=+e.target.value;$('kv').textContent=c.k;$('view').innerHTML=vHist()};
+ if($('mn'))$('mn').onclick=()=>{c.mean=!c.mean;render()};
+ $('ctl').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const t=C.tests.find(x=>x.k===b.dataset.t);c.tests[t.k]=1;G.budget-=t.c;c.spent+=t.c;say(['เจ๊แอน (ผู้ช่วยหมอ)',t.msg(c.d)]);render()});
+ $('view').innerHTML=({hist:vHist,sc:vSc,ct:vCt,pk:vPk})[C.kind]();
+ $('dx').disabled=G.over;
+}
+
+function axisX(s,l,pw,tp,ph,lo,hi,fmt,step){for(let v=Math.ceil(lo/step)*step;v<=hi+1e-9;v+=step){const x=l+pw*(v-lo)/(hi-lo);s.push('<text class="sv-t" x="'+x+'" y="'+(tp+ph+12)+'" font-size="9.5" text-anchor="middle">'+fmt(v)+'</text>')}}
+function vHist(){
+ const c=G.c,C=c.C,v=c.d.v,n=v.length,W=340,H=vbH(),l=26,r=8,tp=34,bp=30,pw=W-l-r,ph=H-tp-bp;
+ let dmin=Math.min(...v),dmax=Math.max(...v);if(C.skew)dmin=Math.min(dmin,0.3);
+ const k=c.k,h=(dmax-dmin)/k||1e-3,cnt=arr(k,()=>[0,0]);
+ v.forEach((x,i)=>{const b=Math.min(k-1,Math.floor((x-dmin)/h));let g=0;if(c.tests.strat)g=c.d.m[i]===c.d.bad?1:0;if(c.tests.raw)g=c.d.src[i];cnt[b][g]++});
+ const lo=C.skew?0:Math.min(dmin,SH.LSL)-0.008,hi=C.skew?2.0:Math.max(dmax,SH.USL)+0.008,X=x=>l+pw*(x-lo)/(hi-lo),mx=Math.max(...cnt.map(a=>a[0]+a[1]))*1.15;
+ const Y=y=>tp+ph*(1-y/mx),s=['<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="ฮิสโทแกรม">'];
+ s.push('<text class="sv-t" x="'+l+'" y="12" font-size="10">'+(C.skew?'ความหยาบผิว Ra (µm)':'เส้นผ่านศูนย์กลางเพลา (mm)')+' · n = '+n+' · h = '+h.toFixed(C.skew?3:4)+'</text>');
+ s.push('<line class="sv-ax" x1="'+l+'" y1="'+(tp+ph)+'" x2="'+(l+pw)+'" y2="'+(tp+ph)+'"/>');
+ cnt.forEach((a,b)=>{const x0=X(dmin+b*h),x1=X(dmin+(b+1)*h),w=Math.max(0.5,x1-x0-0.6);let y=tp+ph;[0,1].forEach(g=>{if(!a[g])return;const hh=ph*a[g]/mx;y-=hh;s.push('<rect class="'+(g?'sv-bar2':'sv-bar')+'" x="'+x0+'" y="'+y+'" width="'+w+'" height="'+hh+'"/>')})});
+ [0,Math.round(mx/1.15/2),Math.round(mx/1.15)].forEach(q=>s.push('<text class="sv-t" x="'+(l-3)+'" y="'+(Y(q)+3)+'" font-size="9" text-anchor="end">'+q+'</text>'));
+ if(C.skew){s.push('<line class="sv-spec" x1="'+X(1.6)+'" y1="'+tp+'" x2="'+X(1.6)+'" y2="'+(tp+ph)+'" stroke-dasharray="5 3" stroke-width="1.6"/><text class="sv-t" x="'+(X(1.6)-2)+'" y="'+(tp+9)+'" font-size="9.5" text-anchor="end">USL 1.6</text>');axisX(s,l,pw,tp,ph,lo,hi,v=>v.toFixed(1),0.4)}
+ else{[[SH.LSL,'LSL'],[SH.USL,'USL']].forEach(([x,t])=>s.push('<line class="sv-spec" x1="'+X(x)+'" y1="'+tp+'" x2="'+X(x)+'" y2="'+(tp+ph)+'" stroke-dasharray="5 3" stroke-width="1.6"/><text class="sv-t" x="'+X(x)+'" y="'+(tp-2)+'" font-size="9.5" text-anchor="middle">'+t+'</text>'));
+  s.push('<line class="sv-tgt" x1="'+X(SH.T)+'" y1="'+tp+'" x2="'+X(SH.T)+'" y2="'+(tp+ph)+'" stroke-width="1.4"/><text class="sv-t" x="'+X(SH.T)+'" y="'+(tp-2)+'" font-size="9.5" text-anchor="middle">เป้า</text>');axisX(s,l,pw,tp,ph,lo,hi,v=>v.toFixed(2),0.02)}
+ if(c.mean){const m=v.reduce((a,b)=>a+b)/n;s.push('<line class="sv-mean" x1="'+X(m)+'" y1="'+tp+'" x2="'+X(m)+'" y2="'+(tp+ph)+'" stroke-width="2"/><text class="sv-ink" x="'+(X(m)+3)+'" y="'+(tp+20)+'" font-size="10">x̄ = '+m.toFixed(C.skew?2:4)+'</text>')}
+ if(c.tests.strat)s.push(leg(['เครื่อง '+(c.d.bad==='M1'?'M2':'M1'),'เครื่อง '+c.d.bad],W));
+ if(c.tests.raw)s.push(leg(['ค่าปกติ',c.d.cause==='lot'?'ล็อต C':'ไมโครมิเตอร์ #3'],W));
+ return s.join('')+'</svg>';
+}
+function leg(a,W){return'<rect class="sv-bar" x="'+(W-118)+'" y="36" width="9" height="9"/><text class="sv-t" x="'+(W-106)+'" y="44" font-size="9.5">'+a[0]+'</text><rect class="sv-bar2" x="'+(W-118)+'" y="49" width="9" height="9"/><text class="sv-t" x="'+(W-106)+'" y="57" font-size="9.5">'+a[1]+'</text>'}
+function vSc(){
+ const c=G.c,d=c.d,INT=c.C.int,W=340,H=vbH(),l=34,r=12,tp=22,bp=30,pw=W-l-r,ph=H-tp-bp;
+ let idx=d.x.map((_,i)=>i);if(d.only&&!c.tests.all)idx=idx.filter(i=>d.g[i]===1);
+ const xs=idx.map(i=>d.x[i]),ys=idx.map(i=>d.y[i]),x0=Math.min(...d.x),x1=Math.max(...d.x),y1=Math.max(...d.y,d.usl||0)*1.12,y0=0;
+ const X=x=>l+8+(pw-16)*(x-x0)/(x1-x0||1),Y=y=>tp+ph*(1-(y-y0)/(y1-y0));
+ const rr=corr(xs,ys),s=['<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="แผนภาพการกระจาย">'];
+ s.push('<text class="sv-ink" x="'+l+'" y="12" font-size="11" font-weight="600">r = '+(isFinite(rr)?rr.toFixed(2):'–')+'</text><text class="sv-t" x="'+(l+52)+'" y="12" font-size="10">n = '+idx.length+(d.only&&!c.tests.all?' (เฉพาะวันที่รั่ว)':'')+'</text>');
+ s.push('<line class="sv-ax" x1="'+l+'" y1="'+(tp+ph)+'" x2="'+(l+pw)+'" y2="'+(tp+ph)+'"/><line class="sv-ax" x1="'+l+'" y1="'+tp+'" x2="'+l+'" y2="'+(tp+ph)+'"/>');
+ const ys5=C=>[0,.5,1].map(q=>y0+(y1-y0)/1.12*q);ys5().forEach(q=>s.push('<text class="sv-t" x="'+(l-3)+'" y="'+(Y(q)+3)+'" font-size="9" text-anchor="end">'+(INT?Math.round(q):q.toFixed(1))+'</text>'));
+ [0,.5,1].forEach(q=>{const v=x0+(x1-x0)*q;s.push('<text class="sv-t" x="'+X(v)+'" y="'+(tp+ph+12)+'" font-size="9.5" text-anchor="middle">'+(x1<2?v.toFixed(2):Math.round(v))+'</text>')});
+ s.push('<text class="sv-t" x="'+(l+pw)+'" y="'+(H-3)+'" font-size="9.5" text-anchor="end">'+d.xl+'</text><text class="sv-t" x="'+(l+3)+'" y="'+(tp+8)+'" font-size="9.5">'+d.yl+'</text>');
+ if(d.usl)s.push('<line class="sv-spec" x1="'+l+'" y1="'+Y(d.usl)+'" x2="'+(l+pw)+'" y2="'+Y(d.usl)+'" stroke-dasharray="5 3"/><text class="sv-t" x="'+(l+pw-2)+'" y="'+(Y(d.usl)-3)+'" font-size="9.5" text-anchor="end">เกณฑ์ '+d.usl+'</text>');
+ const col=c.tests.log||c.tests.all;idx.forEach(i=>s.push('<circle class="'+(col&&d.g&&d.g[i]?'sv-dot2':'sv-dot')+'" cx="'+X(d.x[i])+'" cy="'+(Y(d.y[i])+(INT?(i%3-1)*2:0))+'" r="4" fill-opacity=".85"/>'));
+ if(c.tests.log)s.push(legD(d.gl,W));if(c.tests.all)s.push(legD(['วันที่ไม่รั่ว','วันที่รั่ว'],W));
+ return s.join('')+'</svg>';
+}
+function legD(a,W){return'<circle class="sv-dot" cx="'+(W-112)+'" cy="24" r="4"/><text class="sv-t" x="'+(W-104)+'" y="27" font-size="9.5">'+a[0]+'</text><circle class="sv-dot2" cx="'+(W-112)+'" cy="38" r="4"/><text class="sv-t" x="'+(W-104)+'" y="41" font-size="9.5">'+a[1]+'</text>'}
+function vCt(){
+ const v=G.c.d.v,W=340,H=vbH(),l=40,r=38,tp=10,bp=22,pw=W-l-r,ph=H-tp-bp,lo=24.94,hi=25.06,X=i=>l+pw*(i+0.5)/20,Y=y=>tp+ph*(1-(y-lo)/(hi-lo));
+ const s=['<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="แผนภูมิควบคุม X̄">'];
+ [[25.0267,'UCL','sv-spec','4 3'],[25.0116,'CL','sv-tgt',''],[24.9965,'LCL','sv-spec','4 3'],[SH.USL,'USL','sv-mean','1 3'],[SH.LSL,'LSL','sv-mean','1 3']].forEach(([y,t,cl,da])=>s.push('<line class="'+cl+'" x1="'+l+'" y1="'+Y(y)+'" x2="'+(l+pw)+'" y2="'+Y(y)+'" stroke-width="1.5"'+(da?' stroke-dasharray="'+da+'"':'')+'/><text class="sv-t" x="'+(l+pw+3)+'" y="'+(Y(y)+3)+'" font-size="9.5">'+t+'</text><text class="sv-t" x="'+(l-3)+'" y="'+(Y(y)+3)+'" font-size="8.5" text-anchor="end">'+y.toFixed(3)+'</text>'));
+ s.push('<polyline class="sv-line" stroke-width="1.5" points="'+v.map((y,i)=>X(i)+','+Y(y)).join(' ')+'"/>');
+ v.forEach((y,i)=>s.push('<circle class="sv-dot" cx="'+X(i)+'" cy="'+Y(y)+'" r="3.2"/>'));
+ [1,5,10,15,20].forEach(i=>s.push('<text class="sv-t" x="'+X(i-1)+'" y="'+(H-6)+'" font-size="9.5" text-anchor="middle">'+i+'</text>'));
+ return s.join('')+'</svg>';
+}
+function vPk(){
+ const v=G.c.d.v,m=['ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'],W=340,H=vbH(),l=26,tp=24,bp=24,pw=W-l-8,ph=H-tp-bp,mx=Math.max(...v)*1.3,bw=pw/6;
+ const s=['<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="จำนวนครั้งที่พลาดต่อเดือน"><text class="sv-t" x="'+l+'" y="12" font-size="10.5">จำนวนครั้งที่พลาดต่อเดือน (ทั้งที่อบรมไปแล้ว 2 ครั้ง)</text><line class="sv-ax" x1="'+l+'" y1="'+(tp+ph)+'" x2="'+(l+pw)+'" y2="'+(tp+ph)+'"/>'];
+ v.forEach((q,i)=>{const h=ph*q/mx,x=l+i*bw+bw*.18;s.push('<rect class="sv-bar2" x="'+x+'" y="'+(tp+ph-h)+'" width="'+(bw*.64)+'" height="'+h+'" rx="2"/><text class="sv-ink" x="'+(x+bw*.32)+'" y="'+(tp+ph-h-3)+'" font-size="11" text-anchor="middle">'+q+'</text><text class="sv-t" x="'+(x+bw*.32)+'" y="'+(H-8)+'" font-size="10" text-anchor="middle">'+m[i]+'</text>')});
+ return s.join('')+'</svg>';
+}
+
+function treatFlow(){
+ const c=G.c,C=c.C,st={dx:null,tx:null};
+ const draw=step=>{let h='<p class="who">คนไข้ '+(G.i+1)+' · '+C.who+' · '+NAMES[C.kind]+'</p>';
+  if(step===1){h+='<h2>'+(C.kind==='pk'?'ใช้ Poka-Yoke วิธีไหน':'วินิจฉัย: กราฟนี้บอกอะไร')+'</h2><div class="opts">'+c.dOpts.map(j=>'<button class="o" data-d="'+j+'" aria-pressed="'+(st.dx===j)+'">'+C.diag[j][0]+'</button>').join('')+'</div><div class="row2"><button class="bb alt" id="xB">ดูกราฟต่อ</button><button class="bb" id="xN"'+(st.dx===null?' disabled':'')+'>ต่อไป</button></div>'}
+  else{h+='<h2>เลือกวิธีรักษา</h2><p class="note">งบคลินิกคงเหลือ '+fm(G.budget)+' บาท · ตัวเลขคือค่ารักษา</p><div class="opts">'+c.tOpts.map(j=>{const t=c.tList[j];return'<button class="o" data-x="'+j+'" aria-pressed="'+(st.tx===j)+'">'+t[0]+'<span class="note">'+(t[2]?fm(t[2])+' บาท':'ไม่มีค่าใช้จ่าย')+'</span></button>'}).join('')+'</div><div class="row2"><button class="bb alt" id="xP">ย้อนกลับ</button><button class="bb" id="xN"'+(st.tx===null?' disabled':'')+'>ลงมือรักษา</button></div>'}
+  $('dBody').innerHTML=h;$('dBody').scrollTop=0;
+  $('dBody').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+   if(b.dataset.d!==undefined){st.dx=+b.dataset.d;draw(1)}else if(b.dataset.x!==undefined){st.tx=+b.dataset.x;draw(2)}
+   else if(b.id==='xB'){$('ovD').hidden=true}else if(b.id==='xP'){draw(1)}
+   else if(b.id==='xN'){step===1?draw(2):result(st)}}};
+ draw(1);$('ovD').hidden=false;
+}
+function result(st){
+ const c=G.c,C=c.C,dg=C.diag[st.dx],dp=typeof dg[1]==='function'?dg[1](c.d,c.tests):dg[1],t=c.tList[st.tx],cost=t[2]+t[3];
+ const best=c.tList.reduce((a,x,j)=>x[1]>c.tList[a][1]?j:a,0),dBest=C.diag.reduce((a,x,j)=>{const p=typeof x[1]==='function'?4:x[1];return p>(typeof C.diag[a][1]==='function'?4:C.diag[a][1])?j:a},0);
+ const pts=dp+t[1];G.budget-=cost;c.spent+=cost;G.score+=pts;if(t[1]>=6)G.healed++;
+ G.log.push({who:C.who,kind:NAMES[C.kind],pts,spent:c.spent});
+ const broke=G.budget<0;
+ $('dBody').innerHTML='<p class="who">ผลการรักษา · '+C.who+'</p><h2>'+(pts>=9?'หายเป็นปลิดทิ้ง!':pts>=6?'อาการดีขึ้น':pts>=3?'หายบ้าง ไม่หายบ้าง':'อาการทรุด!')+' +'+pts+' คะแนน</h2>'
+ +'<div class="res '+(dp>=4?'ok':dp>0?'mid':'no')+'"><b>วินิจฉัย ('+dp+'/4):</b> '+dg[0]+(dp<4?'<br><span class="note">คำตอบที่ดีที่สุด: '+C.diag[dBest][0]+'</span>':'')+'</div>'
+ +'<div class="res '+(t[1]>=6?'ok':t[1]>=3?'mid':'no')+'"><b>รักษา ('+t[1]+'/6):</b> '+t[0]+'<br>'+t[4]+(t[3]?'<br><b>ผลข้างเคียง '+fm(t[3])+' บาท</b>':'')+(t[1]<6?'<br><span class="note">วิธีที่ดีที่สุด: '+c.tList[best][0]+'</span>':'')+'</div>'
+ +'<p class="note">ค่าใช้จ่ายเคสนี้รวม '+fm(c.spent)+' บาท · งบคงเหลือ '+fm(G.budget)+' บาท</p>'
+ +'<h3>ตำราหมอกราฟ</h3><p>'+C.lesson+'</p>'
+ +'<button class="bb" id="rN">'+(broke?'งบหมดแล้ว...':G.i<7?'เรียกคนไข้คนถัดไป':'ดูสรุปผลงานหมอ')+'</button>';
+ $('dBody').scrollTop=0;
+ $('rN').onclick=()=>{$('ovD').hidden=true;if(broke){finale(true);return}next()};
+ const q=pts>=9?rnd([['เสี่ยใหญ่','หมอคนนี้ใช้ได้! เดี๋ยวขึ้นค่าตรวจให้'],['เจ๊แอน','เป๊ะมาก คนไข้ยิ้มออกแล้ว']]):pts<3?rnd([['เสี่ยใหญ่','หมอหรือหมอเดา! เงินผมนะนั่น'],['ลุงยาม','ผมว่าหมอควรพักกินข้าวก่อนนะ 555']]):['เจ๊แอน','พอไหว แต่ลองอ่านตำราหมอกราฟอีกรอบนะ'];
+ say(q);render();
+}
+function finale(broke){
+ G.over=true;const bonus=Math.max(0,Math.round(G.budget/BUDGET*20)),tot=broke?0:G.score+bonus;
+ const gr=broke?'F':tot>=80?'A':tot>=65?'B':tot>=50?'C':tot>=35?'D':'F';
+ const title=broke?'งบหมด คลินิกปิดกิจการ':{A:'หมอกราฟมือทอง',B:'หมอกราฟฝีมือดี',C:'หมอฝึกหัด อ่านกราฟได้บ้าง',D:'หมอเดาสุ่ม',F:'หมอเถื่อน เสี่ยสั่งปิดคลินิก'}[gr];
+ try{QCLOG.report({score:tot,grade:broke?'เจ๊ง':gr,detail:''})}catch(_e){}
+ $('dBody').innerHTML='<p class="who">สรุปผลงานหมอ</p><h2><span class="grade">'+gr+'</span>'+title+'</h2><div class="big">'+tot+' / 100 คะแนน</div>'
+ +'<p class="note">'+(broke?'งบคลินิกติดลบก่อนตรวจคนไข้ครบ ผลข้างเคียงจากการรักษาผิดวิธีแพงกว่าการตรวจให้ชัดก่อนเสมอ':'คะแนนรักษา '+G.score+'/80 + โบนัสงบเหลือ '+bonus+'/20 (เหลือ '+fm(G.budget)+' บาท)')+'</p>'
+ +'<table><tr><th>คนไข้</th><th>เครื่องมือ</th><th class="n">คะแนน</th><th class="n">ใช้เงิน</th></tr>'+G.log.map(x=>'<tr><td>'+x.who+'</td><td>'+x.kind+'</td><td class="n">'+x.pts+'/10</td><td class="n">'+fm(x.spent)+'</td></tr>').join('')+'</table>'
+ +'<h3>สรุปตำราหมอกราฟ</h3><ul><li>ฮิสโทแกรม: ดูรูปทรงและตำแหน่งเทียบเส้นพิกัด ใช้จำนวนช่วงประมาณ √n</li><li>สองยอดให้แบ่งชั้น หน้าผาให้หาคนคัดของ ยอดแยกโดดให้ดูข้อมูลดิบ เบ้อาจเป็นธรรมชาติ</li><li>แผนภาพการกระจาย: ความสัมพันธ์ไม่ใช่เหตุและผล เปลี่ยนทีละปัจจัย และต้องใช้ข้อมูลครบทุกกรณี</li><li>เส้นควบคุมไม่ใช่เส้นพิกัด จุดเกินเส้นควบคุมคือคำเตือนล่วงหน้า</li><li>Poka-Yoke: คนพลาดได้ แต่ของเสียไม่จำเป็นต้องเกิด แบบควบคุมดีกว่าแบบเตือน</li></ul>'
+ +'<button class="bb" id="fN">เปิดคลินิกรอบใหม่ (คนไข้ชุดใหม่)</button>';
+ $('ovD').hidden=false;$('dBody').scrollTop=0;$('dBody').onclick=null;$('fN').onclick=()=>{$('ovD').hidden=true;newGame()};
+ say(['เสี่ยใหญ่',broke?'คลินิกเจ๊งแล้ว! หมอไปเรียนใหม่ไป':gr<='B'?'หมอเก่งมาก ปีหน้าเปิดสาขาสองเลย':'ปีหน้าผมจ้างหมอคนใหม่ดีกว่ามั้ง']);render();
+}
+
+$('dx').onclick=()=>{if(!G.over)treatFlow()};
+$('help').onclick=()=>{$('hBody').innerHTML='<h2>ตำราหมอกราฟ</h2><h3>รูปทรงฮิสโทแกรม (ตารางที่ 4.1)</h3><table><tr><td>ระฆังสมมาตร</td><td>ปกติ มีแต่สาเหตุธรรมชาติ</td></tr><tr><td>เบ้</td><td>มีขีดจำกัดทางกายภาพ เช่น Ra ต่ำกว่าศูนย์ไม่ได้</td></tr><tr><td>สองยอด</td><td>สองแหล่งปนกัน ควรแบ่งชั้น</td></tr><tr><td>หน้าผา</td><td>มีการคัดชิ้นงานออกก่อนเก็บข้อมูล</td></tr><tr><td>ยอดแยกโดด</td><td>วัดผิด หรือวัตถุดิบผิดล็อต</td></tr></table><p class="note">จำนวนช่วง k ≈ √n ความกว้างช่วง h ≈ พิสัย ÷ k และวาดเส้นพิกัดทับเสมอ</p><h3>แผนภาพการกระจาย</h3><p>บวก · ลบ · ไม่สัมพันธ์ · เส้นโค้ง · r อยู่ระหว่าง −1 ถึง +1 · ความสัมพันธ์ไม่ใช่เหตุและผล</p><h3>แผนภูมิควบคุม</h3><p>UCL/LCL มาจากกระบวนการ USL/LSL มาจากลูกค้า</p><h3>Poka-Yoke 3 วิธี (ตารางที่ 4.5)</h3><p>สัมผัส (รูปทรง ตำแหน่ง) · จำนวนคงที่ (ทำครบจำนวน) · ลำดับขั้น (ทำครบและถูกลำดับ) · แบบเตือน หรือ แบบควบคุม</p><button class="bb" id="hOk">กลับไปตรวจคนไข้</button>';$('ovH').hidden=false;$('hOk').onclick=()=>{$('ovH').hidden=true}};
+$('iBody').innerHTML='<p class="who">บทที่ 4 · ฮิสโทแกรม แผนภาพการกระจาย แผนภูมิควบคุม Poka-Yoke</p><h2>คลินิกหมอกราฟ</h2><p>คุณคือหมอกราฟประจำโรงกลึง วันนี้มีคนไข้ 8 ราย ทั้งเครื่องจักร ช่าง และข้อมูล ทุกรายมาพร้อมกราฟและอาการแปลก ๆ</p><ul><li>ดูกราฟ ลองปรับจำนวนช่วงของฮิสโทแกรม หรือ<b>ส่งตรวจเพิ่ม</b> (เสียเงิน) ถ้ายังไม่แน่ใจ</li><li>กด <b>วินิจฉัยและรักษา</b> เลือกว่ากราฟบอกอะไร แล้วเลือกวิธีรักษา</li><li>รักษาผิดวิธีมีผลข้างเคียงเป็นเงิน งบคลินิก 20,000 บาท ถ้าติดลบ คลินิกเจ๊ง</li><li>คะแนนเต็ม 100 = รักษา 80 + โบนัสงบที่เหลือ 20</li></ul><p class="note">ข้อมูลและตัวละครสมมุติเพื่อการเรียน · กด ? ดูตำราหมอกราฟได้ตลอด</p><button class="bb" id="iGo">เปิดคลินิก</button>';
+$('iGo').onclick=()=>{$('ovI').hidden=true;newGame()};
+new ResizeObserver(()=>{if(G&&G.c)render()}).observe($('view'));
+window.__G=()=>G;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ตลาดนัดมิติคุณภาพ</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600&family=Sarabun:wght@400;600&display=swap">
+<style>
+/* VOICE: บูธขายสว่านในงานแฟร์เครื่องมือช่าง ลูกค้าบ่นคนละเรื่อง ใครฟังออกว่าบ่นมิติไหนคนนั้นขายได้
+   IDEA: ฟังเสียงลูกค้า → จัดมิติคุณภาพ 8 มิติของ Garvin → ฟังปรมาจารย์ → ใช้งบปรับปรุงสว่านรุ่นใหม่ 2 ฤดูขาย
+   COLOUR and TYPE: กรมท่ากับส้มอิฐ พื้นครีม · Kanit หัวข้อ Sarabun เนื้อความ
+   LAYOUT: จอเดียว แถบสถานะ เรื่องเล่า พื้นที่หลัก ปุ่มเดียวล่าง */
+:root{color-scheme:light dark;
+--bg:light-dark(#F6F4EE,#0F1A2B);--card:light-dark(#FFFFFF,#18263C);--ink:light-dark(#14263F,#EEF1F5);
+--soft:light-dark(#4A5A70,#AFC0D4);--line:light-dark(#DCD6C6,#2C3D57);--acc:light-dark(#B85A14,#F0A472);
+--navy:light-dark(#14263F,#2F5D8A);--ok:light-dark(#1B7A6C,#5FC2AE);--bad:light-dark(#A8323A,#F2818A);
+--blue:light-dark(#2F5D8A,#8DB3D6);--bub:light-dark(#FFF4E6,#2E2416);--hi:light-dark(#FDEBD8,#3A2A18)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 'Sarabun',Tahoma,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:'Kanit',Tahoma,sans-serif;font-weight:500;margin:0}
+.app{height:100dvh;max-width:560px;margin:0 auto;display:flex;flex-direction:column;padding:8px 12px 6px;gap:6px}
+header{display:flex;align-items:center;gap:6px}
+header h1{font-size:18px;line-height:1.2;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{font:500 13px 'Kanit',sans-serif;padding:3px 10px;border-radius:999px;background:var(--navy);color:#F6F4EE;white-space:nowrap}
+.ib{width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 17px 'Kanit',sans-serif;cursor:pointer;flex:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 8px;font-size:11.5px;color:var(--soft);line-height:1.15}
+.stats b{display:block;font:500 15px 'Kanit',sans-serif;color:var(--ink);white-space:nowrap;margin-top:2px}
+.stats .warn b{color:var(--bad)}
+.story{background:var(--bub);border:2px solid var(--acc);border-radius:14px;padding:6px 10px;font-size:14.5px;line-height:1.38;max-height:24dvh;overflow:auto;flex:none}
+.story .who{font:500 14px 'Kanit',sans-serif;color:var(--acc)}
+.story .q{display:block;font-size:16px;margin-top:2px}
+.num{font-weight:600;color:var(--acc);font-variant-numeric:tabular-nums;white-space:nowrap}
+.main{flex:1;min-height:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.main h3{font-size:15px}
+.note{font-size:12.5px;color:var(--soft);line-height:1.3}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.dm{min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font:500 13.5px/1.2 'Kanit',sans-serif;padding:4px 3px}
+.dm small{display:block;font:400 10.5px 'Sarabun',sans-serif;color:var(--soft)}
+.dm.right{border:2px solid var(--ok);background:light-dark(#E3F3EF,#16352F)}.dm.wrong{border:2px solid var(--bad)}
+.dm:disabled{cursor:default;opacity:.55}.dm.right,.dm.wrong{opacity:1}
+.o{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:8px 11px;cursor:pointer;font:14.5px/1.3 'Sarabun',sans-serif}
+.o.right{border:2px solid var(--ok)}.o.wrong{border:2px solid var(--bad)}.o:disabled{cursor:default}
+.up{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:7px 10px;cursor:pointer;text-align:left;color:var(--ink);font:14px/1.3 'Sarabun',sans-serif;width:100%}
+.up b{font:500 14.5px 'Kanit',sans-serif}
+.up .c{font:600 13.5px 'Kanit',sans-serif;color:var(--acc);white-space:nowrap;text-align:right}
+.up .e{grid-column:1/-1;font-size:12px;color:var(--soft)}
+.up .e .p{color:var(--ok);font-weight:600}.up .e .m{color:var(--bad);font-weight:600}
+.up[aria-pressed=true]{border:2px solid var(--acc);background:var(--hi)}
+.up.own{border:2px solid var(--ok);cursor:default}
+.up:disabled{opacity:.45;cursor:default}.up.own:disabled{opacity:1}
+.seg{display:flex;gap:4px}
+.seg button{flex:1;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 14.5px 'Kanit',sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--navy);color:#F6F4EE;border-color:var(--navy)}
+.line{border-left:4px solid var(--soft);padding:4px 9px;font-size:14px;background:var(--bg);border-radius:0 10px 10px 0}
+.line.ok{border-color:var(--ok)}.line.mid{border-color:var(--acc)}.line.no{border-color:var(--bad)}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;text-align:center}
+.sum div{background:var(--bg);border-radius:10px;padding:4px 2px;font-size:11.5px;color:var(--soft);line-height:1.2}
+.sum b{display:block;font:600 15px 'Kanit',sans-serif;color:var(--ink);white-space:nowrap}
+.sum .neg b{color:var(--bad)}
+.fig svg{width:100%;height:auto;display:block}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:3px 3px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font:500 12px 'Kanit',sans-serif;color:var(--soft)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+button.b{height:50px;border-radius:14px;border:0;font:500 16.5px 'Kanit',sans-serif;cursor:pointer;background:var(--acc);color:light-dark(#FFFFFF,#14263F);width:100%;flex:none}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.credit{position:relative;z-index:6;margin:0;text-align:center;font-size:12px;color:var(--soft);line-height:1.2}
+.ov{position:fixed;inset:0;background:rgba(10,18,30,.55);display:flex;align-items:center;justify-content:center;padding:10px 10px 26px;z-index:5}
+.ov[hidden]{display:none}
+.dlg{background:var(--bg);color:var(--ink);border-radius:18px;max-width:520px;width:100%;max-height:calc(100dvh - 40px);overflow:auto;padding:14px 13px}
+.dlg h2{font-size:clamp(17px,5vw,20px);line-height:1.25;margin-bottom:5px}
+.dlg h3{font-size:14.5px;margin:10px 0 4px}
+.dlg p,.dlg li{font-size:14.5px;margin:5px 0}
+.dlg ul{padding-left:20px}
+.dlg .who{font:500 14px 'Kanit',sans-serif;color:var(--acc)}
+.dlg .bb{width:100%;height:50px;border-radius:14px;border:0;background:var(--acc);color:light-dark(#FFFFFF,#14263F);font:500 17px 'Kanit',sans-serif;margin-top:10px;cursor:pointer}
+.grade{display:inline-block;font:600 28px/1 'Kanit',sans-serif;padding:6px 14px;border-radius:12px;background:var(--navy);color:#F6F4EE;margin-right:8px;vertical-align:middle}
+.big{font:600 clamp(22px,6.5vw,28px)/1.15 'Kanit',sans-serif;color:var(--acc)}
+.sv-t{fill:var(--soft)}.sv-tk{fill:var(--ink)}.sv-bg{fill:var(--line);fill-opacity:.5}.sv-us{fill:var(--blue)}.sv-cp{stroke:var(--acc)}
+@media (max-height:700px){.story{max-height:20dvh;font-size:13.5px}button.b{height:46px}}
+</style>
+<script src="../config.js"></script><script src="../games.js"></script><script src="../qc-log.js"></script>
+</head>
+<body>
+<div class="app">
+<header><h1>ตลาดนัดมิติคุณภาพ</h1><span class="chip" id="cn"></span><button class="ib" id="help" aria-label="ตำรามิติคุณภาพ">?</button></header>
+<div class="stats">
+<div>คะแนน<b id="sS"></b></div><div id="sCw">เงินสด<b id="sC"></b></div><div>ด่าน<b id="sR"></b></div>
+</div>
+<div class="story" id="story"></div>
+<div class="main" id="main"></div>
+<button class="b" id="go"></button>
+<p class="credit">จัดทำโดย หลักสูตรครุศาสตร์เครื่องกล มทร.ธัญบุรี</p>
+</div>
+<div class="ov" id="ovI"><div class="dlg" id="iBody"></div></div>
+<div class="ov" id="ovH" hidden><div class="dlg" id="hBody"></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fm=v=>Math.round(v).toLocaleString('th-TH');
+const f=(v,d)=>(+v).toFixed(d);
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+const DK=['perf','feat','rel','conf','dur','serv','aes','perc'];
+const DN={perf:'สมรรถนะ',feat:'คุณลักษณะเสริม',rel:'ความเชื่อถือได้',conf:'ความสอดคล้อง',dur:'ความทนทาน',serv:'บริการ',aes:'สุนทรียภาพ',perc:'คุณภาพที่รับรู้',non:'ไม่ใช่เรื่องคุณภาพ'};
+const DE={perf:'Performance',feat:'Features',rel:'Reliability',conf:'Conformance',dur:'Durability',serv:'Serviceability',aes:'Aesthetics',perc:'Perceived',non:'ราคา ส่งของ'};
+
+/* ---------- ด่าน 1: เสียงลูกค้า ---------- */
+const VOICE={
+perf:[['ช่างแดง (ช่างรับเหมา)','เจาะผนังคอนกรีตไม่ค่อยเข้า กดแรง ๆ แล้วรอบตก ต้องรอนานกว่ายี่ห้อเดิมเท่าตัว','ความสามารถในการทำหน้าที่หลัก (เจาะ) วัดเป็นตัวเลขได้ เช่น วัตต์ รอบต่อนาที แรงบิด'],['พี่ต้อม (ช่างไม้)','ขันสกรูยาว 3 นิ้วเข้าไม้เนื้อแข็ง แรงบิดไม่พอ ต้องเอาไขควงมือมาช่วย','แรงบิดเป็นหน้าที่หลักของสว่านไขควง จึงเป็นสมรรถนะ']],
+feat:[['ป้าน้อย (ทำบ้านเอง)','ทำไมไม่มีไฟ LED ส่องตรงหัวเจาะ เวลาเจาะใต้โต๊ะมองไม่เห็นอะไรเลย','ไฟส่องเป็นสิ่งที่เพิ่มจากหน้าที่หลัก จึงเป็นคุณลักษณะเสริม'],['น้องบีม (นักศึกษา)','อยากได้หัวจับแบบไม่ต้องใช้จำปา เปลี่ยนดอกมือเดียว ยี่ห้ออื่นมีแล้ว','หัวจับไร้จำปาไม่ได้ทำให้เจาะดีขึ้น แต่สะดวกขึ้น เป็นคุณลักษณะเสริม']],
+rel:[['ลุงสมพงษ์ (ร้านเช่าเครื่องมือ)','ซื้อมาสองเดือน กดสวิตช์แล้วบางทีไม่หมุน ต้องเคาะ ๆ ถึงจะติด','ทำงานไม่ได้ในช่วงเวลาที่ควรทำได้ คือความเชื่อถือได้ (โอกาสเสียในช่วงรับประกัน)'],['ช่างหนึ่ง (ช่างไฟ)','ใช้อยู่ดี ๆ ดับเองกลางงาน พักสิบนาทีแล้วกลับมาใช้ได้ เป็นแบบนี้บ่อย','เสียหรือหยุดทำงานแบบสุ่มระหว่างใช้ คือความเชื่อถือได้']],
+conf:[['วิศวกรแพร (โรงงานเฟอร์นิเจอร์)','หัวจับส่ายจนรูที่เจาะโตกว่าดอก ทั้งที่สเปกบอกว่าส่ายไม่เกิน 0.05 mm','ผลิตภัณฑ์ไม่ตรงตามข้อกำหนดที่ระบุไว้ คือความสอดคล้องตามข้อกำหนด ซึ่งเป็นมิติที่วิชานี้เน้น'],['ช่างเอ็ม (ช่างซ่อม)','แกนเพลาหัวจับในล็อตนี้โตเกินแบบ สวมตลับลูกปืนอะไหล่ไม่เข้า ล็อตก่อนสวมได้','ขนาดเพลาไม่อยู่ในพิกัดตามแบบ คือความสอดคล้องตามข้อกำหนด']],
+dur:[['ลุงสมพงษ์ (ร้านเช่าเครื่องมือ)','ให้เช่าทุกวัน ปีเดียวแปรงถ่านหมด เฟืองสึก ยี่ห้ออื่นอยู่ได้สามปี','อายุการใช้งานก่อนต้องเปลี่ยนหรือเลิกใช้ คือความทนทาน (ต่างจากเสียแบบสุ่มของความเชื่อถือได้)'],['ช่างแดง (ช่างรับเหมา)','ใช้หนักมาปีครึ่ง ตลับลูกปืนหลวมจนเสียงดัง ต้องซื้อใหม่ทั้งตัว','สึกหรอจนหมดอายุ คือความทนทาน']],
+serv:[['ป้าน้อย (ทำบ้านเอง)','ส่งซ่อมสามสัปดาห์ยังไม่ได้คืน บอกว่าอะไหล่ต้องสั่งจากต่างประเทศ','ความเร็วและความง่ายในการซ่อม คือความสะดวกในการบริการ'],['ช่างหนึ่ง (ช่างไฟ)','โทรหาศูนย์บริการทั้งวันไม่มีใครรับ ต่างจังหวัดไม่มีศูนย์เลย','การดูแลลูกค้าหลังการขายอยู่ในมิติความสะดวกในการบริการ']],
+aes:[['เจ๊ติ๋ม (ร้านวัสดุก่อสร้าง)','สีเขียวอ่อนตัดเหลืองมันดูเชย วางโชว์หน้าร้านแล้วไม่มีใครหยิบ','รูปลักษณ์และสีขึ้นกับความชอบ คือสุนทรียภาพ'],['น้องบีม (นักศึกษา)','เสียงแหลมบาดหูมาก ใช้ในคอนโดแล้วโดนเพื่อนห้องข้าง ๆ ด่า','เสียงและสัมผัสที่ชอบหรือไม่ชอบ อยู่ในมิติสุนทรียภาพ']],
+perc:[['พี่ต้อม (ช่างไม้)','ยังไม่เคยลองหรอก แต่ไม่เคยได้ยินชื่อยี่ห้อนี้ ในกลุ่มช่างเขาว่าของแบบนี้พังง่าย','ตัดสินจากชื่อยี่ห้อและคำบอกเล่าโดยไม่ได้ใช้เอง คือคุณภาพที่รับรู้'],['เจ๊ติ๋ม (ร้านวัสดุก่อสร้าง)','ลูกค้าหยิบยี่ห้อดังเพราะเชื่อว่าดีกว่า ทั้งที่สเปกพอ ๆ กัน','ความเชื่อจากชื่อเสียงยี่ห้อ คือคุณภาพที่รับรู้']],
+non:[['ป้าน้อย (ทำบ้านเอง)','แพงกว่ายี่ห้อในห้างตั้ง 300 บาท ถ้าลดราคาจะซื้อสองตัวเลย','ตาม ISO 9000 ราคาเป็นคุณลักษณะที่ผู้ขายกำหนด ไม่ใช่คุณลักษณะเฉพาะตัวของผลิตภัณฑ์ จึงไม่ใช่มิติคุณภาพ'],['ช่างเอ็ม (ช่างซ่อม)','สั่งออนไลน์แล้วส่งช้าไปสามวัน งานลูกค้าเลื่อนหมด','กำหนดส่งมอบไม่ใช่คุณลักษณะเฉพาะตัวของสว่าน จึงไม่ใช่มิติคุณภาพของผลิตภัณฑ์ตาม ISO 9000']]};
+
+/* ---------- ด่าน 2: ปรมาจารย์ ---------- */
+const GURU=[
+{who:'คุณ Crosby',say:'แกนเพลาหัวจับ Ø25.00 ± 0.05 mm ชิ้น A วัดได้ 25.00 ชิ้น B วัดได้ 25.04 ตามนิยามของผม คุณภาพสองชิ้นนี้เป็นอย่างไร',o:['เท่ากัน เพราะอยู่ในพิกัดทั้งคู่','ชิ้น A ดีกว่า เพราะตรงเป้า','ชิ้น B ดีกว่า เพราะใหญ่กว่า แข็งแรงกว่า','บอกไม่ได้ ต้องถามลูกค้าก่อน'],a:0,ex:'Crosby นิยามคุณภาพว่า "ความสอดคล้องกับข้อกำหนด" มองจากผู้ผลิต อยู่ในพิกัดเหมือนกันก็มีคุณภาพเท่ากัน (ตัวอย่างที่ 1.1)'},
+{who:'คุณ Taguchi',say:'ชิ้นเดิมเลย A = 25.00 B = 25.04 แต่ผมมองว่าเพลาที่เกือบชนขอบจะสร้างความสูญเสียหลังส่งมอบ ผมว่าอย่างไร',o:['ชิ้น A ดีกว่า เพราะยิ่งห่างเป้ายิ่งสูญเสีย','เท่ากัน เพราะอยู่ในพิกัด','ชิ้น B ดีกว่า','ทั้งคู่ใช้ไม่ได้'],a:0,ex:'Taguchi มองความสูญเสียต่อสังคม ชิ้น B ที่เกือบชนขอบบนเมื่อสวมกับรูที่เกือบชนขอบล่างอาจคับหรือสึกเร็ว ชิ้น A ที่ตรงเป้าจึงมีคุณภาพสูงกว่า'},
+{who:'คุณ Juran',say:'แกนเพลาทุกชิ้นอยู่ในพิกัดตามแบบ แต่พิกัดที่ฝ่ายออกแบบกำหนดทำให้สวมตลับลูกปืนแล้วหลวม สว่านส่าย ตามนิยามของผม สว่านนี้มีคุณภาพไหม',o:['ยังไม่มีคุณภาพ เพราะใช้งานได้ไม่เหมาะ','มีคุณภาพ เพราะอยู่ในพิกัดทุกชิ้น','มีคุณภาพ ถ้าราคาถูก','ขึ้นกับว่าผ่าน ISO หรือไม่'],a:0,ex:'Juran นิยามคุณภาพว่า "ความเหมาะสมกับการใช้งาน" มองจากผู้ใช้ ผลิตตรงแบบแต่แบบผิด ก็ยังไม่มีคุณภาพ (คุณภาพการออกแบบ ต่างจากคุณภาพการผลิต)'},
+{who:'คุณ Montgomery',say:'สองโรงงานกลึงแกนเพลาค่าเฉลี่ย 25.000 mm เท่ากัน โรงงาน X มี σ = 0.005 โรงงาน Y มี σ = 0.015 ตามนิยามของผม ใครคุณภาพดีกว่า',o:['โรงงาน X เพราะความแปรผันน้อยกว่า','เท่ากัน เพราะค่าเฉลี่ยเท่ากัน','โรงงาน Y เพราะกระจายครอบคลุมพิกัดดีกว่า','บอกไม่ได้ถ้าไม่รู้ราคา'],a:0,ex:'Montgomery นิยามว่าคุณภาพแปรผกผันกับความแปรผัน ลดความแปรผันคือเพิ่มคุณภาพ นี่คือเหตุผลที่วิชานี้ใช้สถิติเป็นเครื่องมือหลัก'}];
+
+/* ---------- ด่าน 3: ตลาด ---------- */
+const BASE={perf:5,feat:4,rel:5,conf:5,dur:5,serv:4,aes:5,perc:5};
+const UP={
+motor:{n:'มอเตอร์ใหม่ 1,200 W',c:80000,u:120,e:{perf:3,rel:-1},t:'แรงขึ้นมาก แต่ร้อนขึ้น'},
+feat:{n:'หัวจับไร้จำปา + ไฟ LED + ตัวตั้งแรงบิด',c:60000,u:90,e:{feat:3},t:'ของเล่นเพิ่ม'},
+spc:{n:'คุมกระบวนการกลึงแกนเพลาด้วย SPC + เกจวัดใหม่',c:70000,u:10,e:{conf:3,rel:1,dur:1},t:'แกนเพลาตรงเป้า ส่ายน้อย'},
+bear:{n:'ตลับลูกปืนเกรดสูง + แปรงถ่านอายุยาว',c:50000,u:60,e:{dur:3,rel:1},t:'ใช้ได้นานขึ้น'},
+serv:{n:'ศูนย์บริการ 48 ชม. + สต็อกอะไหล่ในประเทศ',c:60000,u:0,e:{serv:3},t:'ซ่อมเร็ว'},
+design:{n:'ออกแบบตัวถังใหม่ ด้ามยาง สีเข้ม เสียงเบา',c:50000,u:40,e:{aes:3},t:'สวยขึ้น'},
+ads:{n:'จ้างยูทูบเบอร์ช่างรีวิว + โฆษณา',c:70000,u:0,e:{perc:3},t:'คนรู้จักมากขึ้น'},
+warr:{n:'ขยายรับประกันเป็น 2 ปี',c:20000,u:0,e:{perc:1,serv:1},t:'ค่าเคลมต่อครั้งเพิ่ม 50%'},
+cheap:{n:'เปลี่ยนเฟืองโลหะเป็นเฟืองพลาสติก (ประหยัด)',c:-40000,u:-80,e:{dur:-2,rel:-2},t:'ได้เงินคืน 40,000 ต้นทุนต่อตัวลด'}};
+const SEG={pro:{n:'ช่างมืออาชีพ',N:600,el:0.6,w:{perf:.3,rel:.25,dur:.2,serv:.15,conf:.05,feat:.05},d:'ใช้ทุกวัน ยอมจ่ายแพงถ้าเจาะดี ไม่เสียกลางงาน'},
+ diy:{n:'บ้านทำเอง (DIY)',N:1200,el:1.4,w:{feat:.25,aes:.25,perc:.2,perf:.1,rel:.1,serv:.1},d:'ตลาดใหญ่สุด ไวต่อราคา ชอบของสวย ของเล่นเยอะ ยี่ห้อดัง'},
+ rent:{n:'ร้านเช่าเครื่องมือ',N:400,el:0.5,w:{dur:.35,rel:.25,serv:.25,conf:.15},d:'ใช้หนักทั้งปี ต้องการให้อยู่นาน ซ่อมเร็ว'}};
+const COMP=5.5,FIX=80000,UC=800,PRICES=[1290,1590,1990],CASH0=200000;
+function dims(ups,sn,hr){const d=Object.assign({},BASE);ups.forEach(u=>{for(const k in UP[u].e)d[k]+=UP[u].e[k]});
+ if(sn===2&&hr!=null){d.perc+=0.6*(hr-5);if(ups.includes('ads')&&hr<5)d.perc-=4}
+ for(const k in d)d[k]=Math.max(0,Math.min(10,d[k]));return d}
+function season(ups,price,sn,hr,spent){const d=dims(ups,sn,hr),uc=UC+ups.reduce((s,u)=>s+UP[u].u,0);let units=0;const segs={};
+ for(const s in SEG){const g=SEG[s];let ut=0;for(const k in g.w)ut+=g.w[k]*d[k];const z=1.6*(ut-COMP)-g.el*(price-1290)/300,sh=1/(1+Math.exp(-z)),n=g.N*sh;units+=n;
+  const gaps=Object.keys(g.w).map(k=>[k,g.w[k]*(10-d[k])]).sort((a,b)=>b[1]-a[1]);segs[s]={ut,n,gaps}}
+ const re=d.rel+0.5*(d.conf-5),cr=0.06*Math.exp(-0.35*(re-5)),cc=500*(ups.includes('warr')?1.5:1),claims=units*cr*cc,rev=units*price,cost=units*uc;
+ return{d,uc,units,segs,cr,claims,rev,cost,spent,profit:rev-cost-claims-FIX-spent}}
+
+/* ---------- สถานะ ---------- */
+let G;
+function newGame(){G={stage:'r1',score:0,r1:0,r2:0,r3:0,cash:CASH0,done:false,i:0,ans:null,owned:[],pick:[],price:1590,sn:1,hist:[]};
+ G.cards=shuf(DK.concat('non').map(k=>{const v=rnd(VOICE[k]);return{k,who:v[0],q:v[1],ex:v[2]}}));G.gq=GURU.map(q=>Object.assign({},q,{ord:shuf([0,1,2,3])}));render()}
+function stat(){const st={r1:'1 ฟังลูกค้า',r2:'2 ปรมาจารย์',plan:'3 ขายจริง',report:'3 ขายจริง'}[G.stage]||'';$('cn').textContent=st;$('sS').textContent=(G.r1+G.r2+G.r3)+' / 100';$('sC').textContent=fm(G.cash);$('sCw').className=G.cash<0?'warn':'';
+ $('sR').textContent=G.stage==='r1'?(Math.min(G.i+1,9))+' / 9 คน':G.stage==='r2'?(Math.min(G.i+1,4))+' / 4 ข้อ':'ฤดูขาย '+G.sn+' / 2'}
+const SAY=(w,t)=>'<span class="who">'+w+':</span> '+t;
+function render(){stat();const m=$('main'),go=$('go');go.onclick=onGo;
+ if(G.stage==='r1'){const c=G.cards[G.i];$('story').innerHTML='<span class="who">'+c.who+':</span><span class="q">"'+c.q+'"</span>';
+  m.innerHTML='<h3>ลูกค้าคนนี้บ่นเรื่องมิติไหน</h3><div class="g3">'+DK.concat('non').map(k=>'<button class="dm'+(G.ans!=null?(k===c.k?' right':k===G.ans?' wrong':''):'')+'" data-k="'+k+'" '+(G.ans!=null?'disabled':'')+'>'+DN[k]+'<small>'+DE[k]+'</small></button>').join('')+'</div>'
+   +(G.ans!=null?'<div class="line '+(G.ans===c.k?'ok':'no')+'">'+(G.ans===c.k?'ถูกต้อง +2 · ':'ยังไม่ใช่ · ที่ถูกคือ <b>'+DN[c.k]+'</b> · ')+c.ex+'</div>':'<p class="note">มิติของคุณภาพ 8 มิติตาม Garvin · ช่องสุดท้ายสำหรับเรื่องที่ไม่ใช่คุณลักษณะเฉพาะตัวของสว่าน · กด ? ดูความหมาย</p>');
+  m.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{if(G.ans!=null)return;G.ans=b.dataset.k;if(G.ans===c.k)G.r1+=2;render()});
+  go.textContent=G.i<8?'ลูกค้าคนถัดไป':'ไปห้องประชุมปรมาจารย์';go.disabled=G.ans==null}
+ else if(G.stage==='r2'){const q=G.gq[G.i];$('story').innerHTML=SAY(q.who,q.say);
+  m.innerHTML='<h3>ตอบแทนปรมาจารย์ (ข้อละ 3 คะแนน)</h3>'+q.ord.map(j=>'<button class="o'+(G.ans!=null?(j===q.a?' right':j===G.ans?' wrong':''):'')+'" data-q="'+j+'" '+(G.ans!=null?'disabled':'')+'>'+q.o[j]+'</button>').join('')+(G.ans!=null?'<div class="line '+(G.ans===q.a?'ok':'no')+'">'+(G.ans===q.a?'ถูกต้อง +3 · ':'ยังไม่ถูก · ')+q.ex+'</div>':'');
+  m.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{if(G.ans!=null)return;G.ans=+b.dataset.q;if(G.ans===q.a)G.r2+=3;render()});
+  go.textContent=G.i<3?'ข้อถัดไป':'ไปลงสนามขายจริง';go.disabled=G.ans==null}
+ else if(G.stage==='plan'){planView()}
+ else if(G.stage==='report'){reportView()}}
+
+function planView(){const m=$('main'),go=$('go'),spend=G.pick.reduce((s,u)=>s+UP[u].c,0),left=G.cash-spend;
+ $('story').innerHTML=G.sn===1?SAY('เสี่ยใหญ่','สว่านรุ่นเดิมของเราขายไม่ออก มีเงินสด '+fm(G.cash)+' บาท เลือกปรับปรุงรุ่นใหม่ให้ดี ลูกค้ามี 3 กลุ่ม ใจไม่ตรงกันสักกลุ่ม! คู่แข่งได้คะแนนพอใจ 5.5 ทุกกลุ่ม'):SAY('เสี่ยใหญ่','ฤดูที่สองแล้ว ดูรายงานฤดูแรกแล้วปรับให้ตรงใจลูกค้า ของที่ลงทุนไปแล้วยังอยู่ รีวิวจากฤดูแรกจะมีผลกับคุณภาพที่รับรู้ด้วยนะ');
+ const eff=e=>Object.keys(e).map(k=>'<span class="'+(e[k]>0?'p':'m')+'">'+DN[k]+' '+(e[k]>0?'+':'')+e[k]+'</span>').join(' · ');
+ m.innerHTML='<h3>ฤดูขายที่ '+G.sn+' · เลือกการปรับปรุง</h3><div class="sum"><div>เงินสด<b>'+fm(G.cash)+'</b></div><div>ใช้รอบนี้<b>'+fm(spend)+'</b></div><div class="'+(left<0?'neg':'')+'">เหลือ<b>'+fm(left)+'</b></div></div>'
+  +'<details><summary class="note">ลูกค้า 3 กลุ่ม (กดดู)</summary><table>'+Object.keys(SEG).map(s=>'<tr><td><b>'+SEG[s].n+'</b><br><span class="note">'+SEG[s].d+'</span></td><td class="n">ราว '+SEG[s].N+' ตัว</td></tr>').join('')+'</table></details>'
+  +Object.keys(UP).map(k=>{const u=UP[k],own=G.owned.includes(k),on=G.pick.includes(k),dis=own||(!on&&u.c>0&&u.c>left);return'<button class="up'+(own?' own':'')+'" data-u="'+k+'" aria-pressed="'+on+'" '+(dis?'disabled':'')+'><b>'+u.n+'</b><span class="c">'+(own?'มีแล้ว ✓':(u.c<0?'+':'')+fm(Math.abs(u.c)))+'</span><span class="e">'+eff(u.e)+' · ต้นทุนต่อตัว '+(u.u>=0?'+':'')+u.u+' · '+u.t+'</span></button>'}).join('')
+  +'<h3>ตั้งราคาขาย</h3><div class="seg">'+PRICES.map(p=>'<button data-p="'+p+'" aria-pressed="'+(G.price===p)+'">'+fm(p)+'</button>').join('')+'</div><p class="note">ราคาไม่ใช่มิติคุณภาพ แต่มีผลต่อยอดขาย · ต้นทุนผลิตตัวละ '+fm(UC+G.owned.concat(G.pick).reduce((s,u)=>s+UP[u].u,0))+' บาท · ค่าใช้จ่ายคงที่ฤดูละ '+fm(FIX)+'</p>';
+ m.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const k=b.dataset.u;if(G.owned.includes(k))return;G.pick=G.pick.includes(k)?G.pick.filter(x=>x!==k):G.pick.concat(k);const sc=m.scrollTop;render();$('main').scrollTop=sc});
+ m.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{G.price=+b.dataset.p;const sc=m.scrollTop;render();$('main').scrollTop=sc});
+ go.textContent='วางขายฤดูที่ '+G.sn;go.disabled=left<0}
+
+function dimChart(d){const W=340,rowH=17,H=8*rowH+18,l=96,pw=W-l-30,X=v=>l+pw*v/10;let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="คะแนน 8 มิติของสว่านเรา เส้นส้มคือคู่แข่ง">';
+ DK.forEach((k,i)=>{const y=4+i*rowH;s+='<text class="sv-tk" x="'+(l-5)+'" y="'+(y+11)+'" font-size="11" text-anchor="end">'+DN[k]+'</text><rect class="sv-bg" x="'+l+'" y="'+(y+2)+'" width="'+pw+'" height="11" rx="3"/><rect class="sv-us" x="'+l+'" y="'+(y+2)+'" width="'+Math.max(1,pw*d[k]/10)+'" height="11" rx="3"/><text class="sv-tk" x="'+(X(d[k])+4)+'" y="'+(y+11)+'" font-size="10">'+f(d[k],1).replace('.0','')+'</text>'});
+ s+='<line class="sv-cp" x1="'+X(5.5)+'" x2="'+X(5.5)+'" y1="2" y2="'+(8*rowH+4)+'" stroke-width="1.5" stroke-dasharray="4 3"/><text class="sv-t" x="'+X(5.5)+'" y="'+(H-2)+'" font-size="10" text-anchor="middle">คู่แข่ง 5.5 (ความพอใจ)</text>';return s+'</svg>'}
+function reportView(){const m=$('main'),go=$('go'),r=G.hist[G.hist.length-1];
+ m.innerHTML='<h3>รายงานฤดูขายที่ '+r.sn+' · ราคา '+fm(r.price)+'</h3><div class="sum"><div>ขายได้<b>'+fm(r.units)+' ตัว</b></div><div>อัตราเคลม<b>'+f(r.cr*100,1)+'%</b></div><div class="'+(r.profit<0?'neg':'')+'">กำไรฤดูนี้<b>'+fm(r.profit)+'</b></div></div>'
+  +'<table><tr><th>กลุ่มลูกค้า</th><th class="n">พอใจ /10</th><th class="n">ซื้อ</th><th>บ่นเรื่องไหนมากสุด</th></tr>'+Object.keys(SEG).map(s=>{const g=r.segs[s];return'<tr><td>'+SEG[s].n+'</td><td class="n">'+f(g.ut,1)+'</td><td class="n">'+fm(g.n)+'</td><td>'+g.gaps.slice(0,2).map(x=>DN[x[0]]).join(', ')+'</td></tr>'}).join('')+'</table>'
+  +'<div class="fig">'+dimChart(r.d)+'</div>'
+  +'<table><tr><td>รายได้</td><td class="n">'+fm(r.rev)+'</td></tr><tr><td>ต้นทุนผลิต ('+fm(r.uc)+' × '+fm(r.units)+')</td><td class="n">−'+fm(r.cost)+'</td></tr><tr><td>ค่าเคลมประกัน</td><td class="n">−'+fm(r.claims)+'</td></tr><tr><td>ค่าใช้จ่ายคงที่</td><td class="n">−'+fm(FIX)+'</td></tr><tr><td>ลงทุนปรับปรุงฤดูนี้</td><td class="n">'+(r.spent>=0?'−':'+')+fm(Math.abs(r.spent))+'</td></tr><tr><td><b>กำไร</b></td><td class="n"><b>'+fm(r.profit)+'</b></td></tr></table>'
+  +(r.note?'<div class="line mid">'+r.note+'</div>':'')+'<p class="note">ความพอใจของแต่ละกลุ่ม = ผลรวมของคะแนนมิติคูณน้ำหนักที่กลุ่มนั้นให้ · ถ้าสูงกว่าคู่แข่ง 5.5 ส่วนแบ่งตลาดจะเพิ่ม · มิติที่ขัดแย้งกัน (เช่น มอเตอร์แรงแต่เสียบ่อย) ทำให้ต้องเลือกว่าจะแข่งด้วยมิติไหน</p>';
+ go.textContent=G.cash<0?'ดูสรุปผล':r.sn===1?'วางแผนฤดูที่ 2':'ดูสรุปผล';go.disabled=false}
+
+function onGo(){go2();$('main').scrollTop=0}
+function go2(){if(G.done){newGame();return}
+ if(G.stage==='r1'){if(G.ans==null)return;G.ans=null;G.i++;if(G.i>=9){G.stage='r2';G.i=0}render();return}
+ if(G.stage==='r2'){if(G.ans==null)return;G.ans=null;G.i++;if(G.i>=4){G.stage='plan';G.i=0}render();return}
+ if(G.stage==='plan'){const spend=G.pick.reduce((s,u)=>s+UP[u].c,0);if(G.cash-spend<0)return;const ups=G.owned.concat(G.pick),hr=G.sn===2?G.hist[0].d.rel:null;
+  const r=season(ups,G.price,G.sn,hr,spend);r.sn=G.sn;r.price=G.price;r.picked=G.pick.slice();
+  if(G.sn===2){const p0=dims(ups,1,null).perc;if(r.d.perc<p0-0.5)r.note='รีวิวจากฤดูแรกแย่ (ความเชื่อถือได้ '+f(hr,0)+'/10) คุณภาพที่รับรู้ลดลง'+(ups.includes('ads')&&hr<5?' และโฆษณาที่โหมไว้ย้อนกลับมาเป็นกระแสด่า':'');else if(r.d.perc>p0+0.5)r.note='รีวิวจากฤดูแรกดี (ความเชื่อถือได้ '+f(hr,0)+'/10) ลูกค้าบอกต่อ คุณภาพที่รับรู้เพิ่มขึ้น'}
+  G.hist.push(r);G.cash+=r.profit;G.owned=ups;G.pick=[];G.stage='report';
+  const best=Object.keys(r.segs).reduce((a,s)=>r.segs[s].ut>r.segs[a].ut?s:a);
+  $('story').innerHTML=r.profit<0?SAY('เสี่ยใหญ่','ขาดทุน! ผมเอาเงินผ่อนบ้านมาลงนะ'):r.cr>0.08?SAY('ลุงสมพงษ์','สว่านเสียกลับมาเป็นกองเลย ค่าเคลมบานแน่'):SAY('เจ๊ติ๋ม','กลุ่ม'+SEG[best].n+'ชอบสว่านรุ่นนี้ที่สุด ส่วนกลุ่มอื่นยังบ่นอยู่ ลองดูรายงาน');render();return}
+ if(G.stage==='report'){if(G.cash<0||G.sn===2){finale();return}G.sn=2;G.stage='plan';render()}}
+
+function r3pts(){const P=G.hist.reduce((s,r)=>s+r.profit,0);return Math.round(70*Math.pow(Math.max(0,Math.min(1,(P-150000)/1350000)),0.7))}
+function finale(){G.done=true;const broke=G.cash<0;G.r3=broke?0:r3pts();const tot=G.r1+G.r2+G.r3,P=G.hist.reduce((s,r)=>s+r.profit,0);
+ const gr=broke?'เจ๊ง':tot>=80?'A':tot>=65?'B':tot>=50?'C':tot>=35?'D':'F',title=broke?'โรงงานเจ๊ง!':{A:'เจ้าพ่อสว่าน',B:'นักขายตาถึง',C:'พอขายได้',D:'ขายแต่ราคา',F:'สว่านค้างสต็อก'}[gr];stat();
+ const used=G.owned.map(u=>UP[u].n);
+ try{QCLOG.report({score:tot,grade:gr,detail:''})}catch(_e){}
+ $('iBody').innerHTML='<p class="who">สรุปผล</p><h2><span class="grade">'+gr+'</span>'+title+'</h2><div class="big">'+tot+' / 100 คะแนน</div>'
+ +'<table><tr><td>ด่าน 1 ฟังเสียงลูกค้า (มิติคุณภาพ)</td><td class="n">'+G.r1+' / 18</td></tr><tr><td>ด่าน 2 นิยามของปรมาจารย์</td><td class="n">'+G.r2+' / 12</td></tr><tr><td>ด่าน 3 กำไร 2 ฤดู '+fm(P)+' บาท</td><td class="n">'+G.r3+' / 70</td></tr></table>'
+ +'<p class="note">'+(broke?'<b>เงินสดติดลบ</b> · ':'')+'สิ่งที่ลงทุน: '+(used.join(' · ')||'ไม่ได้ปรับปรุงอะไรเลย')+'</p>'
+ +'<h3>สรุปบทที่ 1 ฉบับตลาดนัด</h3><ul><li>คุณภาพมีหลายนิยาม: Juran ผู้ใช้ · Crosby ผู้ผลิต · Taguchi สังคม · Montgomery ความแปรผัน · ISO คุณลักษณะเฉพาะตัว</li><li>คุณภาพมี 8 มิติ (Garvin) ลูกค้าแต่ละกลุ่มให้น้ำหนักต่างกัน และบางมิติขัดแย้งกัน ต้องเลือกว่าจะแข่งด้วยมิติไหน</li><li>ราคาและกำหนดส่งไม่ใช่มิติคุณภาพตาม ISO 9000</li><li>วิชานี้เน้นมิติความสอดคล้อง ซึ่งช่วยความเชื่อถือได้และความทนทาน ลดค่าเคลม และสร้างชื่อเสียงระยะยาว</li><li>ตัดต้นทุนที่ทำลายความเชื่อถือได้ กำไรฤดูแรก แต่รีวิวแย่ตามมา</li></ul><button class="bb" id="again">เล่นอีกรอบ (ลูกค้าชุดใหม่)</button>';
+ $('ovI').hidden=false;$('iBody').scrollTop=0;$('again').onclick=()=>{$('ovI').hidden=true;newGame()};$('go').textContent='เล่นอีกรอบ';$('go').disabled=false;$('go').onclick=onGo}
+
+$('help').onclick=()=>{$('hBody').innerHTML='<h2>ตำรามิติคุณภาพ</h2><h3>8 มิติของ Garvin (ตารางที่ 1.2)</h3><table>'
+ +[['perf','ทำหน้าที่หลักได้ดีแค่ไหน วัดเป็นตัวเลขได้','กำลังวัตต์ รอบ แรงบิด'],['feat','สิ่งที่เพิ่มจากหน้าที่หลัก','ไฟ LED หัวจับไร้จำปา'],['rel','โอกาสทำงานได้ไม่เสียในช่วงเวลาที่กำหนด','สวิตช์ไม่ติด ดับกลางงาน'],['conf','ตรงตามข้อกำหนดที่ออกแบบไว้','แกนเพลาอยู่ในพิกัด ส่ายไม่เกินสเปก'],['dur','อายุการใช้งานก่อนต้องเปลี่ยน','แปรงถ่าน เฟือง ตลับลูกปืนสึก'],['serv','ซ่อมง่าย เร็ว ดูแลลูกค้า','อะไหล่ ศูนย์บริการ'],['aes','รูปลักษณ์ เสียง สัมผัส ตามความชอบ','สี เสียงมอเตอร์'],['perc','คุณภาพที่อนุมานจากข้อมูลทางอ้อม','ชื่อยี่ห้อ รีวิว คำบอกเล่า'],['non','ไม่ใช่คุณลักษณะเฉพาะตัวของผลิตภัณฑ์ (ISO 9000)','ราคา กำหนดส่งมอบ']].map(([k,a,b])=>'<tr><td style="white-space:nowrap"><b>'+DN[k]+'</b></td><td>'+a+'<br><span class="note">สว่าน: '+b+'</span></td></tr>').join('')+'</table>'
+ +'<h3>นิยามคุณภาพ (ตารางที่ 1.1)</h3><table><tr><td><b>Juran</b></td><td>ความเหมาะสมกับการใช้งาน · มุมผู้ใช้</td></tr><tr><td><b>Crosby</b></td><td>ความสอดคล้องกับข้อกำหนด · มุมผู้ผลิต</td></tr><tr><td><b>Taguchi</b></td><td>ความสูญเสียต่อสังคมหลังส่งมอบ</td></tr><tr><td><b>Montgomery</b></td><td>แปรผกผันกับความแปรผัน</td></tr><tr><td><b>ISO 9000</b></td><td>ระดับที่คุณลักษณะเฉพาะตัวตอบสนองข้อกำหนด</td></tr></table>'
+ +'<h3>ด่าน 3 คิดเงินอย่างไร</h3><p>ความพอใจของกลุ่ม = Σ น้ำหนักมิติ × คะแนนมิติ · สูงกว่าคู่แข่ง (5.5) ยิ่งขายได้ · ราคาสูงขายได้น้อยลง (กลุ่ม DIY ไวต่อราคาที่สุด) · อัตราเคลมขึ้นกับความเชื่อถือได้และความสอดคล้อง · ฤดูที่ 2 คุณภาพที่รับรู้เปลี่ยนตามรีวิวความเชื่อถือได้ของฤดูแรก</p><p>คะแนน: ด่าน 1 คนละ 2 (18) · ด่าน 2 ข้อละ 3 (12) · ด่าน 3 จากกำไรรวม (70) · เงินสดติดลบ = โรงงานเจ๊ง</p><button class="bb" id="hOk">กลับไปที่บูธ</button>';$('ovH').hidden=false;$('hOk').onclick=()=>{$('ovH').hidden=true}};
+$('iBody').innerHTML='<p class="who">บทที่ 1 · ความหมายและมิติของคุณภาพ</p><h2>ตลาดนัดมิติคุณภาพ</h2><p>บริษัทของเสี่ยใหญ่ผลิตสว่านไฟฟ้า แกนเพลาหัวจับกลึงเองในโรงงาน รุ่นเดิมขายไม่ออก คุณได้รับมอบหมายให้ไปออกบูธในงานแฟร์เครื่องมือช่าง แล้วทำสว่านรุ่นใหม่ให้ขายได้</p><ul><li>ด่าน 1: ฟังลูกค้า 9 คน แล้วบอกว่าแต่ละคนบ่นเรื่องมิติคุณภาพไหน</li><li>ด่าน 2: ตอบคำถามจากปรมาจารย์ 4 ท่าน ว่าตามนิยามของแต่ละท่าน คุณภาพคืออะไร</li><li>ด่าน 3: ใช้เงินสดปรับปรุงสว่าน ตั้งราคา แล้วขายจริง 2 ฤดู ลูกค้า 3 กลุ่มชอบไม่เหมือนกัน</li></ul><p class="note">ข้อมูลและตัวละครสมมุติ · ตลาดเป็นแบบจำลองอย่างง่ายเพื่อการเรียน · กด ? ดูตารางมิติและนิยามได้ทุกเมื่อ</p><button class="bb" id="iGo">เปิดบูธ</button>';
+$('iGo').onclick=()=>{$('ovI').hidden=true;newGame()};
+window.__G=()=>G;window.__season=season;
+}
+</script>
+</body>
+</html>

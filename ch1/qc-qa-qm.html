@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>งานนี้ของใคร QC QA QM</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600&family=Sarabun:wght@400;600&display=swap">
+<style>
+/* VOICE: ห้องผู้จัดการฝ่ายคุณภาพ งานเข้าไม่หยุด ส่งงานผิดคน ปัญหาจะกลับมาตอนลูกค้ามาตรวจประเมิน
+   IDEA: จ่ายงาน 15 ใบให้ถูกส่วนของการบริหารคุณภาพ (ISO 9000): ผู้บริหาร วางแผน QC QA ปรับปรุง และงานที่เป็นทั้ง QC และ QA
+   COLOUR and TYPE: กรมท่ากับส้มอิฐ พื้นครีม · Kanit หัวข้อ Sarabun เนื้อความ
+   LAYOUT: จอเดียว แถบสถานะ ใบงาน ปุ่มคน 6 ปุ่ม ผลตามมา ปุ่มเดียวล่าง */
+:root{color-scheme:light dark;
+--bg:light-dark(#F6F4EE,#0F1A2B);--card:light-dark(#FFFFFF,#18263C);--ink:light-dark(#14263F,#EEF1F5);
+--soft:light-dark(#4A5A70,#AFC0D4);--line:light-dark(#DCD6C6,#2C3D57);--acc:light-dark(#B85A14,#F0A472);
+--navy:light-dark(#14263F,#2F5D8A);--ok:light-dark(#1B7A6C,#5FC2AE);--bad:light-dark(#A8323A,#F2818A);
+--blue:light-dark(#2F5D8A,#8DB3D6);--bub:light-dark(#FFF4E6,#2E2416);--hi:light-dark(#FDEBD8,#3A2A18);
+--z1:light-dark(#E8EEF5,#1D2E46);--z2:light-dark(#F3E6D8,#33281C)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 'Sarabun',Tahoma,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:'Kanit',Tahoma,sans-serif;font-weight:500;margin:0}
+.app{height:100dvh;max-width:560px;margin:0 auto;display:flex;flex-direction:column;padding:8px 12px 6px;gap:6px}
+header{display:flex;align-items:center;gap:6px}
+header h1{font-size:18px;line-height:1.2;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{font:500 13px 'Kanit',sans-serif;padding:3px 10px;border-radius:999px;background:var(--navy);color:#F6F4EE;white-space:nowrap}
+.ib{width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 17px 'Kanit',sans-serif;cursor:pointer;flex:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 8px;font-size:11.5px;color:var(--soft);line-height:1.15}
+.stats b{display:block;font:500 15px 'Kanit',sans-serif;color:var(--ink);white-space:nowrap;margin-top:2px}
+.stats .warn b{color:var(--bad)}
+.story{background:var(--bub);border:2px solid var(--acc);border-radius:14px;padding:6px 10px;font-size:14.5px;line-height:1.38;max-height:22dvh;overflow:auto;flex:none}
+.story .who{font:500 14px 'Kanit',sans-serif;color:var(--acc)}
+.main{flex:1;min-height:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.task{border:2px dashed var(--acc);border-radius:12px;padding:8px 10px;background:var(--bg)}
+.task .from{font:500 12.5px 'Kanit',sans-serif;color:var(--soft)}
+.task .t{font:500 16px/1.35 'Kanit',sans-serif;margin-top:2px}
+.note{font-size:12.5px;color:var(--soft);line-height:1.3}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.who-b{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:58px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;padding:6px 9px;text-align:left}
+.who-b b{font:500 14px/1.2 'Kanit',sans-serif}
+.who-b span{font-size:11.5px;color:var(--soft);line-height:1.2}
+.who-b.right{border:2px solid var(--ok);background:light-dark(#E3F3EF,#16352F)}.who-b.wrong{border:2px solid var(--bad)}.who-b.part{border:2px solid var(--acc)}
+.who-b:disabled{cursor:default;opacity:.55}.who-b.right,.who-b.wrong,.who-b.part{opacity:1}
+.line{border-left:4px solid var(--soft);padding:4px 9px;font-size:14px;background:var(--bg);border-radius:0 10px 10px 0}
+.line.ok{border-color:var(--ok)}.line.mid{border-color:var(--acc)}.line.no{border-color:var(--bad)}
+.fig svg{width:100%;height:auto;display:block}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:3px 3px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font:500 12px 'Kanit',sans-serif;color:var(--soft)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+button.b{height:50px;border-radius:14px;border:0;font:500 16.5px 'Kanit',sans-serif;cursor:pointer;background:var(--acc);color:light-dark(#FFFFFF,#14263F);width:100%;flex:none}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.credit{position:relative;z-index:6;margin:0;text-align:center;font-size:12px;color:var(--soft);line-height:1.2}
+.ov{position:fixed;inset:0;background:rgba(10,18,30,.55);display:flex;align-items:center;justify-content:center;padding:10px 10px 26px;z-index:5}
+.ov[hidden]{display:none}
+.dlg{background:var(--bg);color:var(--ink);border-radius:18px;max-width:520px;width:100%;max-height:calc(100dvh - 40px);overflow:auto;padding:14px 13px}
+.dlg h2{font-size:clamp(17px,5vw,20px);line-height:1.25;margin-bottom:5px}
+.dlg h3{font-size:14.5px;margin:10px 0 4px}
+.dlg p,.dlg li{font-size:14.5px;margin:5px 0}
+.dlg ul{padding-left:20px}
+.dlg .who{font:500 14px 'Kanit',sans-serif;color:var(--acc)}
+.dlg .bb{width:100%;height:50px;border-radius:14px;border:0;background:var(--acc);color:light-dark(#FFFFFF,#14263F);font:500 17px 'Kanit',sans-serif;margin-top:10px;cursor:pointer}
+.grade{display:inline-block;font:600 28px/1 'Kanit',sans-serif;padding:6px 14px;border-radius:12px;background:var(--navy);color:#F6F4EE;margin-right:8px;vertical-align:middle}
+.big{font:600 clamp(22px,6.5vw,28px)/1.15 'Kanit',sans-serif;color:var(--acc)}
+.sv-z0{fill:var(--card);stroke:var(--line)}.sv-z1{fill:var(--z1);stroke:var(--blue)}.sv-z2{fill:var(--z2);stroke:var(--acc)}.sv-t{fill:var(--ink)}.sv-s{fill:var(--soft)}.sv-ar{stroke:var(--soft);fill:none}
+@media (max-height:700px){.story{max-height:18dvh;font-size:13.5px}button.b{height:46px}.who-b{min-height:52px}}
+</style>
+<script src="../config.js"></script><script src="../games.js"></script><script src="../qc-log.js"></script>
+</head>
+<body>
+<div class="app">
+<header><h1>งานนี้ของใคร</h1><span class="chip" id="cn"></span><button class="ib" id="help" aria-label="ผังการบริหารคุณภาพ">?</button></header>
+<div class="stats">
+<div>คะแนน<b id="sS"></b></div><div id="sDw">เสียหายสะสม<b id="sD"></b></div><div id="sNw">ข้อบกพร่องรอตรวจ<b id="sN"></b></div>
+</div>
+<div class="story" id="story"></div>
+<div class="main" id="main"></div>
+<button class="b" id="go"></button>
+<p class="credit">จัดทำโดย หลักสูตรครุศาสตร์เครื่องกล มทร.ธัญบุรี</p>
+</div>
+<div class="ov" id="ovI"><div class="dlg" id="iBody"></div></div>
+<div class="ov" id="ovH" hidden><div class="dlg" id="hBody"></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fm=v=>Math.round(v).toLocaleString('th-TH');
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const LIMIT=250000;
+
+/* ส่วนของการบริหารคุณภาพตาม ISO 9000:2015 หมวด 3.3 และหลักการจำแนกในหัวข้อ 1.3 */
+const BIN={
+mg:{p:'เสี่ยใหญ่',r:'ผู้บริหารสูงสุด',d:'นโยบาย วัตถุประสงค์ ทบทวน',gripe:'ผมเป็นเจ้าของบริษัทนะ ไม่ใช่ลูกจ้างรายวัน!'},
+qp:{p:'คุณกิตติ',r:'วางแผนคุณภาพ',d:'ก่อนเริ่มผลิต กำหนดกระบวนการ ทรัพยากร',gripe:'นี่มันงานหน้าเครื่อง ไม่ใช่งานวางแผนครับ'},
+qc:{p:'น้องเมย์',r:'ควบคุมคุณภาพ (QC)',d:'ตัดสินชิ้นงาน/ล็อตที่มีอยู่ตอนนี้',gripe:'หนูตรวจชิ้นงานค่ะ เรื่องนี้หนูไม่มีสิทธิ์ตัดสิน'},
+qa:{p:'วิศวกรแพร',r:'ประกันคุณภาพ (QA)',d:'สร้างความมั่นใจและหลักฐานสำหรับอนาคต',gripe:'ให้วิศวกร QA มานั่งคัดชิ้นงาน แล้วใครทำระบบล่ะคะ'},
+qi:{p:'พี่หนุ่ม',r:'ปรับปรุงคุณภาพ',d:'ทีมไคเซ็น แก้ที่ต้นเหตุ เพิ่มความสามารถ',gripe:'ทีมไคเซ็นไม่ใช่หน่วยดับเพลิงนะครับ'},
+both:{p:'ลุงชัย',r:'ทั้ง QC และ QA',d:'หน้าเครื่อง ตรวจจับและป้อนกลับไปปรับกระบวนการ',gripe:'ผมอยู่หน้าเครื่อง เรื่องเอกสารใหญ่ ๆ ผมไม่ถนัด'}};
+const ORDER=['mg','qp','qc','qa','qi','both'];
+/* ผลเมื่อจ่ายงานผิด ตามส่วนที่ถูกต้อง */
+const MISS={mg:[30000,1,'ไม่มีทิศทางจากผู้บริหาร ผู้ตรวจประเมินให้ข้อบกพร่องใหญ่'],qp:[30000,0,'เริ่มผลิตโดยไม่มีแผน ของเสียช่วงแรกพุ่ง'],qc:[40000,0,'ของเสียหลุดถึงลูกค้า โดนเคลม'],qa:[20000,1,'ไม่มีหลักฐานความเชื่อมั่น ผู้ตรวจประเมินให้ข้อบกพร่อง'],qi:[25000,0,'ปัญหาเดิมเกิดซ้ำทุกเดือน'],both:[15000,0,'ตรวจจับได้แต่ไม่มีใครป้อนกลับไปปรับเครื่อง']};
+
+const POOL={
+qc:[['ลุงชัย','วัดเพลาที่กลึงเสร็จทั้งถาดด้วยไมโครมิเตอร์ แยกชิ้นที่เกินพิกัดออก','ตัดสินชะตาของชิ้นงานที่มีอยู่ตอนนี้ (ผ่าน/ไม่ผ่าน) จึงเป็น QC'],
+ ['ฝ่ายจัดซื้อ','เหล็กเพลาล็อตใหม่มาส่งแล้ว สุ่มตรวจตามแผนชักตัวอย่าง แล้วตัดสินว่ารับหรือคืนล็อต','ตัดสินรับหรือคืนล็อตที่มาถึงแล้ว เป็น QC'],
+ ['คุณสมศรี (ลูกค้า)','เพลาที่ตีกลับมา 200 ชิ้น ช่วยคัด ชิ้นไหนซ่อมได้ส่งซ่อม ชิ้นไหนซ่อมไม่ได้ทิ้ง','ตัดสินว่าชิ้นงานที่มีอยู่จะซ่อมหรือทิ้ง เป็น QC'],
+ ['ฝ่ายคลังสินค้า','ตรวจขั้นสุดท้ายก่อนบรรจุ ติดป้ายผ่านหรือกักชิ้นที่ไม่ผ่าน','ตรวจและตัดสินผลิตภัณฑ์ที่ผลิตแล้ว เป็น QC'],
+ ['พี่หนุ่ม','เครื่องกลึงเพิ่งเปลี่ยนเม็ดมีด ตรวจชิ้นที่กลึงออกมาชิ้นแรกว่าอยู่ในพิกัดหรือไม่','ตรวจและตัดสินชิ้นงานที่ทำเสร็จแล้ว เป็น QC']],
+qa:[['เจ๊แอน','ส่งไมโครมิเตอร์ทุกตัวไปสอบเทียบตามรอบ แล้วเก็บใบรับรองไว้ให้ตรวจย้อนได้','ไม่ได้ตัดสินชิ้นงานตอนนี้ แต่สร้างความมั่นใจว่าการวัดในอนาคตเชื่อถือได้ เป็น QA'],
+ ['เจ๊แอน','ตรวจติดตามภายใน ดูว่าแผนกกลึงทำตามวิธีปฏิบัติงานที่เขียนไว้จริงหรือไม่','การตรวจติดตามภายในเป็นตัวอย่าง QA ในตารางที่ 1.3'],
+ ['ฝ่ายจัดซื้อ','ประเมินโรงงานผู้ส่งมอบเหล็กรายใหม่ก่อนขึ้นทะเบียน ดูระบบคุณภาพและเครื่องมือวัดของเขา','ประเมินผู้ส่งมอบเพื่อมั่นใจว่าของที่จะส่งมาในอนาคตดี เป็น QA'],
+ ['คุณสมศรี (ลูกค้า)','ขอแผนควบคุม (control plan) ของเพลารุ่นใหม่ ระบุจุดตรวจ วิธีวัด ความถี่ และสิ่งที่ต้องทำเมื่อผิดปกติ','ตารางที่ 1.3 จัดแผนควบคุมเป็นงาน QA เพราะเป็นหลักฐานว่ากระบวนการจะผลิตงานที่ผ่านได้ต่อเนื่อง'],
+ ['คุณสมศรี (ลูกค้า)','ขอบันทึกผลตรวจและใบรับรองวัสดุย้อนหลัง 6 เดือนของเพลาทุกล็อตที่ส่งไป','การเก็บบันทึกเป็นหลักฐานความเชื่อมั่น เป็น QA'],
+ ['พี่หนุ่ม','เกจวัดตัวใหม่มาถึงแล้ว ทำ Gauge R&R ให้ผ่านเกณฑ์ก่อนนำไปใช้ที่ไลน์','ยืนยันว่าระบบการวัดเชื่อถือได้ก่อนใช้จริง เป็น QA (บทที่ 10)']],
+qp:[['เสี่ยใหญ่','ได้งานเพลารุ่นใหม่จากลูกค้ายานยนต์ กำหนดว่าจะใช้เครื่องจักรไหน เครื่องมือวัดอะไร และต้องอบรมใครก่อนเริ่มผลิต','กำหนดกระบวนการและทรัพยากรก่อนเริ่มผลิต คือการวางแผนคุณภาพ'],
+ ['คุณสมศรี (ลูกค้า)','แปลงความต้องการของลูกค้า (เพลาต้องสวมตลับลูกปืนได้แน่น) เป็นพิกัดและค่าความเรียบผิวในแบบงาน','แปลงความต้องการเป็นข้อกำหนดก่อนผลิต คือการวางแผนคุณภาพ (คุณภาพการออกแบบ)'],
+ ['ฝ่ายจัดซื้อ','ชิ้นส่วนรุ่นใหม่จะเริ่มรับเดือนหน้า เลือกระดับการตรวจและ AQL สำหรับตรวจรับไว้ล่วงหน้า','วางวิธีการตรวจไว้ก่อนเริ่มรับของ คือการวางแผนคุณภาพ']],
+qi:[['เจ๊แอน','ของเสียเพลาโตเกินพิกัด 2% มาสามเดือนแล้ว ตั้งทีมลดให้เหลือ 0.5%','ยกระดับความสามารถของกระบวนการ คือการปรับปรุงคุณภาพ'],
+ ['ลุงชัย','ทำตัวกันผิด (Poka-Yoke) ไม่ให้ใส่ชิ้นงานกลับด้านในหัวจับได้อีก','แก้ระบบไม่ให้ผิดซ้ำ คือการปรับปรุงคุณภาพ (บทที่ 4)'],
+ ['เจ๊แอน','รอยขีดข่วนเกิดซ้ำทุกเดือน ใช้ผังก้างปลาหาสาเหตุราก แล้วแก้ที่ต้นเหตุ','แก้ที่สาเหตุรากเพื่อไม่ให้เกิดซ้ำ คือการปรับปรุงคุณภาพ (บทที่ 3)']],
+mg:[['ผู้ตรวจประเมิน ISO','บริษัทยังไม่มีนโยบายคุณภาพ ต้องประกาศนโยบายและวัตถุประสงค์คุณภาพของทั้งองค์กร','นโยบายและวัตถุประสงค์คุณภาพเป็นหน้าที่ของผู้บริหารสูงสุด (ภาพที่ 1.1)'],
+ ['ผู้ตรวจประเมิน ISO','ประชุมทบทวนฝ่ายบริหารทุกไตรมาส ดูตัวชี้วัดคุณภาพ แล้วตัดสินใจจัดสรรทรัพยากร','การทบทวนโดยฝ่ายบริหารเป็นหน้าที่ของผู้บริหารสูงสุด'],
+ ['เจ๊แอน','ขออนุมัติงบซื้อเครื่องวัดใหม่ และแต่งตั้งผู้รับผิดชอบระบบคุณภาพของบริษัท','จัดสรรงบและมอบหมายความรับผิดชอบเป็นหน้าที่ผู้บริหารสูงสุด']],
+both:[['เจ๊แอน','ช่างหน้าเครื่องวัดเพลาทุกชั่วโมง พล็อตแผนภูมิ X̄–R ถ้าจุดหลุดเส้นให้หยุดหาสาเหตุและปรับเครื่อง','หัวข้อ 1.3 ยกตัวอย่างการพล็อตและตอบสนองต่อแผนภูมิควบคุมว่าเป็นทั้ง QC (ตรวจจับ) และ QA (ป้อนกลับไปปรับกระบวนการ)'],
+ ['ลุงชัย','สถานีตรวจนับชิ้นเสียรายกะ ลงแผนภูมิ p แล้วแจ้งไลน์ทันทีเมื่อจุดหลุดเส้นเพื่อแก้ก่อนผลิตต่อ','ตรวจจับความผิดปกติ (QC) และป้อนกลับไปป้องกันของเสียในอนาคต (QA) จึงเป็นทั้งสองอย่าง']]};
+const WEEK=['สัปดาห์ที่ 1 · เพิ่งได้ตำแหน่งผู้จัดการฝ่ายคุณภาพ งานเข้าทันที','สัปดาห์ที่ 2 · ลูกค้ายานยนต์แจ้งว่าจะมาตรวจประเมินปลายเดือน','สัปดาห์ที่ 3 · อีกไม่กี่วันลูกค้ามาตรวจประเมินแล้ว'];
+
+let G;
+function newGame(){const mix={qc:3,qa:4,qp:2,qi:2,mg:2,both:2},cards=[];for(const k in mix)shuf(POOL[k]).slice(0,mix[k]).forEach(c=>cards.push({k,from:c[0],t:c[1],ex:c[2]}));
+ G={cards:shuf(cards),i:0,pick:null,score:0,dmg:0,nc:0,log:[],done:false};render()}
+function stat(){const w=Math.min(3,Math.floor(G.i/5)+1);$('cn').textContent='สัปดาห์ '+w+'/3';$('sS').textContent=G.score+' / 100';$('sD').textContent=fm(G.dmg);$('sDw').className=G.dmg>LIMIT*0.6?'warn':'';$('sN').textContent=G.nc+' ข้อ';$('sNw').className=G.nc>=3?'warn':''}
+function pts(c,p){if(p===c.k)return 6;if(c.k==='both'&&(p==='qc'||p==='qa'))return 3;if(c.k==='qa'&&p==='both')return 2;return 0}
+function render(){stat();const m=$('main'),go=$('go'),c=G.cards[G.i];go.onclick=onGo;
+ if(G.i%5===0&&G.pick==null)$('story').innerHTML='<span class="who">'+WEEK[G.i/5]+'</span><br>ใบงานในสัปดาห์นี้ 5 ใบ ส่งให้ถูกคน ถ้าส่งผิด งานนั้นจะไม่ถูกทำ แล้วปัญหาจะย้อนกลับมา';
+ m.innerHTML='<div class="task"><div class="from">ใบงานที่ '+(G.i+1)+'/15 · จาก '+c.from+'</div><div class="t">'+c.t+'</div></div><div class="g2">'+ORDER.map(k=>{const b=BIN[k],cls=G.pick==null?'':k===c.k?' right':k===G.pick?(pts(c,G.pick)?' part':' wrong'):'';return'<button class="who-b'+cls+'" data-b="'+k+'" '+(G.pick!=null?'disabled':'')+'><b>'+b.p+' · '+b.r+'</b><span>'+b.d+'</span></button>'}).join('')+'</div>'
+  +(G.pick!=null?resHTML(c):'<p class="note">หลักจำ: ถ้างานนั้นตัดสินชะตาของชิ้นงานหรือล็อตที่มีอยู่ตอนนี้ คือ QC · ถ้าเพิ่มความมั่นใจหรือหลักฐานว่าผลผลิตในอนาคตจะผ่าน คือ QA · กด ? ดูผังการบริหารคุณภาพ</p>');
+ m.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{if(G.pick!=null)return;G.pick=b.dataset.b;apply(c);render()});
+ go.textContent=G.i<14?((G.i+1)%5===0?'ไปสัปดาห์ถัดไป':'ใบงานถัดไป'):'ลูกค้ามาตรวจประเมิน';go.disabled=G.pick==null}
+function apply(c){const p=pts(c,G.pick);G.score+=p;let dm=0,nc=0,msg='';
+ if(p<6){const x=MISS[c.k];dm=p?Math.round(x[0]/3):x[0];nc=p?0:x[1];msg=x[2]}
+ G.dmg+=dm;G.nc+=nc;c.res={p,dm,nc,msg,pick:G.pick};G.log.push(c);
+ const b=BIN[G.pick];$('story').innerHTML=p===6?'<span class="who">'+b.p+':</span> '+rnd(['รับทราบ จัดการให้เรียบร้อย','งานนี้ของผมเอง เดี๋ยวทำให้','ถูกคนแล้ว ไม่ต้องห่วง']):'<span class="who">'+b.p+':</span> '+(p?'ก็พอทำได้นะ แต่ยังไม่ครบหน้าที่':b.gripe)}
+function resHTML(c){const r=c.res;return'<div class="line '+(r.p===6?'ok':r.p?'mid':'no')+'">'+(r.p===6?'ถูกคน +6':r.p?'ถูกครึ่งเดียว +'+r.p:'ส่งผิดคน')+' · งานนี้เป็นของ <b>'+BIN[c.k].p+' ('+BIN[c.k].r+')</b><br>'+c.ex+'</div>'+(r.dm?'<div class="line no">ผลตามมา: '+r.msg+' · เสียหาย '+fm(r.dm)+' บาท'+(r.nc?' · ข้อบกพร่องรอผู้ตรวจประเมิน +'+r.nc:'')+'</div>':'')}
+function onGo(){if(G.done){newGame();return}if(G.pick==null)return;G.pick=null;G.i++;$('main').scrollTop=0;if(G.i>=15){finale();return}render()}
+
+function diagram(cnt){const W=340,H=210;let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="ผังการบริหารคุณภาพ ผู้บริหารกำหนดนโยบาย แล้วส่งต่อให้ 4 ส่วน">';
+ s+='<rect class="sv-z0" x="4" y="4" width="'+(W-8)+'" height="'+(H-8)+'" rx="14"/><text class="sv-t" x="'+W/2+'" y="22" font-size="12.5" text-anchor="middle" font-weight="600">การบริหารคุณภาพ (QM)</text>';
+ s+='<rect class="sv-z2" x="70" y="32" width="200" height="34" rx="9"/><text class="sv-t" x="170" y="47" font-size="11.5" text-anchor="middle">ผู้บริหารสูงสุด: นโยบาย วัตถุประสงค์</text><text class="sv-s" x="170" y="60" font-size="10" text-anchor="middle">'+cnt('mg')+'</text>';
+ const bx=[['qp','วางแผน',12],['qc','ควบคุม (QC)',94],['qa','ประกัน (QA)',176],['qi','ปรับปรุง',258]];
+ bx.forEach(([k,t,x])=>{s+='<path class="sv-ar" d="M170 66 L'+(x+35)+' 96" stroke-width="1.2"/><rect class="sv-z1" x="'+x+'" y="96" width="70" height="52" rx="9"/><text class="sv-t" x="'+(x+35)+'" y="116" font-size="11" text-anchor="middle">'+t+'</text><text class="sv-s" x="'+(x+35)+'" y="134" font-size="10" text-anchor="middle">'+cnt(k)+'</text>'});
+ s+='<rect class="sv-z2" x="94" y="156" width="152" height="40" rx="9" fill-opacity=".8"/><text class="sv-t" x="170" y="172" font-size="11" text-anchor="middle">ทั้ง QC และ QA</text><text class="sv-s" x="170" y="188" font-size="10" text-anchor="middle">แผนภูมิควบคุม '+cnt('both')+'</text>';
+ return s+'</svg>'}
+function finale(){G.done=true;const audit=G.nc===0?10:G.nc<=2?5:0;G.score+=audit;const broke=G.dmg>LIMIT;stat();
+ const gr=broke?'เจ๊ง':G.score>=80?'A':G.score>=65?'B':G.score>=50?'C':G.score>=35?'D':'F',title=broke?'ลูกค้ายกเลิกสัญญา!':{A:'ผู้จัดการคุณภาพตัวจริง',B:'จ่ายงานแม่น',C:'พอไปได้',D:'งานวิ่งผิดโต๊ะ',F:'ทุกงานโยนให้น้องเมย์'}[gr];
+ const cnt=k=>{const a=G.log.filter(c=>c.k===k);return'ถูก '+a.filter(c=>c.res.p===6).length+'/'+a.length};
+ const nc=G.log.filter(c=>c.res.nc);
+ try{QCLOG.report({score:G.score,grade:gr,detail:''})}catch(_e){}
+ $('iBody').innerHTML='<p class="who">คุณสมศรีมาตรวจประเมิน</p><h2><span class="grade">'+gr+'</span>'+title+'</h2><div class="big">'+G.score+' / 100 คะแนน</div><p class="note">ใบงาน '+(G.score-audit)+'/90 + ผลตรวจประเมิน '+audit+'/10 · เสียหายรวม '+fm(G.dmg)+' บาท'+(broke?' (เกิน '+fm(LIMIT)+' ลูกค้าย้ายไปเจ้าอื่น)':'')+'</p>'
+ +'<div class="fig">'+diagram(cnt)+'</div>'
+ +'<h3>ข้อบกพร่องที่ผู้ตรวจประเมินพบ ('+G.nc+' ข้อ)</h3>'+(nc.length?'<ul>'+nc.map(c=>'<li>'+(c.t.length>48?c.t.slice(0,46)+'…':c.t)+' → ส่งให้'+BIN[c.res.pick].p+' แทน'+BIN[c.k].p+'</li>').join('')+'</ul>':'<p>ไม่พบข้อบกพร่อง คุณสมศรีชมว่าระบบเป็นระเบียบ</p>')
+ +'<h3>สรุปบทที่ 1 หัวข้อ 1.3</h3><ul><li>QC และ QA เป็นส่วนหนึ่งของการบริหารคุณภาพ (QM) ร่วมกับการวางแผนคุณภาพและการปรับปรุงคุณภาพ โดยผู้บริหารสูงสุดกำหนดนโยบายและวัตถุประสงค์</li><li>QC: ชิ้นงานหรือล็อตนี้ผ่านไหม (ตรวจจับ ตัดสิน) · QA: กระบวนการจะผลิตงานที่ผ่านได้ต่อเนื่องไหม และพิสูจน์อย่างไร (ป้องกัน หลักฐาน)</li><li>การพล็อตและตอบสนองต่อแผนภูมิควบคุมเป็นได้ทั้ง QC และ QA</li></ul><button class="bb" id="again">เล่นอีกรอบ (ใบงานชุดใหม่)</button>';
+ $('ovI').hidden=false;$('iBody').scrollTop=0;$('again').onclick=()=>{$('ovI').hidden=true;newGame()};$('go').textContent='เล่นอีกรอบ';$('go').disabled=false}
+
+$('help').onclick=()=>{$('hBody').innerHTML='<h2>ผังการบริหารคุณภาพ</h2><div class="fig">'+diagram(()=>'')+'</div><p class="note">ปรับจากภาพที่ 1.1 โครงสร้างการบริหารคุณภาพตาม ISO 9000:2015 หมวด 3.3</p>'
+ +'<table><tr><th></th><th>QC ควบคุมคุณภาพ</th><th>QA ประกันคุณภาพ</th></tr><tr><td>คำถามหลัก</td><td>ชิ้นงานหรือล็อตนี้ผ่านข้อกำหนดหรือไม่</td><td>กระบวนการจะผลิตงานที่ผ่านได้ต่อเนื่องหรือไม่ พิสูจน์อย่างไร</td></tr><tr><td>จุดเน้น</td><td>ตรวจจับ ตัดสินสิ่งที่ผลิตแล้ว</td><td>ป้องกัน สร้างหลักฐานความเชื่อมั่น</td></tr><tr><td>งานกลึง</td><td>วัดเพลา แยกชิ้นเสีย</td><td>แผนควบคุม สอบเทียบ ตรวจติดตามภายใน ประเมินผู้ส่งมอบ</td></tr></table>'
+ +'<h3>ใครทำอะไรในเกม</h3><table>'+ORDER.map(k=>'<tr><td style="white-space:nowrap"><b>'+BIN[k].p+'</b></td><td>'+BIN[k].r+' · '+BIN[k].d+'</td></tr>').join('')+'</table>'
+ +'<h3>คะแนน</h3><p>ใบงานละ 6 (15 ใบ = 90) · งานที่เป็นทั้งสองอย่างแต่ส่งให้ QC หรือ QA ได้ 3 · ผลตรวจประเมินท้ายเกม 10 (ไม่มีข้อบกพร่อง 10 · 1–2 ข้อ 5) · เสียหายเกิน 250,000 ลูกค้ายกเลิกสัญญา</p><button class="bb" id="hOk">กลับไปจ่ายงาน</button>';$('ovH').hidden=false;$('hOk').onclick=()=>{$('ovH').hidden=true}};
+$('iBody').innerHTML='<p class="who">บทที่ 1 · QC QA และการบริหารคุณภาพ</p><h2>งานนี้ของใคร</h2><p>คุณเพิ่งได้เป็นผู้จัดการฝ่ายคุณภาพของโรงงานกลึงเพลา ใบงานเข้ามาไม่หยุด 3 สัปดาห์ 15 ใบ ต้องส่งให้ถูกคน ปลายเดือนลูกค้ายานยนต์จะมาตรวจประเมิน</p><ul><li>เสี่ยใหญ่: นโยบาย วัตถุประสงค์ ทบทวน</li><li>คุณกิตติ: วางแผนคุณภาพก่อนผลิต</li><li>น้องเมย์: ควบคุมคุณภาพ (QC)</li><li>วิศวกรแพร: ประกันคุณภาพ (QA)</li><li>พี่หนุ่ม: ทีมปรับปรุงคุณภาพ</li><li>ลุงชัย: หน้าเครื่อง งานที่เป็นทั้ง QC และ QA</li></ul><p class="note">ส่งผิดคน งานนั้นจะไม่ถูกทำ ของเสียหลุด หรือกลายเป็นข้อบกพร่องตอนตรวจประเมิน · ข้อมูลและตัวละครสมมุติ</p><button class="bb" id="iGo">เข้าห้องทำงาน</button>';
+$('iGo').onclick=()=>{$('ovI').hidden=true;newGame()};
+window.__G=()=>G;
+}
+</script>
+</body>
+</html>

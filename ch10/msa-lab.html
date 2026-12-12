@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ห้องแล็บนักวัด</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600&family=Sarabun:wght@400;600&display=swap">
+<style>
+/* VOICE: ห้องแล็บวัดของโรงงาน เครื่องวัดทุกตัวถูกสงสัย แต่ไม่ใช่ทุกตัวที่ผิด
+   IDEA: เลือกการศึกษา (bias linearity stability GRR) ที่เสียเงิน เพื่อหาว่าระบบการวัดเสียตรงไหน แล้วแก้ให้ตรงจุด
+   COLOUR and TYPE: กรมท่ากับส้มอิฐ พื้นครีม · Kanit หัวข้อ Sarabun เนื้อความ
+   LAYOUT: จอเดียว แถบสถานะ เรื่องเล่า พื้นที่หลัก ปุ่มเดียวล่าง */
+:root{color-scheme:light dark;
+--bg:light-dark(#F6F4EE,#0F1A2B);--card:light-dark(#FFFFFF,#18263C);--ink:light-dark(#14263F,#EEF1F5);
+--soft:light-dark(#4A5A70,#AFC0D4);--line:light-dark(#DCD6C6,#2C3D57);--acc:light-dark(#B85A14,#F0A472);
+--navy:light-dark(#14263F,#2F5D8A);--ok:light-dark(#1B7A6C,#5FC2AE);--bad:light-dark(#A8323A,#F2818A);
+--blue:light-dark(#2F5D8A,#8DB3D6);--teal:light-dark(#1B7A6C,#5FC2AE);--bub:light-dark(#FFF4E6,#2E2416);--hi:light-dark(#FDEBD8,#3A2A18)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 'Sarabun',Tahoma,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:'Kanit',Tahoma,sans-serif;font-weight:500;margin:0}
+.app{height:100dvh;max-width:560px;margin:0 auto;display:flex;flex-direction:column;padding:8px 12px 6px;gap:6px}
+header{display:flex;align-items:center;gap:6px}
+header h1{font-size:18px;line-height:1.2;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{font:500 13px 'Kanit',sans-serif;padding:3px 10px;border-radius:999px;background:var(--navy);color:#F6F4EE;white-space:nowrap}
+.ib{width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 17px 'Kanit',sans-serif;cursor:pointer;flex:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 8px;font-size:11.5px;color:var(--soft);line-height:1.15}
+.stats b{display:block;font:500 15px 'Kanit',sans-serif;color:var(--ink);white-space:nowrap;margin-top:2px}
+.stats .warn b{color:var(--bad)}
+.story{background:var(--bub);border:2px solid var(--acc);border-radius:14px;padding:6px 10px;font-size:14.5px;line-height:1.38;max-height:23dvh;overflow:auto;flex:none}
+.story .who{font:500 14px 'Kanit',sans-serif;color:var(--acc)}
+.num{font-weight:600;color:var(--acc);font-variant-numeric:tabular-nums;white-space:nowrap}
+.main{flex:1;min-height:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.main h3{font-size:15px}
+.note{font-size:12.5px;color:var(--soft);line-height:1.3}
+.studies{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.st{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:6px 8px;text-align:left;cursor:pointer;font:14px/1.25 'Sarabun',sans-serif}
+.st b{display:block;font:500 14.5px 'Kanit',sans-serif}
+.st span{font-size:12px;color:var(--soft)}
+.st[aria-pressed=true]{border:2px solid var(--ok)}
+.st:disabled{opacity:1;cursor:default}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs button{height:30px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 13px 'Kanit',sans-serif;cursor:pointer;padding:0 9px}
+.tabs button[aria-pressed=true]{background:var(--navy);color:#F6F4EE;border-color:var(--navy)}
+.res{background:var(--bg);border-radius:12px;padding:6px 8px;display:flex;flex-direction:column;gap:4px}
+.o{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:8px 11px;cursor:pointer;font:14.5px/1.3 'Sarabun',sans-serif}
+.o[aria-pressed=true]{border:2px solid var(--acc);background:var(--hi)}
+.o small{display:block;color:var(--soft);font-size:12px}
+.line{border-left:4px solid var(--soft);padding:4px 9px;font-size:14px;background:var(--bg);border-radius:0 10px 10px 0}
+.line.ok{border-color:var(--ok)}.line.mid{border-color:var(--acc)}.line.no{border-color:var(--bad)}
+.fig svg{width:100%;height:auto;display:block}
+.v-ok{color:var(--ok);font-weight:600}.v-mid{color:var(--acc);font-weight:600}.v-no{color:var(--bad);font-weight:600}
+button.b{height:50px;border-radius:14px;border:0;font:500 16.5px 'Kanit',sans-serif;cursor:pointer;background:var(--acc);color:light-dark(#FFFFFF,#14263F);width:100%;flex:none}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.credit{position:relative;z-index:6;margin:0;text-align:center;font-size:12px;color:var(--soft);line-height:1.2}
+.ov{position:fixed;inset:0;background:rgba(10,18,30,.55);display:flex;align-items:center;justify-content:center;padding:10px 10px 26px;z-index:5}
+.ov[hidden]{display:none}
+.dlg{background:var(--bg);color:var(--ink);border-radius:18px;max-width:520px;width:100%;max-height:calc(100dvh - 40px);overflow:auto;padding:14px 13px}
+.dlg h2{font-size:clamp(17px,5vw,20px);line-height:1.25;margin-bottom:5px}
+.dlg h3{font-size:14.5px;margin:10px 0 4px}
+.dlg p,.dlg li{font-size:14.5px;margin:5px 0}
+.dlg ul{padding-left:20px}
+.dlg .who{font:500 14px 'Kanit',sans-serif;color:var(--acc)}
+.dlg .bb{width:100%;height:50px;border-radius:14px;border:0;background:var(--acc);color:light-dark(#FFFFFF,#14263F);font:500 17px 'Kanit',sans-serif;margin-top:10px;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:3px 3px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font:500 12px 'Kanit',sans-serif;color:var(--soft)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.raw{max-height:180px;overflow:auto}
+.raw table{font-size:12px}
+.grade{display:inline-block;font:600 28px/1 'Kanit',sans-serif;padding:6px 14px;border-radius:12px;background:var(--navy);color:#F6F4EE;margin-right:8px;vertical-align:middle}
+.big{font:600 clamp(22px,6.5vw,28px)/1.15 'Kanit',sans-serif;color:var(--acc)}
+.sv-ax{stroke:var(--line)}.sv-t{fill:var(--soft)}.sv-ref{stroke:var(--ok)}.sv-mean{stroke:var(--acc)}.sv-lim{stroke:var(--bad);fill:none}
+.sv-d{fill:var(--blue)}.sv-d2{fill:var(--acc)}.sv-l{fill:none;stroke-width:1.6}.sv-a{stroke:var(--blue)}.sv-b{stroke:var(--acc)}.sv-c{stroke:var(--teal)}
+.sv-fa{fill:var(--blue)}.sv-fb{fill:var(--acc)}.sv-fc{fill:var(--teal)}.sv-reg{stroke:var(--acc);stroke-dasharray:5 3}
+@media (max-height:700px){.story{max-height:19dvh;font-size:13.5px}button.b{height:46px}}
+</style>
+<script src="../config.js"></script><script src="../games.js"></script><script src="../qc-log.js"></script>
+</head>
+<body>
+<div class="app">
+<header><h1>ห้องแล็บนักวัด</h1><span class="chip" id="cn"></span><button class="ib" id="help" aria-label="อธิบายสัญลักษณ์">?</button></header>
+<div class="stats">
+<div>คะแนนเคส<b id="sS"></b></div><div id="sBw">งบคงเหลือ<b id="sB"></b></div><div>วินิจฉัยถูก<b id="sW"></b></div>
+</div>
+<div class="story" id="story"></div>
+<div class="main" id="main"></div>
+<button class="b" id="go"></button>
+<p class="credit">จัดทำโดย หลักสูตรครุศาสตร์เครื่องกล มทร.ธัญบุรี</p>
+</div>
+<div class="ov" id="ovI"><div class="dlg" id="iBody"></div></div>
+<div class="ov" id="ovH" hidden><div class="dlg" id="hBody"></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fm=v=>Math.round(v).toLocaleString('th-TH');
+const f=(v,d)=>(+v).toFixed(d);
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const ru=(a,b)=>a+Math.random()*(b-a);
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function rn(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+const mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
+const sdv=a=>{const m=mean(a);return Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1))};
+const BUDGET=80000,K1=0.5908,K2=0.5231,K3=0.3146,D4=2.574;
+const TT={14:2.145,9:2.262};
+
+const STUDY={
+ bias:{name:'ความเอนเอียง',desc:'วัดเกจบล็อก 25 mm 15 ครั้ง',cost:1000},
+ lin:{name:'ความเป็นเชิงเส้น',desc:'เกจบล็อก 5 ขนาด ขนาดละ 10 ครั้ง',cost:2500},
+ stab:{name:'ความเสถียร',desc:'วัดชิ้นอ้างอิงเช้า-บ่าย 10 วัน',cost:2000},
+ grr:{name:'Gauge R&R',desc:'10 ชิ้น × 3 คน × 3 ครั้ง',cost:3000}};
+const DX={bias:'ความเอนเอียง (อ่านคลาดเท่ากันทุกครั้ง)',lin:'ความเป็นเชิงเส้น (คลาดต่างกันตามขนาด)',stab:'ความเสถียร (คลาดเปลี่ยนตามเวลา)',ev:'การวัดซ้ำ EV สูง (เครื่องมือ การจับยึด)',av:'การทำซ้ำต่างผู้วัด AV สูง (ผู้วัด)',res:'ความละเอียดเครื่องมือไม่พอ',parts:'ชิ้นงานที่ใช้ศึกษาไม่เหมาะ',good:'ระบบการวัดดีแล้ว'};
+
+/* ---------- เคส: พารามิเตอร์ระบบการวัดที่ซ่อนอยู่ ---------- */
+const CASES={
+A:()=>{const ob=ru(3.5,4.5);return{title:'ผู้วัด B มือหนัก',who:'เจ๊แอน (หัวหน้า QC)',dx:'av',key:['grr'],
+ say:'ลูกค้าวัดเพลาเราแล้วค่าไม่ตรงกับใบรายงาน บางล็อตต่างกันราว <span class="num">4 µm</span> ห้องวัดเรามีผู้วัด 3 คน A B C ใช้ไมโครมิเตอร์ดิจิทัลอ่านได้ 0.001 mm ช่วยหาทีว่าปัญหาอยู่ตรงไหน',
+ p:{unit:'µm',res:1,ev:1.4,off:[0,ob,-0.6],b0:0,slope:0,pm:0,pv:11,tol:100},
+ fix:[['อบรมวิธีวัด เขียนวิธีปฏิบัติงาน และบังคับใช้ก้านหมุนกระทบ (ratchet stop)',3,2000,'ศึกษาซ้ำได้ AV ลดลงชัดเจน %GRR เหลือราว 13% ตรงกับแบบฝึกหัดข้อ 3'],
+  ['ซื้อไมโครมิเตอร์ใหม่ทั้งห้อง',0,15000,'เครื่องใหม่แต่ผู้วัด B ยังหมุนแบบเดิม AV เท่าเดิม'],
+  ['ส่งไมโครมิเตอร์ไปสอบเทียบนอกรอบ',0,3000,'ใบสอบเทียบบอกว่าเครื่องปกติดี ปัญหายังอยู่'],
+  ['ย้ายผู้วัด B ออกจากห้องวัด',1,4000,'ปัญหาหายชั่วคราว แต่คนใหม่ที่มาแทนก็หมุนแรงไม่เท่ากัน เพราะยังไม่มีวิธีมาตรฐาน']],
+ lesson:'AV สูงกว่า EV แปลว่าแหล่งหลักคือผู้วัด ผู้วัดคนหนึ่งอ่านสูงกว่าคนอื่นแทบทุกชิ้น ทางแก้คืออบรม เขียนวิธีปฏิบัติงาน และใช้อุปกรณ์จำกัดแรงวัด (ตัวอย่างที่ 10.2)'}},
+B:()=>({title:'แกนวัดหลวม',who:'ลุงชัย (หัวหน้าไลน์)',dx:'ev',key:['grr'],
+ say:'ไมโครมิเตอร์ตัวนี้วัดชิ้นเดิมสองครั้งได้ไม่เท่ากัน ต่างกันทีละ 5–10 µm ช่างบอกว่าเพราะคนวัดมือไม่นิ่ง ผมว่าส่งไปอบรมทั้งสามคนเลยดีไหม',
+ p:{unit:'µm',res:1,ev:ru(4.2,5),off:[0,0.4,-0.4],b0:0,slope:0,pm:0,pv:11,tol:100},
+ fix:[['ซ่อมแกนวัดที่หลวม และใช้ฟิกซ์เจอร์จับเพลาให้นิ่งขณะวัด',3,6000,'ศึกษาซ้ำได้ EV ลดลงเหลือราว 1.5 µm %GRR ต่ำกว่า 15%'],
+  ['ส่งผู้วัดทั้งสามคนไปอบรม',0,6000,'ผู้วัดทำถูกอยู่แล้ว ค่ายังกระโดดเหมือนเดิม'],
+  ['ตั้งศูนย์ใหม่',0,500,'ศูนย์ไม่ใช่ปัญหา การวัดซ้ำยังกระจายเท่าเดิม'],
+  ['ใช้ค่าเฉลี่ยของการวัด 3 ครั้งเป็นค่ารายงาน',1,3000,'ช่วยได้บ้างแต่เสียเวลาวัดสามเท่าทุกชิ้น และแกนหลวมยังแย่ลงเรื่อย ๆ']],
+ lesson:'EV สูงกว่า AV แปลว่าปัญหาอยู่ที่เครื่องมือหรือการจับยึด ไม่ใช่ผู้วัด ให้บำรุงรักษา ซ่อม หรือใช้ฟิกซ์เจอร์ (หัวข้อ 10.5)'}),
+C:()=>({title:'ศูนย์เพี้ยน',who:'เสี่ยใหญ่',dx:'bias',key:['bias'],
+ say:'Gauge R&R ของไมโครมิเตอร์ตัวนี้ปีที่แล้วได้ไม่ถึง 10% ผ่านสบาย! แต่ทำไมลูกค้าตีกลับว่าเพลาเรา<span class="num">เล็กกว่าพิกัด</span> ทั้งที่ใบรายงานเราบอกว่าอยู่ในพิกัด ลูกค้าวัดผิดแน่ ๆ',
+ p:{unit:'µm',res:1,ev:0.8,off:[0,0.3,-0.3],b0:ru(2.8,3.6),slope:0,pm:0,pv:11,tol:100},
+ fix:[['ตั้งศูนย์ใหม่กับเกจบล็อกที่สอบเทียบแล้ว แล้วศึกษาความเอนเอียงซ้ำ',3,500,'ความเอนเอียงเหลือไม่ถึง 0.5 µm ใบรายงานตรงกับของลูกค้าแล้ว'],
+  ['ซื้อไมโครมิเตอร์ใหม่',1,15000,'แก้ได้ แต่แค่ตั้งศูนย์ก็พอ จ่ายเกินจำเป็นมาก'],
+  ['ยืนยันกับลูกค้าว่า Gauge R&R เราผ่าน ลูกค้าวัดผิด',0,15000,'ลูกค้าวัดด้วยเครื่องที่สอบเทียบแล้ว เพลาเราเล็กจริง เคลมทั้งล็อต'],
+  ['อบรมผู้วัดทั้งหมด',0,6000,'ผู้วัดทุกคนอ่านสูงเท่ากันหมดเพราะเครื่อง ไม่ใช่เพราะคน']],
+ lesson:'Gauge R&R วัดได้แต่ความกว้าง (ความเที่ยง) ไม่เห็นความเอนเอียง ระบบที่วัดซ้ำได้เหมือนกันทุกครั้งอาจผิดเท่ากันทุกครั้ง ต้องเทียบกับมาตรฐานอ้างอิงด้วย bias = x̄ − ค่าอ้างอิง และ t = bias/(s/√n) (ตัวอย่างที่ 10.1)'}),
+D:()=>({title:'เพลาใหญ่คลาดมาก',who:'คุณสมศรี (ลูกค้า)',dx:'lin',key:['lin'],
+ say:'เพลารุ่น 25 mm ที่ส่งมาวัดตรงกับรายงานของคุณดี แต่<span class="num">รุ่น 50 mm</span> เราวัดได้เล็กกว่าใบรายงานของคุณราว 8 µm ทุกล็อต ใช้ไมโครมิเตอร์ตัวเดียวกัน (ช่วง 25–50 mm) ใช่ไหมคะ',
+ p:{unit:'µm',res:1,ev:0.8,off:[0,0.3,-0.3],b0:0,slope:ru(0.28,0.36),pm:0,pv:11,tol:100},
+ fix:[['ส่งซ่อมผิวปากวัดและสอบเทียบทั้งช่วง 25–50 mm (หรือทำตารางชดเชยตามขนาด)',3,4000,'ศึกษาความเป็นเชิงเส้นซ้ำ ความชันใกล้ 0 ทุกขนาดตรงกับลูกค้า'],
+  ['ตั้งศูนย์ใหม่ที่ 25 mm',0,500,'ที่ 25 mm ตรงอยู่แล้ว ที่ 50 mm ยังคลาด 8 µm เหมือนเดิม'],
+  ['ใช้เครื่องนี้วัดเฉพาะงาน 25 mm งานใหญ่ส่งไปวัดเครื่องอื่น',2,1000,'ใช้ได้ชั่วคราว แต่ต้องมีเครื่องอีกตัวที่ตรวจความเป็นเชิงเส้นแล้ว'],
+  ['อบรมผู้วัด',0,6000,'ทุกคนวัดได้คลาดเท่ากันที่ขนาดใหญ่ ปัญหาอยู่ที่เครื่อง']],
+ lesson:'ความเป็นเชิงเส้นคือความเอนเอียงที่เปลี่ยนไปตามขนาด ศึกษาความเอนเอียงที่ 25 mm อย่างเดียวจะไม่เห็น ต้องวัดชิ้นอ้างอิงอย่างน้อย 5 ขนาดที่ครอบคลุมช่วงใช้งานแล้วดูความชัน (หัวข้อ 10.2)'}),
+E:()=>({title:'กะบ่ายเพลาโต',who:'พี่หนุ่ม (ช่างเครื่อง)',dx:'stab',key:['stab'],
+ say:'ผมสังเกตว่ากะบ่ายมีเพลา<span class="num">โตเกินพิกัด</span>บ่อยกว่ากะเช้า ทั้งที่เครื่องกลึงตัวเดียวกัน คนวัดคนเดิม ห้องวัดอยู่ข้างหน้าต่างฝั่งตะวันตก แดดบ่ายร้อนมาก เสี่ยให้ผมปรับเครื่องกลึงทุกบ่าย',
+ p:{unit:'µm',res:1,ev:0.8,off:[0,0.3,-0.3],b0:0,slope:0,pm:ru(4.5,6),pv:11,tol:100},
+ fix:[['ควบคุมอุณหภูมิห้องวัด และพักชิ้นงานกับชิ้นอ้างอิงให้อุณหภูมิเท่ากันก่อนวัด',3,8000,'ค่าเช้า-บ่ายเท่ากัน แผนภูมิความเสถียรไม่มีรูปแบบอีก'],
+  ['ปรับค่าชดเชยเครื่องกลึงทุกบ่ายตามที่เสี่ยสั่ง',0,12000,'ปรับเครื่องที่ไม่ได้เสีย (tampering) เพลาจริงกะบ่ายเล็กลงจนเสียอีกด้าน'],
+  ['ตั้งศูนย์ทุกเช้า',1,500,'ตอนเช้าตรง แต่บ่ายยังเพี้ยนตามอุณหภูมิ'],
+  ['ซื้อไมโครมิเตอร์ใหม่',0,15000,'เครื่องใหม่ก็ขยายตัวตามอุณหภูมิเหมือนกัน']],
+ lesson:'ความเสถียรคือความเอนเอียงที่เปลี่ยนตามเวลา ศึกษาโดยวัดชิ้นอ้างอิงเดิมเป็นระยะแล้วพล็อตแผนภูมิควบคุม ถ้าเห็นรูปแบบเช้า-บ่าย มักเป็นอุณหภูมิ เหล็กยืดราว 0.3 µm ต่อ 25 mm ต่อ 1 °C (หัวข้อ 10.2)'}),
+F:()=>({title:'เวอร์เนียร์ 20 ปี',who:'ลุงชัย (หัวหน้าไลน์)',dx:'res',key:['grr'],part:{ev:2},
+ say:'ผมใช้<span class="num">เวอร์เนียร์คาลิเปอร์อ่านได้ 0.02 mm</span> วัดเพลา Ø25.00 ± 0.05 มายี่สิบปี ไม่เคยมีปัญหา จะมาวุ่นวายทำไม',
+ p:{unit:'µm',res:20,ev:3.5,off:[0,1,-1],b0:0,slope:0,pm:0,pv:11,tol:100},
+ fix:[['เปลี่ยนเป็นไมโครมิเตอร์ดิจิทัลอ่านได้ 0.001 mm',3,6000,'ความละเอียดถึง 1 ใน 10 ของพิกัดแล้ว ndc เกิน 5 ใช้ทำแผนภูมิควบคุมได้'],
+  ['ให้วัด 3 ครั้งแล้วเฉลี่ย',1,3000,'ช่วยได้นิดเดียว เพราะค่าที่อ่านได้ยังกระโดดทีละ 20 µm'],
+  ['อบรมการอ่านเวอร์เนียร์',0,2000,'อ่านถูกแล้วก็ยังได้แค่ทีละ 0.02 mm'],
+  ['ใช้ต่อ ลุงชัยวัดมายี่สิบปี',0,12000,'แยกเพลาดีกับเพลาเสียไม่ได้ ของเสียหลุดถึงลูกค้า']],
+ lesson:'เครื่องมือควรละเอียดอย่างน้อย 1 ใน 10 ของพิกัดหรือความแปรผันของกระบวนการ พิกัด 0.10 mm ต้องอ่านได้ 0.01 mm หรือดีกว่า เวอร์เนียร์ 0.02 mm ทำให้ค่าที่อ่านได้เป็นขั้นบันได ndc ต่ำมาก (หัวข้อ 10.1 แบบฝึกหัดข้อ 5)'}),
+H:()=>({title:'เครื่องเก่าแต่ยังดี',who:'เสี่ยใหญ่',dx:'good',key:['grr','bias'],
+ say:'ไมโครมิเตอร์ตัวนี้ซื้อมาสิบปีแล้ว ผมอยาก<span class="num">ซื้อเครื่องใหม่ 15,000</span> ให้ห้องวัดดูทันสมัย ขอให้คุณตรวจแล้วเซ็นอนุมัติให้หน่อย ไม่มีใครบ่นอะไรหรอก',
+ p:{unit:'µm',res:1,ev:0.75,off:[0,0.3,-0.2],b0:0,slope:0,pm:0,pv:11,tol:100},
+ fix:[['ยอมรับ ใช้งานต่อ และเฝ้าความเสถียรตามรอบ',3,0,'ประหยัดงบ เครื่องเก่ายังผ่านทุกเกณฑ์'],
+  ['เซ็นอนุมัติซื้อเครื่องใหม่ตามที่เสี่ยอยากได้',0,15000,'เครื่องใหม่ผล Gauge R&R ไม่ได้ดีขึ้นเลย'],
+  ['ส่งสอบเทียบนอกรอบเพื่อความชัวร์',1,3000,'ผลปกติ เสียเงินเพิ่มโดยไม่ได้ข้อมูลใหม่'],
+  ['อบรมผู้วัดทุกคนใหม่',1,6000,'ผู้วัดทำถูกอยู่แล้ว']],
+ lesson:'MSA ไม่ได้มีไว้หาเรื่องเครื่องมือเสมอไป เมื่อ %GRR < 10% ndc ≥ 5 และความเอนเอียงไม่มีนัยสำคัญ ระบบการวัดใช้งานได้ ไม่ต้องลงทุนเพิ่ม'})};
+
+/* ---------- จำลองการวัด ---------- */
+function measure(p,trueV,op,size,pm){let v=trueV+p.b0+p.slope*(size-25)+(pm?p.pm:0)+p.off[op]+p.ev*rn();return Math.round(v/p.res)*p.res}
+function runStudy(k){const c=G.c,p=c.p;
+ if(k==='bias'){const x=[];for(let i=0;i<15;i++)x.push(measure(p,0,0,25,false));const b=mean(x),s=sdv(x),se=s/Math.sqrt(15),t=se>0?b/se:(b?99:0),lo=b-TT[14]*se,hi=b+TT[14]*se;return{x,b,s,se,t,lo,hi,sig:Math.abs(t)>TT[14]}}
+ if(k==='lin'){const sizes=[25,30,35,40,50],rows=sizes.map(sz=>{const x=[];for(let i=0;i<10;i++)x.push(measure(p,0,0,sz,false));return{sz,b:mean(x),x}});
+  const xs=[],ys=[];rows.forEach(r=>r.x.forEach(v=>{xs.push(r.sz);ys.push(v)}));const mx=mean(xs),my=mean(ys);let sxy=0,sxx=0;xs.forEach((x,i)=>{sxy+=(x-mx)*(ys[i]-my);sxx+=(x-mx)**2});const sl=sxy/sxx,ic=my-sl*mx;
+  let sse=0;xs.forEach((x,i)=>sse+=(ys[i]-ic-sl*x)**2);const ses=Math.sqrt(sse/(xs.length-2)/sxx),ts=sl/ses;return{rows,sl,ic,ts,sig:Math.abs(ts)>2.01}}
+ if(k==='stab'){const pts=[];for(let d=0;d<10;d++){pts.push({d,pm:false,v:measure(p,0,0,25,false)});pts.push({d,pm:true,v:measure(p,0,0,25,true)})}
+  const v=pts.map(q=>q.v),mr=[];for(let i=1;i<v.length;i++)mr.push(Math.abs(v[i]-v[i-1]));const m=mean(v),mrb=mean(mr),U=m+2.66*mrb,L=m-2.66*mrb;
+  const A=pts.filter(q=>q.pm).map(q=>q.v),M=pts.filter(q=>!q.pm).map(q=>q.v),am=mean(A),mo=mean(M),tt=(am-mo)/Math.sqrt((sdv(A)**2+sdv(M)**2)/10||1e-9);return{pts,m,mrb,U,L,am,mo,sigT:Math.abs(tt)>2.1&&Math.abs(am-mo)>1.5,out:v.filter(x=>x>U||x<L).length}}
+ if(k==='grr'){const parts=[];for(let i=0;i<10;i++)parts.push(Math.round(12+p.pv*rn()));const D=[0,1,2].map(op=>[0,1,2].map(()=>parts.map(tv=>measure(p,tv,op,25,false))));return Object.assign({D},grr(D,p))}}
+function grr(D,p){const R=D.map(op=>op[0].map((_,j)=>{const v=op.map(t=>t[j]);return Math.max(...v)-Math.min(...v)}));const Rb=R.map(mean),Rbb=mean(Rb),Xb=D.map(op=>mean(op.flat()));
+ const pm=D[0][0].map((_,j)=>mean(D.flatMap(op=>op.map(t=>t[j])))),Xd=Math.max(...Xb)-Math.min(...Xb),Rp=Math.max(...pm)-Math.min(...pm);
+ const EV=Rbb*K1,AV=Math.sqrt(Math.max(0,(Xd*K2)**2-EV*EV/30)),GRR=Math.sqrt(EV*EV+AV*AV),PV=Rp*K3,TV=Math.sqrt(GRR*GRR+PV*PV);
+ return{R,Rb,Rbb,UCLR:D4*Rbb,maxR:Math.max(...R.flat()),Xb,pm,Xd,Rp,EV,AV,GRR,PV,TV,pEV:100*EV/TV,pAV:100*AV/TV,pGRR:100*GRR/TV,pPV:100*PV/TV,ndc:GRR>0?Math.floor(1.41*PV/GRR):99,pPT:100*6*GRR/p.tol}}
+
+/* ---------- สถานะ ---------- */
+let G;
+function newGame(){G={list:shuf(Object.keys(CASES)).slice(0,6),i:-1,pts:0,cost:0,good:0,log:[],done:false};next()}
+function next(){G.i++;if(G.i>=G.list.length){finale();return}const c=CASES[G.list[G.i]]();c.id=G.list[G.i];c.step='study';c.runs={};c.tab=null;c.dxPick=null;c.fixPick=null;c.fix=shuf(c.fix);c.part=c.part||{};G.c=c;render()}
+function stat(){$('cn').textContent='เคส '+(G.i+1)+'/6';$('sS').textContent=G.pts+' / 60';const left=BUDGET-G.cost;$('sB').textContent=fm(left);$('sBw').className=left<15000?'warn':'';$('sW').textContent=G.good+' / '+G.log.length}
+function story(){const c=G.c;$('story').innerHTML='<span class="who">'+c.who+':</span> '+c.say}
+function render(){stat();const c=G.c,m=$('main'),go=$('go');go.onclick=onGo;
+ if(c.step==='study'){story();
+  m.innerHTML='<h3>ขั้น 1 · เลือกการศึกษา (จ่ายจากงบ)</h3><div class="studies">'+Object.keys(STUDY).map(k=>'<button class="st" data-s="'+k+'" aria-pressed="'+!!c.runs[k]+'" '+(c.runs[k]?'disabled':'')+'><b>'+STUDY[k].name+'</b><span>'+STUDY[k].desc+' · '+(c.runs[k]?'ทำแล้ว ✓':fm(STUDY[k].cost)+' บาท')+'</span></button>').join('')+'</div>'
+   +(Object.keys(c.runs).length?'<div class="tabs">'+Object.keys(c.runs).map(k=>'<button data-t="'+k+'" aria-pressed="'+(c.tab===k)+'">'+STUDY[k].name+'</button>').join('')+'</div><div class="res">'+resHTML(c.tab)+'</div>':'<p class="note">เลือกการศึกษาที่คิดว่าจะเห็นปัญหา ไม่ต้องทำทุกอย่าง งบมีจำกัด · กด ? ถ้าไม่แน่ใจว่าการศึกษาแต่ละแบบดูอะไร</p>');
+  m.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s;if(c.runs[k])return;c.runs[k]=runStudy(k);G.cost+=STUDY[k].cost;c.spent=(c.spent||0)+STUDY[k].cost;c.tab=k;render()});
+  m.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{c.tab=b.dataset.t;render()});
+  m.querySelectorAll('[data-raw]').forEach(b=>b.onclick=()=>{c.raw=!c.raw;render()});
+  go.textContent='ไปวินิจฉัย';go.disabled=false}
+ else if(c.step==='dx'){m.innerHTML='<h3>ขั้น 2 · ปัญหาหลักของระบบการวัดนี้คืออะไร</h3>'+Object.keys(DX).map(k=>'<button class="o" data-d="'+k+'" aria-pressed="'+(c.dxPick===k)+'">'+DX[k]+'</button>').join('')+(Object.keys(c.runs).length?'<details><summary class="note">ดูผลการศึกษาอีกครั้ง</summary><div class="tabs">'+Object.keys(c.runs).map(k=>'<button data-t="'+k+'" aria-pressed="'+(c.tab===k)+'">'+STUDY[k].name+'</button>').join('')+'</div><div class="res">'+resHTML(c.tab)+'</div></details>':'');
+  m.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{c.dxPick=b.dataset.d;render()});m.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{c.tab=b.dataset.t;render();m.querySelector('details').open=true});
+  go.textContent='ยืนยันการวินิจฉัย';go.disabled=!c.dxPick}
+ else if(c.step==='fix'){const okd=c.s2===4;m.innerHTML='<div class="line '+(okd?'ok':c.s2?'mid':'no')+'">วินิจฉัย ('+c.s2+'/4): คุณตอบ '+DX[c.dxPick]+(okd?'':' · ที่ถูกคือ <b>'+DX[c.dx]+'</b>')+'</div><h3>ขั้น 3 · จะแก้อย่างไร</h3>'+c.fix.map((x,j)=>'<button class="o" data-f="'+j+'" aria-pressed="'+(c.fixPick===j)+'">'+x[0]+'<small>'+fm(x[2])+' บาท</small></button>').join('');
+  m.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{c.fixPick=+b.dataset.f;render()});go.textContent='สั่งแก้ไข';go.disabled=c.fixPick==null}
+ else if(c.step==='end'){const x=c.fix[c.fixPick],best=c.fix.find(y=>y[1]===3);
+  m.innerHTML='<h3>ผลเคส '+c.title+'</h3><div class="line '+(c.s1===3?'ok':c.s1?'mid':'no')+'">การศึกษา ('+c.s1+'/3): ทำ '+(Object.keys(c.runs).map(k=>STUDY[k].name).join(', ')||'ไม่ได้ศึกษาเลย')+' · การศึกษาที่เห็นปัญหาคือ '+c.key.map(k=>STUDY[k].name).join(' + ')+(c.extra>=2&&c.s1===2?' · ทำเกินจำเป็นหลายอย่าง':'')+'</div>'
+   +'<div class="line '+(c.s2===4?'ok':c.s2?'mid':'no')+'">วินิจฉัย ('+c.s2+'/4): '+DX[c.dx]+'</div>'
+   +'<div class="line '+(x[1]===3?'ok':x[1]?'mid':'no')+'">แก้ไข ('+x[1]+'/3): '+x[0]+' · '+fm(x[2])+' บาท<br>'+x[3]+'</div>'+(x[1]<3?'<div class="line ok">ทางที่ดีที่สุด: '+best[0]+'</div>':'')
+   +'<p class="note"><b>ตำราห้องแล็บ:</b> '+c.lesson+'</p><div class="line">คะแนนเคสนี้ '+c.sc+' / 10 · ใช้เงินเคสนี้ '+fm(c.spent||0)+' บาท</div>';
+  go.textContent=G.cost>BUDGET?'ดูสรุปผล':G.i<5?'เคสถัดไป':'ดูสรุปผล';go.disabled=false}}
+const LINES={g:['เจ๊แอน: วัดถูกที่ แก้ถูกจุด ห้องแล็บเรามีของแล้ว','ลุงชัย: เออ ยอมรับก็ได้ว่าตัวเลขพวกนี้มีประโยชน์'],m:['เจ๊แอน: มาถูกทางแล้ว แต่ยังเสียเงินเกินจำเป็น'],b:['เสี่ยใหญ่: จ่ายไปแล้วปัญหายังอยู่ นี่มันอะไรกัน!','พี่หนุ่ม: แก้ผิดจุด ของเสียยังหลุดเหมือนเดิม']};
+function onGo(){if(G.done){newGame();return}const c=G.c;
+ if(c.step==='study'){c.step='dx';if(!c.tab)c.tab=Object.keys(c.runs)[0]||null;$('story').innerHTML='<span class="who">'+c.who+':</span> สรุปว่าปัญหาอยู่ตรงไหน';render();return}
+ if(c.step==='dx'){if(!c.dxPick)return;c.s2=c.dxPick===c.dx?4:(c.part[c.dxPick]||0);
+  const have=c.key.filter(k=>c.runs[k]).length,extra=Object.keys(c.runs).length-have;c.s1=have===c.key.length?(extra>=2?2:3):have?1:0;c.extra=extra;c.step='fix';render();return}
+ if(c.step==='fix'){if(c.fixPick==null)return;const x=c.fix[c.fixPick];c.s3=x[1];c.sc=c.s1+c.s2+c.s3;G.pts+=c.sc;G.cost+=x[2];c.spent=(c.spent||0)+x[2];if(c.s2===4)G.good++;
+  G.log.push({t:c.title,dx:DX[c.dx].split(' (')[0],sc:c.sc,cost:c.spent});const L=rnd(LINES[c.sc>=9?'g':c.sc>=5?'m':'b']);$('story').innerHTML='<span class="who">'+L.split(':')[0]+':</span>'+L.slice(L.indexOf(':')+1)+(G.cost>BUDGET?' ... งบหมดแล้ว!':'');c.step='end';render();return}
+ if(c.step==='end'){if(G.cost>BUDGET){finale(true);return}next()}}
+
+/* ---------- แสดงผลการศึกษา ---------- */
+const vd=(v,a,b)=>v<a?'v-ok':v<=b?'v-mid':'v-no';
+function resHTML(k){const c=G.c,r=c.runs[k],u=c.p.unit;if(!r)return'';
+ if(k==='bias')return'<b>ความเอนเอียงที่ 25 mm (n = 15) · หน่วย '+u+'</b><div class="fig">'+dotPlot(r.x,u)+'</div><table><tr><td>bias = x̄ − ค่าอ้างอิง</td><td class="n">'+f(r.b,2)+' '+u+'</td></tr><tr><td>s · s/√n</td><td class="n">'+f(r.s,2)+' · '+f(r.se,3)+'</td></tr><tr><td>t = bias ÷ (s/√n)</td><td class="n '+(r.sig?'v-no':'v-ok')+'">'+f(r.t,2)+'</td></tr><tr><td>ช่วงความเชื่อมั่น 95%</td><td class="n">'+f(r.lo,2)+' ถึง '+f(r.hi,2)+'</td></tr></table><p class="note">t₀.₀₂₅,₁₄ = 2.145 · '+(r.sig?'<span class="v-no">|t| เกิน 2.145 ช่วงไม่ครอบคลุม 0 → มีความเอนเอียงอย่างมีนัยสำคัญ</span>':'|t| ไม่เกิน 2.145 → ไม่พบความเอนเอียงที่มีนัยสำคัญ')+'</p>';
+ if(k==='lin')return'<b>ความเอนเอียงที่ 5 ขนาด</b><div class="fig">'+linPlot(r,u)+'</div><table><tr><th>ขนาด (mm)</th>'+r.rows.map(x=>'<th class="n">'+x.sz+'</th>').join('')+'</tr><tr><td>bias ('+u+')</td>'+r.rows.map(x=>'<td class="n">'+f(x.b,1)+'</td>').join('')+'</tr></table><p class="note">ความชัน = '+f(r.sl,3)+' '+u+'/mm · t ของความชัน = '+f(r.ts,1)+' · '+(r.sig?'<span class="v-no">ความชันต่างจาก 0 อย่างมีนัยสำคัญ → ความเอนเอียงเปลี่ยนตามขนาด</span>':'ความชันไม่ต่างจาก 0 → เชิงเส้นดี')+'</p>';
+ if(k==='stab')return'<b>แผนภูมิ I ของชิ้นอ้างอิง 25 mm</b><div class="fig">'+stabPlot(r,u)+'</div><p class="note">● น้ำเงิน = เช้า · ● ส้ม = บ่าย · ค่าเฉลี่ยเช้า '+f(r.mo,1)+' บ่าย '+f(r.am,1)+' '+u+' · UCL/LCL = x̄ ± 2.66 MR̄ · จุดหลุด '+r.out+' จุด'+(r.sigT?' · <span class="v-no">ค่าบ่ายต่างจากเช้าอย่างเป็นระบบ</span>':' · เช้ากับบ่ายไม่ต่างกันอย่างมีนัยสำคัญ')+'</p>';
+ if(k==='grr'){const sw=['A','B','C'];return'<b>Gauge R&R วิธีค่าเฉลี่ยและพิสัย</b><div class="fig">'+grrPlot(r,u)+'</div>'
+  +'<table><tr><th></th><th class="n">A</th><th class="n">B</th><th class="n">C</th></tr><tr><td>X̄ ผู้วัด</td>'+r.Xb.map(v=>'<td class="n">'+f(v,2)+'</td>').join('')+'</tr><tr><td>R̄ ผู้วัด</td>'+r.Rb.map(v=>'<td class="n">'+f(v,2)+'</td>').join('')+'</tr></table>'
+  +'<table><tr><td>R̿ · UCL_R = 2.574R̿ · R สูงสุด</td><td class="n">'+f(r.Rbb,2)+' · '+f(r.UCLR,2)+' · '+r.maxR+'</td></tr><tr><td>EV = R̿ × 0.5908</td><td class="n">'+f(r.EV,2)+'</td></tr><tr><td>X̄diff · AV = √((X̄diff × 0.5231)² − EV²/30)</td><td class="n">'+f(r.Xd,2)+' · '+f(r.AV,2)+'</td></tr><tr><td>GRR = √(EV² + AV²)</td><td class="n">'+f(r.GRR,2)+'</td></tr><tr><td>Rp · PV = Rp × 0.3146</td><td class="n">'+f(r.Rp,1)+' · '+f(r.PV,2)+'</td></tr><tr><td>TV = √(GRR² + PV²)</td><td class="n">'+f(r.TV,2)+'</td></tr></table>'
+  +'<table><tr><th>ดัชนี</th><th class="n">ค่า</th><th>เกณฑ์</th></tr><tr><td>%EV · %AV</td><td class="n">'+f(r.pEV,1)+'% · '+f(r.pAV,1)+'%</td><td>'+(r.pEV>r.pAV?'EV > AV → เครื่องมือ':'AV > EV → ผู้วัด')+'</td></tr><tr><td>%GRR (เทียบ TV)</td><td class="n '+vd(r.pGRR,10,30)+'">'+f(r.pGRR,1)+'%</td><td>&lt; 10 ยอมรับ · 10–30 มีเงื่อนไข · &gt; 30 ไม่ยอมรับ</td></tr><tr><td>%P/T (เทียบพิกัด '+c.p.tol+' '+u+')</td><td class="n '+vd(r.pPT,10,30)+'">'+f(r.pPT,1)+'%</td><td>6 × GRR ÷ พิกัด</td></tr><tr><td>ndc = 1.41 PV/GRR</td><td class="n '+(r.ndc>=5?'v-ok':'v-no')+'">'+r.ndc+'</td><td>ควร ≥ 5</td></tr></table>'
+  +'<button class="o" data-raw="1" style="text-align:center">'+(c.raw?'ซ่อนข้อมูลดิบ':'ดูข้อมูลดิบ 90 ค่า')+'</button>'+(c.raw?'<div class="raw"><table><tr><th></th>'+r.D[0][0].map((_,j)=>'<th class="n">'+(j+1)+'</th>').join('')+'</tr>'+r.D.map((op,o)=>op.map((t,ti)=>'<tr><td>'+sw[o]+(ti+1)+'</td>'+t.map(v=>'<td class="n">'+v+'</td>').join('')+'</tr>').join('')).join('')+'</table></div>':'')}}
+function axis(W,H,l,tp,ph,mn,mx,u,Y){let s='';const st=niceStep((mx-mn)/4);for(let v=Math.ceil(mn/st)*st;v<=mx+1e-9;v+=st)s+='<line class="sv-ax" x1="'+l+'" x2="'+(W-6)+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text class="sv-t" x="'+(l-3)+'" y="'+(Y(v)+3)+'" font-size="9" text-anchor="end">'+(+v.toFixed(2))+'</text>';return s}
+function niceStep(x){const p=Math.pow(10,Math.floor(Math.log10(x||1))),n=x/p;return(n<1.5?1:n<3?2:n<7?5:10)*p}
+function dotPlot(x,u){const W=340,H=96,l=30,mn=Math.min(...x,0)-1,mx=Math.max(...x,0)+1,X=v=>l+(W-l-8)*(v-mn)/(mx-mn),cnt={};let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="แผนภาพจุดของ 15 ค่า เส้นเขียวคือค่าอ้างอิง เส้นส้มคือค่าเฉลี่ย">';
+ s+='<line class="sv-ax" x1="'+l+'" x2="'+(W-8)+'" y1="'+(H-20)+'" y2="'+(H-20)+'"/><line class="sv-ref" x1="'+X(0)+'" x2="'+X(0)+'" y1="8" y2="'+(H-20)+'" stroke-width="2"/><line class="sv-mean" x1="'+X(mean(x))+'" x2="'+X(mean(x))+'" y1="8" y2="'+(H-20)+'" stroke-width="2" stroke-dasharray="4 3"/>';
+ const mc={};x.forEach(v=>mc[v]=(mc[v]||0)+1);const sp=Math.min(9,(H-44)/Math.max(...Object.values(mc)));x.forEach(v=>{cnt[v]=(cnt[v]||0)+1;s+='<circle class="sv-d" cx="'+X(v)+'" cy="'+(H-24-(cnt[v]-1)*sp)+'" r="'+Math.min(3.6,sp/2+0.4)+'"/>'});
+ const st=niceStep((mx-mn)/5);for(let v=Math.ceil(mn/st)*st;v<=mx;v+=st)s+='<text class="sv-t" x="'+X(v)+'" y="'+(H-7)+'" font-size="9" text-anchor="middle">'+(+v.toFixed(1))+'</text>';
+ s+='<text class="sv-t" x="'+(X(0)-3)+'" y="14" font-size="9" text-anchor="end">ค่าอ้างอิง</text><text class="sv-t" x="'+(X(mean(x))+3)+'" y="14" font-size="9">x̄</text>';return s+'</svg>'}
+function linPlot(r,u){const W=340,H=130,l=30,tp=8,ph=H-tp-22,ys=r.rows.flatMap(x=>x.x),mn=Math.min(...ys,-2)-1,mx=Math.max(...ys,2)+1,X=sz=>l+(W-l-12)*(sz-22)/(53-22),Y=v=>tp+ph*(mx-v)/(mx-mn);let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="ความเอนเอียงเทียบขนาดชิ้นอ้างอิง">'+axis(W,H,l,tp,ph,mn,mx,u,Y);
+ s+='<line class="sv-ref" x1="'+l+'" x2="'+(W-8)+'" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke-width="1.5"/>';r.rows.forEach(x=>x.x.forEach((v,i)=>s+='<circle class="sv-d" cx="'+(X(x.sz)+(i-4.5)*1.4)+'" cy="'+Y(v)+'" r="2.2" opacity=".55"/>'));
+ r.rows.forEach(x=>s+='<circle class="sv-d2" cx="'+X(x.sz)+'" cy="'+Y(x.b)+'" r="4"/><text class="sv-t" x="'+X(x.sz)+'" y="'+(H-6)+'" font-size="9" text-anchor="middle">'+x.sz+' mm</text>');
+ s+='<line class="sv-reg" x1="'+X(23)+'" x2="'+X(52)+'" y1="'+Y(r.ic+r.sl*23)+'" y2="'+Y(r.ic+r.sl*52)+'" stroke-width="1.6"/>';return s+'</svg>'}
+function stabPlot(r,u){const W=340,H=130,l=30,tp=8,ph=H-tp-20,v=r.pts.map(q=>q.v),mn=Math.min(...v,r.L)-1,mx=Math.max(...v,r.U)+1,X=i=>l+(W-l-10)*(i+0.5)/20,Y=x=>tp+ph*(mx-x)/(mx-mn);let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="แผนภูมิความเสถียร จุดเช้าและบ่าย 10 วัน">'+axis(W,H,l,tp,ph,mn,mx,u,Y);
+ [[r.U,'UCL'],[r.L,'LCL']].forEach(([y,t])=>s+='<line class="sv-lim" x1="'+l+'" x2="'+(W-8)+'" y1="'+Y(y)+'" y2="'+Y(y)+'" stroke-dasharray="4 3"/>');s+='<line class="sv-mean" x1="'+l+'" x2="'+(W-8)+'" y1="'+Y(r.m)+'" y2="'+Y(r.m)+'"/>';
+ s+='<polyline fill="none" class="sv-a" stroke-width="1" points="'+r.pts.map((q,i)=>X(i)+','+Y(q.v)).join(' ')+'"/>';r.pts.forEach((q,i)=>s+='<circle class="'+(q.pm?'sv-d2':'sv-d')+'" cx="'+X(i)+'" cy="'+Y(q.v)+'" r="3.2"/>');
+ for(let d=0;d<10;d+=3)s+='<text class="sv-t" x="'+X(d*2+0.5)+'" y="'+(H-5)+'" font-size="9" text-anchor="middle">วัน '+(d+1)+'</text>';return s+'</svg>'}
+function grrPlot(r,u){const W=340,H=136,l=30,tp=8,ph=H-tp-30,ord=r.pm.map((v,j)=>j).sort((a,b)=>r.pm[a]-r.pm[b]),opm=r.D.map(op=>op[0].map((_,j)=>mean(op.map(t=>t[j])))),all=opm.flat(),mn=Math.min(...all)-2,mx=Math.max(...all)+2,X=i=>l+(W-l-10)*(i+0.5)/10,Y=v=>tp+ph*(mx-v)/(mx-mn);
+ let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="ค่าเฉลี่ยของผู้วัด A B C แต่ละชิ้น เรียงจากชิ้นเล็กไปใหญ่">'+axis(W,H,l,tp,ph,mn,mx,u,Y);const cl=['a','b','c'];
+ opm.forEach((m,o)=>{s+='<polyline class="sv-l sv-'+cl[o]+'" points="'+ord.map((j,i)=>X(i)+','+Y(m[j])).join(' ')+'"/>';ord.forEach((j,i)=>s+='<circle class="sv-f'+cl[o]+'" cx="'+X(i)+'" cy="'+Y(m[j])+'" r="2.6"/>')});
+ ord.forEach((j,i)=>s+='<text class="sv-t" x="'+X(i)+'" y="'+(H-17)+'" font-size="9" text-anchor="middle">'+(j+1)+'</text>');
+ s+='<text class="sv-t" x="'+l+'" y="'+(H-4)+'" font-size="9">ชิ้นที่ (เรียงเล็ก→ใหญ่) · </text><circle class="sv-fa" cx="'+(l+136)+'" cy="'+(H-7)+'" r="3"/><text class="sv-t" x="'+(l+142)+'" y="'+(H-4)+'" font-size="9">A</text><circle class="sv-fb" cx="'+(l+160)+'" cy="'+(H-7)+'" r="3"/><text class="sv-t" x="'+(l+166)+'" y="'+(H-4)+'" font-size="9">B</text><circle class="sv-fc" cx="'+(l+184)+'" cy="'+(H-7)+'" r="3"/><text class="sv-t" x="'+(l+190)+'" y="'+(H-4)+'" font-size="9">C</text><text class="sv-t" x="'+(W-8)+'" y="'+(H-4)+'" font-size="9" text-anchor="end">'+u+'</text>';return s+'</svg>'}
+
+function finale(broke){G.done=true;const left=Math.max(0,BUDGET-G.cost),bonus=broke?0:Math.round(20*left/BUDGET),tot=Math.round(G.pts/60*80)+bonus;
+ const gr=broke?'เจ๊ง':tot>=80?'A':tot>=65?'B':tot>=50?'C':tot>=35?'D':'F';const title=broke?'โรงงานเจ๊ง!':{A:'นักมาตรวิทยา',B:'ช่างวัดมือดี',C:'วัดพอได้',D:'วัดผิดที่',F:'วัดดวง'}[gr];
+ try{QCLOG.report({score:tot,grade:gr,detail:''})}catch(_e){}
+ $('iBody').innerHTML='<p class="who">สรุปผล</p><h2><span class="grade">'+gr+'</span>'+title+'</h2><div class="big">'+tot+' / 100 คะแนน</div><p class="note">'+(broke?'<b>งบหมดก่อนครบ 6 เคส</b> · ':'')+'เคส '+G.pts+'/60 (คิดเป็น '+Math.round(G.pts/60*80)+'/80) + โบนัสงบเหลือ '+bonus+'/20 · ใช้เงิน '+fm(G.cost)+' จาก '+fm(BUDGET)+' บาท</p>'
+ +'<table><tr><th>เคส</th><th>ปัญหาจริง</th><th class="n">คะแนน</th><th class="n">ใช้เงิน</th></tr>'+G.log.map(x=>'<tr><td>'+x.t+'</td><td>'+x.dx+'</td><td class="n">'+x.sc+'/10</td><td class="n">'+fm(x.cost)+'</td></tr>').join('')+'</table>'
+ +'<h3>สรุปบทที่ 10 ฉบับห้องแล็บ</h3><ul><li>σ²สังเกต = σ²กระบวนการ + σ²การวัด ตรวจระบบการวัดก่อนทำ SPC</li><li>ด้านตำแหน่ง: ความเอนเอียง ความเป็นเชิงเส้น ความเสถียร (เทียบชิ้นอ้างอิง) · ด้านความกว้าง: EV AV (Gauge R&R)</li><li>Gauge R&R ดีไม่ได้แปลว่าไม่มีความเอนเอียง</li><li>%GRR &lt; 10 ยอมรับ · 10–30 มีเงื่อนไข · &gt; 30 ไม่ยอมรับ · ndc ≥ 5 · ตัดสินผ่านพิกัดดู %P/T</li><li>EV > AV แก้เครื่องมือ · AV > EV แก้ผู้วัด · ความละเอียด ≥ 1/10 ของพิกัด</li></ul><button class="bb" id="again">เล่นอีกรอบ (เคสและข้อมูลชุดใหม่)</button>';
+ $('ovI').hidden=false;$('iBody').scrollTop=0;$('again').onclick=()=>{$('ovI').hidden=true;newGame()};$('main').innerHTML='';$('go').textContent='เล่นอีกรอบ';$('go').disabled=false;$('go').onclick=onGo}
+
+$('help').onclick=()=>{$('hBody').innerHTML='<h2>ตำราห้องแล็บ</h2><h3>การศึกษาแต่ละแบบดูอะไร</h3><table><tr><td><b>ความเอนเอียง</b></td><td>วัดชิ้นอ้างอิงที่รู้ค่าจริงซ้ำ ดูว่าค่าเฉลี่ยคลาดจากค่าจริงหรือไม่ (ตำแหน่ง)</td></tr><tr><td><b>ความเป็นเชิงเส้น</b></td><td>วัดชิ้นอ้างอิงหลายขนาด ดูว่าความคลาดเปลี่ยนตามขนาดหรือไม่</td></tr><tr><td><b>ความเสถียร</b></td><td>วัดชิ้นอ้างอิงเดิมเป็นระยะ ดูว่าความคลาดเปลี่ยนตามเวลาหรือไม่</td></tr><tr><td><b>Gauge R&R</b></td><td>หลายคนวัดหลายชิ้นซ้ำ แยกความกว้างเป็น EV (เครื่องมือ) กับ AV (ผู้วัด) · ไม่เห็นความเอนเอียง</td></tr></table>'
+ +'<h3>สัญลักษณ์</h3><table>'+[['bias','x̄ − ค่าอ้างอิง'],['t','bias ÷ (s/√n) ถ้าเกิน t₀.₀₂₅ แปลว่าคลาดจริง'],['R̿','ค่าเฉลี่ยของพิสัยการวัดซ้ำของทุกคน'],['EV','R̿ × K₁ (K₁ = 0.5908 เมื่อวัด 3 ครั้ง) ความแปรผันจากเครื่องมือ'],['X̄diff','ค่าเฉลี่ยผู้วัดที่มากสุด − น้อยสุด'],['AV','√((X̄diff × K₂)² − EV²/(n r)) K₂ = 0.5231 เมื่อ 3 คน'],['GRR','√(EV² + AV²) ความแปรผันของระบบการวัด'],['Rp, PV','พิสัยของค่าเฉลี่ยชิ้นงาน · PV = Rp × K₃ (0.3146 เมื่อ 10 ชิ้น)'],['TV','√(GRR² + PV²)'],['%GRR','100 GRR/TV'],['%P/T','6 GRR ÷ พิกัด × 100'],['ndc','1.41 PV/GRR ปัดลง ควร ≥ 5'],['UCL_R','2.574 R̿ ถ้าพิสัยใดเกิน แปลว่าการวัดครั้งนั้นผิดปกติ']].map(([a,b])=>'<tr><td style="white-space:nowrap"><b>'+a+'</b></td><td>'+b+'</td></tr>').join('')+'</table>'
+ +'<h3>คะแนน</h3><p>เคสละ 10: ทำการศึกษาที่เห็นปัญหา 3 · วินิจฉัย 4 · แก้ไข 3 · 6 เคสแปลงเป็น 80 + โบนัสงบเหลือ 20 · งบ 80,000 บาท · ทำการศึกษาเกินจำเป็นตั้งแต่ 2 อย่างได้ 2 แทน 3</p><button class="bb" id="hOk">กลับห้องแล็บ</button>';$('ovH').hidden=false;$('hOk').onclick=()=>{$('ovH').hidden=true}};
+$('iBody').innerHTML='<p class="who">บทที่ 10 · การวิเคราะห์ระบบการวัด (MSA)</p><h2>ห้องแล็บนักวัด</h2><p>ทุกคนในโรงงานโทษเครื่องวัด บางคนโทษคนวัด บางคนอยากซื้อเครื่องใหม่ คุณคือวิศวกรห้องแล็บที่ต้องพิสูจน์ด้วยตัวเลขว่าระบบการวัดเสียตรงไหน</p><ul><li>6 เคสสุ่มจากคลัง 7 เคส ข้อมูลสุ่มใหม่ทุกรอบ</li><li>เลือกการศึกษาที่จะทำ: ความเอนเอียง ความเป็นเชิงเส้น ความเสถียร Gauge R&R ทุกการศึกษาเสียเงิน</li><li>วินิจฉัยปัญหาหลัก แล้วเลือกวิธีแก้</li><li>งบ 80,000 บาท ทำทุกการศึกษาทุกเคสงบแทบไม่พอ</li></ul><p class="note">ข้อมูลและตัวละครสมมุติ ดัดแปลงจากตัวอย่างในบทที่ 10 · กด ? ดูว่าการศึกษาแต่ละแบบดูอะไร</p><button class="bb" id="iGo">เข้าห้องแล็บ</button>';
+$('iGo').onclick=()=>{$('ovI').hidden=true;newGame()};
+window.__G=()=>G;window.__CASES=CASES;window.__render=()=>render();window.__run=(id,k)=>{G=G||{};G.c=CASES[id]();return runStudy(k)};
+}
+</script>
+</body>
+</html>

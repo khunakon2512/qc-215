@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ลูกปัดแดงของ Deming</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600&family=Sarabun:wght@400;600&display=swap">
+<style>
+/* VOICE: โรงงานลูกปัดขาวที่ผู้จัดการพยายามทุกทาง ตลกแต่จบด้วยบทเรียนจริงจัง
+   IDEA: กระดานผลงานรายวันบนผนังโรงงาน กับกล่องลูกปัดและไม้ตัก 50 หลุม
+   PICTURE: กล่องลูกปัดขาวปนแดง ไม้ตักที่ขึ้นลูกปัดของแต่ละคน และกระดานตัวเลข 8 วัน
+   COLOUR and TYPE: กรมท่ากับส้มอิฐตามวิชา ลูกปัดแดงสดบนขาวนวล · Kanit Sarabun
+   LAYOUT: จอเดียว กล่องกับไม้ตักบน มาตรวัด กระดาน เสียงพนักงาน ปุ่มประชุมเช้าล่าง */
+:root{color-scheme:light dark;
+--bg:light-dark(#F6F4EE,#0F1A2B);--card:light-dark(#FFFFFF,#18263C);--ink:light-dark(#14263F,#EEF1F5);
+--soft:light-dark(#4A5A70,#AFC0D4);--line:light-dark(#DCD6C6,#2C3D57);--acc:light-dark(#B85A14,#F0A472);
+--navy:light-dark(#14263F,#2F5D8A);--ok:light-dark(#1B7A6C,#5FC2AE);--bad:light-dark(#A8323A,#F2818A);
+--red:#D7263D;--white:light-dark(#FBFAF6,#E9EEF3);--box:light-dark(#8A6A4A,#6B5038);--boxin:light-dark(#5C4630,#3E2E1F);--wood:light-dark(#C9A77A,#8C6E48);--wood2:light-dark(#A9875C,#6B5038);--hole:light-dark(#8C6E48,#4E3A26);--bub:light-dark(#FFF4E6,#2E2416)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 'Sarabun',Tahoma,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:'Kanit',Tahoma,sans-serif;font-weight:500;margin:0}
+.app{height:100dvh;max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:5px;padding:8px 12px 6px}
+header{display:flex;align-items:center;gap:8px}
+header h1{font-size:17px;line-height:1.2;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{font:500 13px 'Kanit',sans-serif;padding:3px 10px;border-radius:999px;background:var(--navy);color:#F6F4EE;white-space:nowrap}
+.spd{height:30px;padding:0 9px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:12.5px 'Sarabun',sans-serif;cursor:pointer;white-space:nowrap}
+.ib{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 18px 'Kanit',sans-serif;cursor:pointer}
+.top{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:5px}
+.top svg{width:100%;height:auto;display:block;max-height:92px}
+.cap{font-size:12px;color:var(--soft);text-align:center;line-height:1.25;min-height:2.5em}
+.cap b{color:var(--ink);font-family:'Kanit',sans-serif;font-weight:500}
+.meters{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.mt{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px 7px 5px;font-size:11.5px;color:var(--soft);line-height:1.15}
+.mt b{display:block;font:500 15px 'Kanit',sans-serif;color:var(--ink);white-space:nowrap}
+.mt .bar{height:5px;border-radius:3px;background:var(--line);margin-top:2px;overflow:hidden}.mt .bar i{display:block;height:100%;border-radius:3px}
+.brd{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:3px 5px;flex:1;min-height:0;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:3px 2px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+th{font:500 11.5px 'Kanit',sans-serif;color:var(--soft)}
+td:first-child,th:first-child{text-align:left}
+td.nm{font-family:'Kanit',sans-serif;font-weight:500;white-space:normal;line-height:1.1;font-size:13px}
+td.nm i{display:block;font:11px 'Sarabun',sans-serif;font-style:normal;color:var(--soft)}
+td.v{font:500 14px 'Kanit',sans-serif;font-variant-numeric:tabular-nums}
+td.hi{color:var(--bad)}td.lo{color:var(--ok)}
+td.now{background:var(--bub)}
+.say{display:flex;gap:7px;background:var(--bub);border:2px solid var(--acc);border-radius:14px;padding:7px 11px;font-size:15px;line-height:1.35;min-height:56px;align-items:flex-start}
+.say b{flex:none;font-family:'Kanit',sans-serif;font-weight:500;color:var(--acc);white-space:nowrap}
+.go{height:50px;border-radius:14px;border:0;background:var(--acc);color:light-dark(#FFFFFF,#14263F);font:500 18px 'Kanit',sans-serif;cursor:pointer;width:100%}
+.go:disabled{opacity:.5;cursor:default}
+.credit{margin:0;text-align:center;font-size:12px;color:var(--soft);line-height:1.2}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.ov{position:fixed;inset:0;background:rgba(10,18,30,.55);display:flex;align-items:center;justify-content:center;padding:12px;z-index:5}
+.ov[hidden]{display:none}
+.dlg{background:var(--bg);color:var(--ink);border-radius:18px;max-width:520px;width:100%;max-height:94dvh;overflow:auto;padding:15px 14px}
+.dlg h2{font-size:20px;line-height:1.2;margin-bottom:5px}
+.dlg h3{font-size:14.5px;margin:10px 0 2px;display:flex;gap:6px;align-items:center}
+.dlg p,.dlg li{font-size:14.5px;margin:5px 0}
+.dlg ul{padding-left:20px;margin:6px 0}
+.who{font:500 14px 'Kanit',sans-serif;color:var(--acc)}
+.act{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:4px}
+.a{text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:6px 8px;cursor:pointer;font:12.5px/1.25 'Sarabun',sans-serif;min-height:46px}
+.a b{display:block;font:500 13.5px 'Kanit',sans-serif}
+.a[aria-pressed=true]{border:2px solid var(--acc);background:var(--bub)}
+.a.on{border:2px solid var(--ok)}
+.a:disabled{opacity:.55;cursor:default}
+.a.w{grid-column:1/-1}
+.tg{font:600 11px 'Kanit',sans-serif;padding:0 7px;border-radius:6px;color:#FFFFFF;background:var(--navy)}
+.tg.s{background:var(--ok)}
+.ch{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:9px 12px;margin-top:7px;cursor:pointer;font:14.5px/1.3 'Sarabun',sans-serif}
+.ch b{display:block;font:500 15.5px 'Kanit',sans-serif}
+.ch span{font-size:13px;color:var(--soft)}
+.dlg .b{width:100%;height:50px;border-radius:14px;border:0;background:var(--navy);color:#F6F4EE;font:500 17px 'Kanit',sans-serif;margin-top:10px;cursor:pointer}
+.dlg .b.alt{background:var(--acc);color:light-dark(#FFFFFF,#14263F)}
+.note{font-size:12.5px;color:var(--soft)}
+.big{font:600 clamp(24px,7vw,32px)/1.1 'Kanit',sans-serif;color:var(--acc)}
+.fig{position:relative;height:180px;margin:6px 0}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.lsn{font-size:13px}.lsn td,.lsn th{white-space:normal;text-align:left;vertical-align:top}
+.lsn td.n,.lsn th.n{text-align:right;white-space:nowrap}
+@media (max-height:700px){.cap{display:none}.say{min-height:38px;font-size:12.5px}.go{height:44px}}
+</style>
+<script src="../config.js"></script><script src="../games.js"></script><script src="../qc-log.js"></script>
+</head>
+<body>
+<div class="app">
+<header><h1>ลูกปัดแดงของ Deming</h1><button class="spd" id="spd" aria-label="ความเร็วการเล่น"></button><span class="chip" id="day"></span><button class="ib" id="help" aria-label="วิธีเล่น">?</button></header>
+<div class="top">
+<div><svg id="box" viewBox="0 0 200 120" aria-label="กล่องลูกปัดขาวปนแดง"></svg><div class="cap" id="cb"></div></div>
+<div><svg id="pad" viewBox="0 0 200 120" aria-label="ไม้ตัก 50 หลุม"></svg><div class="cap" id="cp"></div></div>
+</div>
+<div class="meters" id="mtr"></div>
+<div class="brd"><table id="tb"></table></div>
+<div class="say" id="say"></div>
+<button class="go" id="go"></button>
+<p class="credit">จัดทำโดย หลักสูตรครุศาสตร์เครื่องกล มทร.ธัญบุรี</p>
+</div>
+
+<div class="ov" id="ovI"><div class="dlg">
+<h2>บริษัท ลูกปัดขาวสะอาด จำกัด</h2>
+<p>ลูกค้าซื้อเฉพาะลูกปัด<b>สีขาว</b> (ของดี) ลูกปัด<b>สีแดง</b>คือของเสีย พนักงาน 6 คนตักลูกปัดคนละ 50 เม็ดต่อวัน ด้วยไม้ตักอันเดียวกัน ห้ามเลือกเม็ด ทำงาน 8 วัน</p>
+<ul>
+<li>ลูกปัดขาวขายได้เม็ดละ 200 บาท · แดงที่หลุดถึงลูกค้าโดนเคลมเม็ดละ 300 บาท · ค่าแรงวันละ 12,000 · ค่าเช่าและค่าไฟวันละ 10,000</li><li>เงินทุนตั้งต้น 10,000 บาท ถ้าเงินสดติดลบ <b>โรงงานเจ๊ง</b> ทันที</li>
+<li>ลูกค้าได้ลูกปัดแดงมากหลายวัน ความพอใจจะลด ต่ำกว่า 40 เขาสั่งน้อยลง 20%</li>
+<li>ทุกเช้ามีประชุม เลือกวิธี<b>บริหารคน</b> (ชม ตำหนิ ไล่ออก โควตา โบนัส ฯลฯ) และ<b>ปรับปรุงระบบ</b> (มีค่าใช้จ่าย)</li>
+<li>ความกลัวสูง ข้อมูลจะเริ่มโกหก และคนจะลาออก</li>
+</ul>
+<p>เป้าหมาย: รอดครบ 8 วัน กำไรมากที่สุด ลูกค้ายังรักเรา ตอนจบผู้จัดการจะได้เกรด A ถึง F</p><p class="note">ปุ่มความเร็วมุมบนปรับให้ช้าลงได้ ถ้าอ่านคำพูดพนักงานไม่ทัน</p>
+<p class="note">ดัดแปลงจากการทดลองลูกปัดแดง (Red Bead Experiment) ที่ W. Edwards Deming ใช้สอน · ชื่อพนักงาน บทพูด และตัวเลขเป็นเรื่องแต่งเพื่อการเรียน</p>
+<button class="b alt" id="iok">เริ่มงาน</button>
+</div></div>
+<div class="ov" id="ovEv" hidden><div class="dlg" id="evBody"></div></div>
+<div class="ov" id="ovM" hidden><div class="dlg" id="mBody"></div></div>
+<div class="ov" id="ovE" hidden><div class="dlg" id="eBody"></div></div>
+
+<script>
+{
+const DAYS=8,N=50,PRICE=200,CLAIM=300,SCRAP=80,WAGE=12000,HIRE=5000,OVER=10000,CASH0=10000;
+const SPEEDS=[['ช้า',2600],['ปกติ',1500],['เร็ว',600]];let SPD=0;
+const STAFF=[['น้องเอ','เด็กใหม่ไฟแรง'],['พี่บี','ชอบคิดว่าตัวเองโชคดี'],['ป้าจุ๋ม','อายุงานมากสุด'],['เจ๊ดา','เถียงเก่ง'],['ตี๋','เล่นมือถือตอนพัก'],['ลุงเปี๊ยก','ใกล้เกษียณ']];
+const NEWBIE=['น้องโอ๊ต','น้องแพร','น้องเจมส์','น้องมุก','น้องบอส','น้องฝน'];
+const PEOPLE=[
+ {k:'praise',n:'ยกย่องพนักงานดีเด่น',h:'คนที่แดงน้อยสุดเมื่อวาน',fear:0,pt:'ข้อ 12',d1:false},
+ {k:'warn',n:'ตักเตือนคนที่แดงมากสุด',h:'ต่อหน้าทุกคน · กลัว +15',fear:15,pt:'ข้อ 8',d1:false},
+ {k:'fire',n:'ไล่ออกคนที่แย่ที่สุด',h:'จ้างใหม่ 5,000 · กลัว +25',fear:25,pt:'ข้อ 8',d1:false},
+ {k:'slogan',n:'ติดป้าย "ของเสียเป็นศูนย์!"',h:'ฟรี · กลัว +5',fear:5,pt:'ข้อ 10'},
+ {k:'quota',n:'โควตาห้ามเกิน 7 เม็ด',h:'เกินหักเงินคนละ 200 · กลัว +15',fear:15,pt:'ข้อ 11'},
+ {k:'bonus',n:'โบนัสคนที่ได้ไม่เกิน 7 เม็ด',h:'คนละ 500 บาท',fear:0,pt:'ข้อ 12'},
+ {k:'tech',n:'สอนเทคนิคตักเอียง 45 องศา',h:'ผู้จัดการคิดเอง',fear:0,pt:'ข้อ 6'},
+ {k:'pray',n:'จุดธูปขอพรศาลพระภูมิ',h:'ค่าธูป 20 บาท',fear:0,pt:'-'}];
+const SYS=[
+ {k:'sort',n:'จ้างคนคัดแดง 100% ก่อนส่ง',h:'6,000/วัน · คัดได้ 95% · ที่คัดออกทิ้ง 80/เม็ด',tog:true,pt:'ข้อ 3'},
+ {k:'sieve',n:'ตะแกรงคัดตอนรับลูกปัด',h:'3,000/วัน · แดงในกล่องลด 30%',tog:true,pt:'ข้อ 4'},
+ {k:'sup',n:'เปลี่ยนผู้ส่งมอบเจ้าคุณภาพ',h:'ค่าวัตถุดิบ +5,000/วัน · แดงในกล่องเหลือ 8%',tog:true,pt:'ข้อ 4'},
+ {k:'qc',n:'ประชุมกลุ่มคิวซีหาสาเหตุ',h:'2,000 · ได้ผลเมื่อคนไม่กลัว',pt:'ข้อ 8, 14'},
+ {k:'paddle',n:'ทำไม้ตักใหม่',h:'10,000 ครั้งเดียว · แก้สาเหตุที่กลุ่มคิวซีพบ',pt:'ข้อ 5',need:'found'}];
+const LINE={low:['ผมว่าผมมีพรสวรรค์ครับ','วันนี้ใส่เสื้อสีขาวมา ดวงดี','สงสัยไม้ตักชอบหนู','เคล็ดลับคือหายใจลึก ๆ ก่อนตัก'],
+ mid:['ก็ตักเหมือนทุกวันนะ','เฉย ๆ ครับ ไม่ร้อนไม่หนาว','พรุ่งนี้จะพยายามมากขึ้นค่ะ'],
+ high:['ไม้ตักมันเกลียดผม','หนูตักเหมือนเดิมทุกอย่างเลยนะคะ','ขอเปลี่ยนกล่องได้ไหมครับ','ลูกปัดแดงวิ่งเข้าหาผมเอง'],
+ fear:['(มือสั่น) ข...ขอโทษครับ','ไม่กล้ามองหน้าผู้จัดการเลยค่ะ','อย่าไล่ผมออกนะครับ ลูกยังเล็ก']};
+const EV=[
+ {t:'ผู้ส่งมอบเจ้าเดิมเสนอลดราคา',who:'ฝ่ายจัดซื้อ',x:'"ลดให้วันละ 2,000 บาทเลยเฮีย แต่ช่วงนี้ลูกปัดแดงอาจปนมาเยอะขึ้นนิดนึงนะ"',cond:s=>!s.sys.sup&&!s.cheap,
+  ch:[{l:'รับข้อเสนอ ถูกไว้ก่อน',h:'ประหยัด 2,000/วัน · แดงในกล่อง 25%',f:s=>{s.cheap=true;return'ได้ลูกปัดราคาถูก กล่องดูแดงขึ้นนิดหน่อย (Deming ข้อ 4: อย่าซื้อเพราะราคาอย่างเดียว)'}},
+      {l:'ปฏิเสธ',h:'ไม่มีผล',f:s=>'ฝ่ายจัดซื้อพยักหน้า แต่แอบเสียดายส่วนลด'}]},
+ {t:'เจ้านายใหญ่มาเยี่ยมโรงงาน',who:'เลขาเจ้านาย',x:'"ท่านอยากเห็นป้ายคำขวัญเต็มผนัง จะได้ถ่ายรูปลงเฟซบุ๊กบริษัทค่ะ"',
+  ch:[{l:'ติดป้ายเพิ่มอีก 10 แผ่น',h:'กลัว +10',f:s=>{s.fear+=10;return'ป้ายเต็มผนังจนไม่เห็นหน้าต่าง ลูกปัดแดงยังเท่าเดิม'}},
+      {l:'พาเจ้านายดูข้อมูลและแผนปรับปรุงระบบ',h:'ไม่มีค่าใช้จ่าย',f:s=>{const n=['sort','sieve','sup','paddle'].filter(k=>s.sys[k]).length;return n?'เจ้านายพยักหน้า "อย่างนี้ค่อยน่าลงทุน" แล้วขอรูปกราฟไปลงเฟซบุ๊กแทน':'เจ้านายถามว่า "แล้วแผนปรับปรุงอยู่ไหน" คุณยิ้มแห้ง'}}]},
+ {t:'ลูกค้าส่งอีเมลมาตัวหนังสือสีแดงทั้งฉบับ',who:'ฝ่ายขาย',x:'"ลูกปัดแดงปนมาอีกแล้ว! ถ้ายังเป็นแบบนี้จะไปซื้อเจ้าอื่น"',cond:s=>s.cust<75,
+  ch:[{l:'ส่งลูกปัดชดเชยฟรี',h:'10,000 บาท · ลูกค้าพอใจ +12',f:s=>{s.extra+=10000;s.cust+=12;return'ลูกค้าใจเย็นลง แต่บอกว่า "ครั้งหน้าไม่รอดนะ"'}},
+      {l:'ตอบขอโทษอย่างสุภาพ',h:'ฟรี · ลูกค้าพอใจ −3',f:s=>{s.cust-=3;return'ลูกค้าตอบกลับคำเดียว "อืม"'}}]},
+ {t:'โรงอาหารปิดซ่อม พนักงานหิวข้าว',who:'ป้าจุ๋ม',x:'"หิวจนเห็นลูกปัดขาวเป็นข้าวเหนียวแล้วค่ะผู้จัดการ"',
+  ch:[{l:'สั่งข้าวกล่องให้ทุกคน',h:'3,000 บาท · กลัว −10',f:s=>{s.extra+=3000;s.fear-=10;return'ทุกคนอิ่ม บรรยากาศดีขึ้นทันที'}},
+      {l:'ให้อดทนไปก่อน',h:'กลัว +8',f:s=>{s.fear+=8;return'เสียงท้องร้องดังกว่าเสียงลูกปัดกระทบกัน'}}]},
+ {t:'กล่องรับความคิดเห็นของพนักงาน',who:'ฝ่ายบุคคล',x:'ถึงเวลาเปิดกล่องรับความคิดเห็นประจำสัปดาห์',cond:s=>!s.found,
+  ch:[{l:'เปิดอ่านต่อหน้าทุกคน',h:'ถ้าคนไม่กลัว อาจได้ไอเดียดี',f:s=>{if(s.fear<40){s.found=true;return'มีโน้ตจากลุงเปี๊ยก: "หลุมไม้ตักบางหลุมลึกผิดปกติ ลูกปัดแดงซึ่งหนักกว่าเลยตกลงไปง่าย" (ปลดล็อกการทำไม้ตักใหม่)'}return'ในกล่องมีแต่ห่อขนม กับโน้ตว่า "ไม่มีอะไรครับ ทุกอย่างดีมาก" เพราะไม่มีใครกล้าเขียน'}},
+      {l:'ไม่ต้องอ่าน เสียเวลา',h:'ไม่มีผล',f:s=>'กล่องรับความคิดเห็นถูกใช้เป็นที่วางแก้วกาแฟต่อไป'}]}];
+const $=id=>document.getElementById(id);
+const fm=v=>Math.round(v).toLocaleString('th-TH');
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+let S;
+
+function pNow(s){let p=s.sys.sup?0.08:(s.cheap?0.25:0.2);if(s.sys.sieve)p*=0.7;if(s.sys.paddle)p*=0.7;return p}
+function fresh(){return{day:1,fear:0,cust:70,profit:0,cash:CASH0,staff:STAFF.map(x=>({n:x[0],d:x[1],res:[],tag:''})),hire:0,sys:{},cheap:false,found:false,acts:[],
+ hidden:0,hidCount:[],pts:[],dayLog:[],extra:0,quit:[],busy:false,evUsed:[],say:['ผู้จัดการ (คุณ)','วันแรกของการทำงาน ลูกค้าต้องการลูกปัดขาวล้วน ไปประชุมเช้ากันเลย']}}
+
+function drawBox(){const p=pNow(S);
+ let s='<rect x="8" y="22" width="184" height="92" rx="10" fill="var(--box)"/><rect x="14" y="28" width="172" height="80" rx="6" fill="var(--boxin)"/>';
+ let seed=7;const r=()=>(seed=(seed*9301+49297)%233280)/233280;
+ for(let i=0;i<260;i++){const x=20+r()*160,y=34+r()*68,red=r()<p;s+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="3.4" fill="'+(red?'var(--red)':'var(--white)')+'"/>'}
+ s+='<text x="100" y="15" font-size="12" text-anchor="middle" fill="currentColor" font-family="Kanit">กล่องลูกปัด · แดง '+(p*100).toFixed(p<0.1?1:0)+'%</text>';
+ $('box').innerHTML=s;
+ $('cb').innerHTML=(S.sys.sup?'ผู้ส่งมอบเจ้าคุณภาพ':S.cheap?'ผู้ส่งมอบเจ้าเดิม (ราคาพิเศษ)':'ผู้ส่งมอบเจ้าถูกที่สุด')+(S.sys.sieve?' + ตะแกรง':'')+(S.sys.paddle?'<br>ไม้ตักใหม่':'<br>ไม้ตักอันเดิม');
+}
+function drawPad(cnt,label){
+ let s='<rect x="10" y="20" width="150" height="86" rx="8" fill="var(--wood)"/><rect x="160" y="54" width="36" height="16" rx="5" fill="var(--wood2)"/>';
+ const reds=new Set();if(cnt!=null){while(reds.size<cnt)reds.add(Math.floor(Math.random()*N))}
+ for(let i=0;i<N;i++){const cx=22+(i%10)*14.2,cy=31+Math.floor(i/10)*15.5;s+='<circle cx="'+cx+'" cy="'+cy+'" r="5.2" fill="'+(cnt==null?'var(--hole)':reds.has(i)?'var(--red)':'var(--white)')+'"/>'}
+ s+='<text x="85" y="15" font-size="12" text-anchor="middle" fill="currentColor" font-family="Kanit">ไม้ตัก 50 หลุม</text>';
+ $('pad').innerHTML=s;$('cp').innerHTML=label||'ยังไม่มีใครตัก';
+}
+function meter(l,v,t,c){return'<div class="mt">'+l+'<b>'+t+'</b><div class="bar"><i style="width:'+cl(v,0,100)+'%;background:var('+c+')"></i></div></div>'}
+function render(){
+ $('day').textContent=S.dead?'เจ๊ง':S.day>DAYS?'จบ 8 วัน':'วันที่ '+S.day+'/'+DAYS;$('spd').textContent='เล่น'+SPEEDS[SPD][0];
+ $('mtr').innerHTML=meter("เงินสด",S.cash/3000,fm(S.cash),S.cash<15000?'--bad':'--ok')+meter('ลูกค้าพอใจ',S.cust,Math.round(S.cust),S.cust<40?'--bad':'--navy')+meter('ความกลัว',S.fear,Math.round(S.fear)+'%',S.fear>=50?'--bad':'--acc')+meter('แดงในกล่อง',pNow(S)*400,(pNow(S)*100).toFixed(1)+'%','--bad');
+ let h='<tr><th>พนักงาน</th>'+Array.from({length:DAYS},(_,i)=>'<th>'+(i+1)+'</th>').join('')+'<th>รวม</th></tr>';
+ S.staff.forEach((w,wi)=>{h+='<tr><td class="nm">'+w.n+'<i>'+(w.tag||w.d)+'</i></td>'+Array.from({length:DAYS},(_,d)=>{const x=w.res[d],dv=S.staff.map(q=>q.res[d]).filter(z=>z!=null);
+  let c='v';if(x!=null&&dv.length===6){if(x===Math.max(...dv))c+=' hi';if(x===Math.min(...dv))c+=' lo'}if(S.cur&&S.cur.d===d&&S.cur.w===wi)c+=' now';
+  return'<td class="'+c+'">'+(x==null?'':x)+'</td>'}).join('')+'<td class="v">'+w.res.filter(x=>x!=null).reduce((a,b)=>a+b,0)+'</td></tr>'});
+ $('tb').innerHTML=h;$('say').innerHTML='<b>'+S.say[0]+':</b><span>'+S.say[1]+'</span>';
+ $('go').textContent=S.dead||S.day>DAYS?'ดูผลวิเคราะห์':'ประชุมเช้าวันที่ '+S.day;$('go').disabled=S.busy;
+ drawBox();
+}
+
+function morning(){
+ if(S.dead||S.day>DAYS){finale();return}
+ if(S.day>=2&&Math.random()<0.5){const pool=EV.filter((e,i)=>!S.evUsed.includes(i)&&(!e.cond||e.cond(S)));
+  if(pool.length){const e=rnd(pool);S.evUsed.push(EV.indexOf(e));
+   $('evBody').innerHTML='<p class="who">'+e.who+' · เช้าวันที่ '+S.day+'</p><h2>'+e.t+'</h2><p>'+e.x+'</p>'+e.ch.map((c,i)=>'<button class="ch" data-c="'+i+'"><b>'+c.l+'</b><span>'+c.h+'</span></button>').join('');
+   $('ovEv').hidden=false;
+   $('evBody').onclick=ev=>{const b=ev.target.closest('[data-c]');if(!b)return;const c=e.ch[+b.dataset.c],msg=c.f(S);S.fear=cl(S.fear,0,100);S.cust=cl(S.cust,0,100);S.acts.push({day:S.day,k:'ev',n:e.t+' → '+c.l});render();
+    $('evBody').onclick=null;$('evBody').innerHTML='<p class="who">'+e.who+'</p><h2>'+c.l+'</h2><p>'+msg+'</p><button class="b" id="evOk">ไปประชุมเช้า</button>';
+    $('evOk').onclick=()=>{$('ovEv').hidden=true;meeting()}};
+   return}}
+ meeting();
+}
+
+function meeting(){
+ const pick={},tog={...S.sys};
+ const ppl=PEOPLE.filter(a=>!(a.d1===false&&S.day===1));
+ const btnS=a=>{if(a.need&&!S[a.need])return'';if(a.k==='paddle'&&S.sys.paddle)return'<button class="a w" disabled><b>ไม้ตักใหม่</b>ใช้อยู่แล้ว</button>';
+  if(a.tog)return'<button class="a'+(tog[a.k]?' on':'')+'" data-t="'+a.k+'" aria-pressed="'+!!tog[a.k]+'"><b>'+a.n+'</b>'+a.h+'<br>'+(tog[a.k]?'เปิดอยู่ (แตะเพื่อปิด)':'ปิดอยู่')+'</button>';
+  return'<button class="a'+(a.k==='paddle'?' w':'')+'" data-k="'+a.k+'" aria-pressed="false"><b>'+a.n+'</b>'+a.h+'</button>'};
+ const body=()=>'<p class="note">ประชุมเช้าวันที่ '+S.day+' · ความกลัวตอนนี้ '+Math.round(S.fear)+'%</p><h2>วันนี้จะทำอะไรดี</h2>'
+  +'<h3><span class="tg">คน</span>บริหารคน</h3><div class="act">'+ppl.map(a=>'<button class="a" data-k="'+a.k+'" aria-pressed="'+!!pick[a.k]+'"><b>'+a.n+'</b>'+a.h+'</button>').join('')+'</div>'
+  +'<h3><span class="tg s">ระบบ</span>ปรับปรุงระบบ</h3><div class="act">'+SYS.map(a=>btnS(a).replace('data-k="'+a.k+'" aria-pressed="false"','data-k="'+a.k+'" aria-pressed="'+!!pick[a.k]+'"')).join('')+'</div>'
+  +'<button class="b alt" id="mGo">เริ่มทำงาน</button>';
+ $('mBody').innerHTML=body();$('ovM').hidden=false;
+ $('mBody').onclick=e=>{const k=e.target.closest('[data-k]'),t=e.target.closest('[data-t]');
+  if(k){pick[k.dataset.k]=!pick[k.dataset.k];k.setAttribute('aria-pressed',!!pick[k.dataset.k])}
+  else if(t){tog[t.dataset.t]=!tog[t.dataset.t];$('mBody').innerHTML=body()}
+  else if(e.target.id==='mGo'){$('ovM').hidden=true;apply(Object.keys(pick).filter(x=>pick[x]),tog)}};
+}
+
+function apply(ks,tog){
+ const d=S.day-1,prev=d-1,msgs=[];S.today={cost:0,quota:false,bonus:false};
+ const yest=S.staff.map(w=>w.res[prev]),best=prev>=0?yest.indexOf(Math.min(...yest)):-1,worst=prev>=0?yest.indexOf(Math.max(...yest)):-1;
+ S.staff.forEach(w=>w.tag='');
+ SYS.filter(a=>a.tog).forEach(a=>{if(!!tog[a.k]!==!!S.sys[a.k]){S.sys[a.k]=!!tog[a.k];S.acts.push({day:S.day,k:a.k,n:(tog[a.k]?'เริ่ม':'เลิก')+a.n});msgs.push((tog[a.k]?'เริ่ม':'เลิก')+a.n)}});
+ if(S.sys.sup)S.cheap=false;
+ ks.forEach(k=>{const a=PEOPLE.find(x=>x.k===k)||SYS.find(x=>x.k===k);S.acts.push({day:S.day,k,n:a.n});if(a.fear)S.fear+=a.fear;
+  if(k==='praise'&&best>=0){S.staff[best].tag='ดีเด่นเมื่อวาน';msgs.push(S.staff[best].n+' ได้ใบประกาศ ยิ้มแก้มปริ')}
+  if(k==='warn'&&worst>=0){S.staff[worst].tag='ถูกเรียกพบ';msgs.push(S.staff[worst].n+' ถูกตำหนิต่อหน้าทุกคน หน้าซีดเหมือนลูกปัดขาว')}
+  if(k==='fire'&&worst>=0){const old=S.staff[worst].n,nb=NEWBIE[S.hire%NEWBIE.length];S.hire++;S.staff[worst].n=nb;S.staff[worst].d='มาแทน'+old;S.today.cost+=HIRE;msgs.push(old+' ถูกไล่ออก '+nb+' มาแทน')}
+  if(k==='slogan')msgs.push('ติดป้าย "ของเสียเป็นศูนย์!" ลุงเปี๊ยกถามว่า "แล้วต้องทำยังไงล่ะ"');
+  if(k==='quota'){S.today.quota=true;msgs.push('ประกาศโควตา เจ๊ดาถามว่า "แล้วจะให้ไปบอกลูกปัดยังไง"')}
+  if(k==='bonus'){S.today.bonus=true;msgs.push('ประกาศโบนัส ตี๋เริ่มสวดมนต์')}
+  if(k==='tech')msgs.push('สาธิตการตักเอียง 45 องศา ลูกปัดหกเต็มพื้น ทุกคนพยักหน้าเหมือนเข้าใจ');
+  if(k==='pray'){S.today.cost+=20;msgs.push('จุดธูปแล้ว ป้าจุ๋มบอกว่า "เจ้าที่ไม่รับงานนี้นะคะ"')}
+  if(k==='qc'){S.today.cost+=2000;if(S.fear<30){if(!S.found){S.found=true;msgs.push('กลุ่มคิวซีพบสาเหตุ: หลุมไม้ตักบางหลุมลึกผิดปกติ ลูกปัดแดงซึ่งหนักกว่าตกลงไปง่าย (ปลดล็อกไม้ตักใหม่)')}else msgs.push('กลุ่มคิวซีเสนอว่าทำไม้ตักใหม่ตามที่พบไว้แล้ว')}else msgs.push('ประชุมกลุ่มคิวซีเงียบกริบ ไม่มีใครกล้าพูด เพราะกลัวโดนตำหนิ (ความกลัว '+Math.round(S.fear)+'%)')}
+  if(k==='paddle'){S.sys.paddle=true;S.today.cost+=10000;msgs.push('ไม้ตักใหม่มาแล้ว หลุมเท่ากันทุกหลุม')}
+ });
+ S.fear=cl(S.fear,0,100);
+ S.say=['ผู้จัดการ (คุณ)',msgs.length?msgs.join(' · '):'วันนี้ไม่มีมาตรการใหม่ ทำงานตามปกติ'];
+ // resignations from fear
+ if(S.fear>=70&&Math.random()<0.5){const wi=Math.floor(Math.random()*6),old=S.staff[wi].n,nb=NEWBIE[S.hire%NEWBIE.length];S.hire++;S.staff[wi].n=nb;S.staff[wi].d='มาแทน'+old+' ที่ลาออก';S.today.cost+=HIRE;S.quit.push(old);S.say=['ฝ่ายบุคคล',old+' ยื่นใบลาออก บอกว่า "ทนบรรยากาศไม่ไหว" ต้องจ้าง '+nb+' แทน 5,000 บาท']}
+ run(d);
+}
+
+function binom(p){let c=0;for(let i=0;i<N;i++)if(Math.random()<p)c++;return c}
+function run(d){
+ S.busy=true;render();let i=0;const sp=SPEEDS[SPD][1],p=pNow(S);S.todayHid=0;
+ const next=()=>{
+  if(i>=6){endDay(d,p);return}
+  const w=S.staff[i],real=binom(p);let rep=real;
+  if(S.fear>=50&&real>6&&Math.random()<0.5){const h=Math.min(real-5,1+Math.floor(Math.random()*3));rep=real-h;S.hidden+=h;S.todayHid+=h;S.hidCount.push({n:w.n,d:d+1,h})}
+  w.res[d]=rep;S.pts.push({d,real,rep,p});S.cur={d,w:i};
+  drawPad(real,rep<real?'<b>'+w.n+'</b> รายงานว่าได้แดง <b>'+rep+'</b> เม็ด<br>(ทำไมมือล้วงกระเป๋าแปลก ๆ)':'<b>'+w.n+'</b> ตักได้แดง <b>'+real+'</b> เม็ด');
+  S.say=[w.n,rnd(S.fear>=50&&Math.random()<0.5?LINE.fear:real<=Math.round(N*p*0.7)?LINE.low:real<=Math.round(N*p*1.3)?LINE.mid:LINE.high)];render();i++;setTimeout(next,sp)};
+ setTimeout(next,250);
+}
+
+function endDay(d,p){
+ const real=S.pts.filter(x=>x.d===d).reduce((a,x)=>a+x.real,0),rep=S.staff.map(w=>w.res[d]),white=6*N-real;
+ const caught=S.sys.sort?Math.round(Math.max(0,real-S.todayHid)*0.95):0,shippedRed=Math.max(0,real-S.todayHid-caught);
+ let cost=WAGE+OVER+S.today.cost+S.extra;S.extra=0;
+ const sysCost=(S.sys.sort?6000:0)+(S.sys.sieve?3000:0)+(S.sys.sup?5000:0)-(S.cheap?2000:0);cost+=sysCost;
+ const bonus=S.today.bonus?rep.filter(x=>x<=7).length*500:0,quotaCut=S.today.quota?rep.filter(x=>x>7).length*200:0;cost+=bonus-quotaCut;
+ const mult=S.cust<40?0.8:S.cust>=85?1.1:1,rev=white*PRICE*mult,ef=shippedRed*CLAIM,ifc=caught*SCRAP;
+ const pr=rev-cost-ef-ifc;S.profit+=pr;S.cash+=pr;
+ const r=shippedRed/(6*N);S.cust+=r<=0.05?6:r<=0.1?2:r<=0.15?-3:r<=0.2?-7:-10;S.cust=cl(S.cust,0,100);
+ S.fear=cl(S.fear-5,0,100);
+ S.dayLog.push({d:d+1,real,rep:rep.reduce((a,b)=>a+b,0),pr,rev,ef,ifc,cost,shippedRed,p});
+ const mx=Math.max(...rep),mn=Math.min(...rep);
+ let msg='วันนี้แดงรวม '+rep.reduce((a,b)=>a+b,0)+' เม็ด · '+S.staff[rep.indexOf(mn)].n+' น้อยสุด '+mn+' · '+S.staff[rep.indexOf(mx)].n+' มากสุด '+mx+' · กำไรวันนี้ '+fm(pr);
+ if(bonus)msg+=' · จ่ายโบนัส '+fm(bonus);if(quotaCut)msg+=' · หักเงินเกินโควตา '+fm(quotaCut);
+ if(S.todayHid)msg+=' · (บางคนรายงานต่ำผิดปกติ...)';
+ if(mult<1)msg+=' · ลูกค้าไม่พอใจ สั่งลดลง 20%';
+ if(S.cash<0){S.dead=d+1;msg='เงินสดติดลบ '+fm(S.cash)+' บาท ธนาคารโทรมาแล้ว... โรงงานเจ๊ง!'}
+ S.say=[S.dead?'ฝ่ายบัญชี':'หัวหน้ากะ',msg];S.cur=null;S.busy=false;S.day++;render();
+ if(S.dead||S.day>DAYS)setTimeout(finale,2200);
+}
+
+function baseline(){let cust=70,tot=0;for(let d=0;d<DAYS;d++){const real=6*N*0.2,mult=cust<40?0.8:cust>=85?1.1:1;tot+=(6*N-real)*PRICE*mult-WAGE-OVER-real*CLAIM;cust=cl(cust-10,0,100)}return tot}
+
+function finale(){
+ const P=S.pts,base=baseline(),used=S.acts;
+ const ppl=[...new Set(used.filter(a=>PEOPLE.some(p=>p.k===a.k)).map(a=>a.k))].map(k=>PEOPLE.find(p=>p.k===k));
+ const sysUsed=[...new Set(used.filter(a=>SYS.some(p=>p.k===a.k)).map(a=>a.k))].map(k=>SYS.find(p=>p.k===k));
+ const first=S.dayLog[0]||{real:0},last=S.dayLog[S.dayLog.length-1]||{real:0};
+ const harsh=used.filter(a=>a.k==='fire'||a.k==='warn'||a.k==='quota').length,fixed=S.sys.sup||S.sys.paddle;
+ let title,sub;
+ if(S.dead){title='โรงงานเจ๊ง! ในวันที่ '+S.dead;sub='ลุงเปี๊ยกปิดไฟโรงงานเป็นครั้งสุดท้าย ลูกปัดแดงยังนอนยิ้มอยู่ในกล่อง'}
+ else if(S.profit>=170000&&S.fear<30&&fixed){title='ผู้จัดการเกรด A';sub='สาย Deming ตัวจริง แก้ที่ระบบ คนไม่กลัว ลูกค้ารัก'}
+ else if(S.profit>=130000){title='ผู้จัดการเกรด B';sub=S.sys.sort&&!fixed?'มือดี แต่ยังพึ่งการตรวจคัดทุกวัน ลองแก้ที่ต้นเหตุดู':'มาถูกทางแล้ว อีกนิดเดียวถึงเกรด A'}
+ else if(S.profit>=70000){title='ผู้จัดการเกรด C';sub='พอใช้ แต่ยังแก้ไม่ถึงต้นเหตุ'}
+ else if(S.profit>=20000){title='ผู้จัดการเกรด D';sub=harsh>=3?'สายเหล็ก ตำหนิทุกวัน แต่ลูกปัดยังแดงเท่าเดิม':'บริหารด้วยดวง ศาลพระภูมิช่วยไม่ไหว'}
+ else{title='ผู้จัดการเกรด F';sub=harsh>=3?'ลูกปัดยังแดง คนก็หนี เกือบเจ๊งแล้ว':'รอดมาได้แบบหวุดหวิด กำไรแทบไม่เหลือ'}
+ const sysPts=P.map(p=>p);
+ try{const _g=(title.match(/เกรด ([A-F])/)||[])[1];QCLOG.report(S.dead?{score:0,grade:'เจ๊ง',detail:'เจ๊งวันที่ '+S.dead}:{score:QCLOG.fit(QCLOG.lin(S.profit,[[0,0],[20000,35],[70000,50],[130000,65],[170000,80],[260000,100]]),_g),grade:_g,detail:'กำไร '+Math.round(S.profit)})}catch(_e){}
+ $('eBody').innerHTML='<h2>'+title+'</h2><p>'+sub+'</p><div class="big">'+(S.dead?'เงินสด '+fm(S.cash)+' บาท':'กำไร 8 วัน '+fm(S.profit)+' บาท')+'</div>'
+ +'<p class="note">'+(S.dead?'ทำได้ '+S.dayLog.length+' วัน · ':'')+'ถ้าไม่ทำอะไรเลย 8 วัน (ค่าคาดหมาย) ได้ประมาณ '+fm(base)+' บาท · ลูกค้าพอใจปลายเกม '+Math.round(S.cust)+' · ความกลัว '+Math.round(S.fear)+'%</p>'
+ +'<h3>แดงหรือขาว ขึ้นกับกล่อง ไม่ได้ขึ้นกับคนตัก</h3>'
+ +'<div class="fig"><svg id="np" aria-label="แผนภูมิ np ของลูกปัดแดง 48 ครั้ง"></svg></div>'
+ +'<p class="note">จุด = ลูกปัดแดงจริงของแต่ละคนแต่ละวัน · เส้นกลางและเส้นควบคุมเปลี่ยนตามระบบในวันนั้น (สัดส่วนแดงในกล่อง)</p>'
+ +'<p>ภายในระบบเดียวกัน จุดเกือบทั้งหมดอยู่ในเส้นควบคุม ความต่างระหว่างคนคือโชค ส่วนที่ทำให้ระดับของเสียลดลงจริงคือการเปลี่ยนระบบ ลูกปัดแดงต่อคนเฉลี่ยวันแรก '+(first.real/6).toFixed(1)+' เม็ด วันสุดท้าย '+(last.real/6).toFixed(1)+' เม็ด</p>'
+ +(S.hidden?'<p><b>ความกลัวทำให้ข้อมูลโกหก:</b> พนักงานแอบซ่อนลูกปัดแดงรวม '+S.hidden+' เม็ด ตัวเลขบนกระดานจึงดูดีกว่าความจริง</p>':'')
+ +(S.quit.length?'<p><b>ลาออกเพราะบรรยากาศ:</b> '+S.quit.join(', ')+'</p>':'')
+ +(S.found?'':'<p class="note">ยังมีสาเหตุซ่อนอยู่ที่คุณไม่พบ ลองให้กลุ่มคิวซีหรือกล่องรับความคิดเห็นช่วย ตอนที่คนไม่กลัว</p>')
+ +'<table class="lsn"><tr><th>มาตรการ</th><th>ผลจริง</th><th>หลัก</th></tr>'
+ +sysUsed.map(a=>'<tr><td><b>'+a.n+'</b></td><td>'+({sort:'ลูกค้าได้แดงน้อยลง แต่จ่ายค่าคัดและทิ้งของเสียทุกวัน และคัดไม่หมด 100% (ตรวจหลังผลิต)',sieve:'แดงในกล่องลด 30% แต่ต้องจ่ายทุกวัน',sup:'แดงในกล่องลดจาก 20% เหลือ 8% แก้ที่ต้นทาง',qc:S.found?'พบสาเหตุที่ซ่อนอยู่ เพราะคนกล้าพูด':'ไม่ได้ผล เพราะคนกลัวจนไม่กล้าพูด',paddle:'แดงลดอีก 30% แก้ที่สาเหตุราก'}[a.k])+'</td><td>'+a.pt+'</td></tr>').join('')
+ +ppl.map(a=>'<tr><td><b>'+a.n+'</b></td><td>ไม่เปลี่ยนจำนวนลูกปัดแดง'+(a.fear?' · ความกลัวเพิ่ม':'')+'</td><td>'+a.pt+'</td></tr>').join('')
+ +'</table>'
+ +'<h3>กำไรรายวัน</h3><table class="lsn"><tr><th>วัน</th><th class="n">แดงจริง</th><th class="n">ถึงลูกค้า</th><th class="n">กำไร</th></tr>'+S.dayLog.map(x=>'<tr><td>'+x.d+'</td><td class="n">'+x.real+'</td><td class="n">'+x.shippedRed+'</td><td class="n">'+fm(x.pr)+'</td></tr>').join('')+'</table>'
+ +'<p class="note">หลักที่เกี่ยว: ข้อ 3 เลิกพึ่งการตรวจ · ข้อ 4 อย่าซื้อเพราะราคา · ข้อ 5 ปรับปรุงระบบ · ข้อ 6 อบรมที่ได้ผล · ข้อ 8 ขจัดความกลัว · ข้อ 10 เลิกคำขวัญ · ข้อ 11 เลิกโควตา · ข้อ 12 เลิกจัดอันดับ · ข้อ 14 ทุกคนร่วมเปลี่ยนแปลง</p>'
+ +'<button class="b alt" id="eNew">เล่นใหม่</button><button class="b" id="eClose">ดูกระดานอีกครั้ง</button>';
+ $('ovE').hidden=false;
+ requestAnimationFrame(()=>{const svg=$('np'),W=svg.clientWidth,H=svg.clientHeight,L=24,R=6,T=8,B=18,pw=W-L-R,ph=H-T-B,n=P.length,mx=Math.max(22,...P.map(p=>p.real))+1;
+  const X=i=>L+pw*(i+0.5)/n,Y=v=>T+ph*(1-v/mx);let s='';
+  for(let i=0;i<=mx;i+=5)s+='<text x="'+(L-3)+'" y="'+(Y(i)+4)+'" font-size="10" text-anchor="end" fill="var(--soft)" font-family="Sarabun">'+i+'</text>';
+  for(let d=0;d<DAYS;d++){const pts=P.filter(p=>p.d===d);if(!pts.length)continue;const p=pts[0].p,c=N*p,sd=Math.sqrt(N*p*(1-p)),x0=L+pw*(d*6)/n,x1=L+pw*(d*6+6)/n;
+   [[c+3*sd,'--bad','4 3'],[c,'--soft',''],[Math.max(0,c-3*sd),'--bad','4 3']].forEach(([v,col,da])=>s+='<line x1="'+x0+'" x2="'+x1+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var('+col+')" stroke-width="1.4" stroke-dasharray="'+da+'"/>');
+   if(d)s+='<line x1="'+x0+'" x2="'+x0+'" y1="'+T+'" y2="'+(T+ph)+'" stroke="var(--line)"/>';
+   s+='<text x="'+((x0+x1)/2)+'" y="'+(H-4)+'" font-size="10" text-anchor="middle" fill="var(--soft)" font-family="Sarabun">'+(d+1)+'</text>'}
+  s+='<polyline fill="none" stroke="var(--ink)" stroke-width="1.2" points="'+P.map((p,i)=>X(i)+','+Y(p.real)).join(' ')+'"/>';
+  P.forEach((p,i)=>{const c=N*p.p,sd=Math.sqrt(N*p.p*(1-p.p)),out=p.real>c+3*sd||p.real<c-3*sd;s+='<circle cx="'+X(i)+'" cy="'+Y(p.real)+'" r="'+(out?4.5:3.2)+'" fill="'+(out?'var(--acc)':'var(--red)')+'"/>'});
+  svg.innerHTML=s});
+ $('eNew').onclick=()=>{$('ovE').hidden=true;S=fresh();drawPad(null);render();$('ovI').hidden=false};
+ $('eClose').onclick=()=>{$('ovE').hidden=true};
+}
+
+$('go').onclick=morning;
+$('spd').onclick=()=>{SPD=(SPD+1)%SPEEDS.length;render()};
+$('help').onclick=()=>{$('ovI').hidden=false;$('iok').textContent='กลับไปทำงาน'};$('iok').onclick=()=>{$('ovI').hidden=true};
+window.__S=()=>S;
+S=fresh();drawPad(null);render();
+}
+</script>
+</body>
+</html>

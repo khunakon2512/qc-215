@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ลิ้นชักใบเสร็จ COQ</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600&family=Sarabun:wght@400;600&display=swap">
+<style>
+/* VOICE: โต๊ะฝ่ายบัญชีสิ้นปี ใบเสร็จกองพะเนิน ทุกใบมีเรื่องคุณภาพซ่อนอยู่ (หรือไม่มี)
+   IDEA: จัดใบเสร็จเป็น P A IF EF → คำนวณ COQ → อ่านข้อมูลหลายปีเลือกแบบจำลอง ตั้งงบป้องกัน
+   COLOUR and TYPE: กรมท่ากับส้มอิฐ พื้นครีม · Kanit หัวข้อ Sarabun เนื้อความ
+   LAYOUT: จอเดียว แถบสถานะ เรื่องเล่า พื้นที่หลัก ปุ่มเดียวล่าง */
+:root{color-scheme:light dark;
+--bg:light-dark(#F6F4EE,#0F1A2B);--card:light-dark(#FFFFFF,#18263C);--ink:light-dark(#14263F,#EEF1F5);
+--soft:light-dark(#4A5A70,#AFC0D4);--line:light-dark(#DCD6C6,#2C3D57);--acc:light-dark(#B85A14,#F0A472);
+--navy:light-dark(#14263F,#2F5D8A);--ok:light-dark(#1B7A6C,#5FC2AE);--bad:light-dark(#A8323A,#F2818A);
+--bub:light-dark(#FFF4E6,#2E2416);--hi:light-dark(#FDEBD8,#3A2A18);
+--cP:light-dark(#1B7A6C,#5FC2AE);--cA:light-dark(#2F5D8A,#8DB3D6);--cI:light-dark(#B85A14,#F0A472);--cE:light-dark(#A8323A,#F2818A);--cN:light-dark(#8A8F98,#7C8796)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 'Sarabun',Tahoma,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:'Kanit',Tahoma,sans-serif;font-weight:500;margin:0}
+.app{height:100dvh;max-width:560px;margin:0 auto;display:flex;flex-direction:column;padding:8px 12px 6px;gap:6px}
+header{display:flex;align-items:center;gap:6px}
+header h1{font-size:18px;line-height:1.2;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{font:500 13px 'Kanit',sans-serif;padding:3px 10px;border-radius:999px;background:var(--navy);color:#F6F4EE;white-space:nowrap}
+.ib{width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 17px 'Kanit',sans-serif;cursor:pointer;flex:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 8px;font-size:11.5px;color:var(--soft);line-height:1.15}
+.stats b{display:block;font:500 15px 'Kanit',sans-serif;color:var(--ink);white-space:nowrap;margin-top:2px}
+.story{background:var(--bub);border:2px solid var(--acc);border-radius:14px;padding:6px 10px;font-size:14.5px;line-height:1.38;max-height:22dvh;overflow:auto;flex:none}
+.story .who{font:500 14px 'Kanit',sans-serif;color:var(--acc)}
+.num{font-weight:600;color:var(--acc);font-variant-numeric:tabular-nums;white-space:nowrap}
+.main{flex:1;min-height:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.main h3{font-size:15px}
+.note{font-size:12.5px;color:var(--soft);line-height:1.3}
+.rc{border:1px solid var(--line);border-radius:10px;background:light-dark(#FFFDF8,#1C2B42);padding:8px 10px;font-family:'Sarabun',monospace;position:relative}
+.rc:before{content:'';position:absolute;left:0;right:0;top:-1px;height:5px;background:repeating-linear-gradient(90deg,var(--card) 0 6px,transparent 6px 12px)}
+.rc .h{font:500 12px 'Kanit',sans-serif;color:var(--soft);display:flex;justify-content:space-between}
+.rc .t{font:500 16px/1.35 'Kanit',sans-serif;margin:3px 0}
+.rc .m{font:600 19px 'Kanit',sans-serif;color:var(--acc);text-align:right;font-variant-numeric:tabular-nums}
+.bins{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.bin{min-height:54px;border-radius:11px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font:600 17px/1.1 'Kanit',sans-serif;padding:3px 2px}
+.bin small{display:block;font:400 10.5px 'Sarabun',sans-serif;color:var(--soft);margin-top:2px}
+.bin.P{border-color:var(--cP)}.bin.A{border-color:var(--cA)}.bin.IF{border-color:var(--cI)}.bin.EF{border-color:var(--cE)}.bin.N{border-color:var(--cN)}
+.bin.right{background:light-dark(#E3F3EF,#16352F);outline:3px solid var(--ok)}.bin.wrong{outline:3px solid var(--bad)}
+.bin:disabled{cursor:default;opacity:.55}.bin.right,.bin.wrong{opacity:1}
+.o{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:8px 11px;cursor:pointer;font:14.5px/1.3 'Sarabun',sans-serif}
+.o.right{border:2px solid var(--ok)}.o.wrong{border:2px solid var(--bad)}.o:disabled{cursor:default;opacity:.6}.o.right,.o.wrong{opacity:1}
+.o[aria-pressed=true]{border:2px solid var(--acc);background:var(--hi)}
+.line{border-left:4px solid var(--soft);padding:4px 9px;font-size:14px;background:var(--bg);border-radius:0 10px 10px 0}
+.line.ok{border-color:var(--ok)}.line.mid{border-color:var(--acc)}.line.no{border-color:var(--bad)}
+.seg{display:flex;gap:4px}
+.seg button{flex:1;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 14px 'Kanit',sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--navy);color:#F6F4EE;border-color:var(--navy)}
+.fig svg{width:100%;height:auto;display:block}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:3px 3px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font:500 12px 'Kanit',sans-serif;color:var(--soft)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+button.b{height:50px;border-radius:14px;border:0;font:500 16.5px 'Kanit',sans-serif;cursor:pointer;background:var(--acc);color:light-dark(#FFFFFF,#14263F);width:100%;flex:none}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.credit{position:relative;z-index:6;margin:0;text-align:center;font-size:12px;color:var(--soft);line-height:1.2}
+.ov{position:fixed;inset:0;background:rgba(10,18,30,.55);display:flex;align-items:center;justify-content:center;padding:10px 10px 26px;z-index:5}
+.ov[hidden]{display:none}
+.dlg{background:var(--bg);color:var(--ink);border-radius:18px;max-width:520px;width:100%;max-height:calc(100dvh - 40px);overflow:auto;padding:14px 13px}
+.dlg h2{font-size:clamp(17px,5vw,20px);line-height:1.25;margin-bottom:5px}
+.dlg h3{font-size:14.5px;margin:10px 0 4px}
+.dlg p,.dlg li{font-size:14.5px;margin:5px 0}
+.dlg ul{padding-left:20px}
+.dlg .who{font:500 14px 'Kanit',sans-serif;color:var(--acc)}
+.dlg .bb{width:100%;height:50px;border-radius:14px;border:0;background:var(--acc);color:light-dark(#FFFFFF,#14263F);font:500 17px 'Kanit',sans-serif;margin-top:10px;cursor:pointer}
+.grade{display:inline-block;font:600 28px/1 'Kanit',sans-serif;padding:6px 14px;border-radius:12px;background:var(--navy);color:#F6F4EE;margin-right:8px;vertical-align:middle}
+.big{font:600 clamp(22px,6.5vw,28px)/1.15 'Kanit',sans-serif;color:var(--acc)}
+.sv-t{fill:var(--soft)}.sv-k{fill:var(--ink)}.sv-ax{stroke:var(--line)}.fP{fill:var(--cP)}.fA{fill:var(--cA)}.fI{fill:var(--cI)}.fE{fill:var(--cE)}
+.lP{stroke:var(--cP);fill:none}.lF{stroke:var(--cE);fill:none}.lT{stroke:var(--ink);fill:none}.dot{fill:var(--acc)}
+@media (max-height:700px){.story{max-height:18dvh;font-size:13.5px}button.b{height:46px}}
+</style>
+<script src="../config.js"></script><script src="../games.js"></script><script src="../qc-log.js"></script>
+</head>
+<body>
+<div class="app">
+<header><h1>ลิ้นชักใบเสร็จ COQ</h1><span class="chip" id="cn"></span><button class="ib" id="help" aria-label="ตำราต้นทุนคุณภาพ">?</button></header>
+<div class="stats">
+<div>คะแนน<b id="sS"></b></div><div>ด่าน<b id="sR"></b></div><div>ยอดขายปีนี้<b>50,000,000</b></div>
+</div>
+<div class="story" id="story"></div>
+<div class="main" id="main"></div>
+<button class="b" id="go"></button>
+<p class="credit">จัดทำโดย หลักสูตรครุศาสตร์เครื่องกล มทร.ธัญบุรี</p>
+</div>
+<div class="ov" id="ovI"><div class="dlg" id="iBody"></div></div>
+<div class="ov" id="ovH" hidden><div class="dlg" id="hBody"></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fm=v=>Math.round(v).toLocaleString('th-TH');
+const f=(v,d)=>(+v).toFixed(d);
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const SALES=50000000;
+const CAT={P:'ป้องกัน',A:'ประเมิน',IF:'ล้มเหลวภายใน',EF:'ล้มเหลวภายนอก',N:'ไม่ใช่ COQ'};
+
+/* ใบเสร็จ [รายการ, หมวด, จำนวนเงิน, ผู้ส่ง, คำอธิบาย] ตัวเลขตัวอย่างที่ 1.2 ใช้ตามหนังสือ */
+const POOL={
+P:[['อบรมพนักงานด้าน SPC',150000,'ฝ่ายบุคคล','จ่ายเพื่อไม่ให้เกิดของเสียตั้งแต่ต้น (ตารางที่ 1.5)'],['ออกแบบจิ๊กป้องกันความผิดพลาด (Poka-Yoke)',200000,'ฝ่ายวิศวกรรม','ป้องกันไม่ให้ผิดตั้งแต่ต้น (ตารางที่ 1.5)'],['จัดทำ FMEA ของเพลารุ่นใหม่ก่อนเริ่มผลิต',120000,'ฝ่ายวิศวกรรม','วิเคราะห์ความเสี่ยงล่วงหน้า เป็นการป้องกัน'],['บำรุงรักษาเชิงป้องกันเครื่องกลึง (PM)',180000,'ฝ่ายซ่อมบำรุง','ตารางที่ 1.4 จัด PM เป็นต้นทุนการป้องกัน'],['พัฒนาผู้ส่งมอบเหล็กให้คุมความแข็งได้เอง',160000,'ฝ่ายจัดซื้อ','ทำให้วัตถุดิบดีตั้งแต่ต้นทาง เป็นการป้องกัน']],
+A:[['ตรวจรับวัตถุดิบ',300000,'ฝ่าย QC','การวัดและตรวจสอบ (ตารางที่ 1.5)'],['สอบเทียบเครื่องมือวัด',120000,'ห้องแล็บ','ค่าใช้จ่ายในการวัด เป็นต้นทุนการประเมิน (ตารางที่ 1.5)'],['ตรวจสอบระหว่างกระบวนการและขั้นสุดท้าย',680000,'ฝ่าย QC','ตรวจสอบชิ้นงาน เป็นต้นทุนการประเมิน (ตารางที่ 1.5)'],['ค่าทดสอบความแข็งและความเรียบผิวในห้องแล็บ',150000,'ห้องแล็บ','วัดและทดสอบผลิตภัณฑ์ เป็นต้นทุนการประเมิน']],
+IF:[['ชิ้นงานเสียทิ้ง (scrap)',1250000,'ฝ่ายผลิต','ของเสียที่พบก่อนส่งมอบ (ตารางที่ 1.5)'],['งานแก้ไข (rework)',600000,'ฝ่ายผลิต','แก้ของเสียที่พบในโรงงาน (ตารางที่ 1.5)'],['เครื่องจักรหยุดเพราะปัญหาคุณภาพ',350000,'ฝ่ายผลิต','ความเสียหายภายในจากปัญหาคุณภาพ (ตารางที่ 1.5)'],['ตรวจซ้ำชิ้นงานที่แก้ไขแล้ว',90000,'ฝ่าย QC','ดูเหมือนการตรวจ แต่ตารางที่ 1.4 จัดการตรวจซ้ำเป็นความล้มเหลวภายใน เพราะเกิดจากของเสีย'],['ขายเพลาที่ไม่ผ่านเป็นเศษเหล็กราคาต่ำ',140000,'ฝ่ายขาย','รายได้ที่หายเพราะของเสียที่พบก่อนส่งมอบ เป็นความล้มเหลวภายใน']],
+EF:[['ค่าเคลมและสินค้าถูกส่งคืน',900000,'ฝ่ายขาย','ของเสียที่ไปถึงลูกค้า (ตารางที่ 1.5)'],['ค่าปรับจากลูกค้าเพราะต้องคัดแยกงานที่ส่งไปแล้ว',450000,'ฝ่ายขาย','ความเสียหายหลังส่งมอบ (ตารางที่ 1.5)'],['ค่าส่งด่วนเพลาทดแทนให้ลูกค้า',120000,'ฝ่ายขนส่ง','เกิดเพราะของเสียไปถึงลูกค้าแล้ว'],['ค่าเดินทางวิศวกรไปแก้ปัญหาที่โรงงานลูกค้า',70000,'ฝ่ายวิศวกรรม','ตอบข้อร้องเรียนลูกค้า เป็นความล้มเหลวภายนอก']],
+N:[['ซื้อเครื่องกลึง CNC เพิ่มเพื่อขยายกำลังผลิต',2500000,'ฝ่ายผลิต','เป็นเงินลงทุนเพิ่มกำลังผลิต ไม่ได้เกิดเพราะเรื่องคุณภาพ จึงไม่นับใน COQ'],['ค่าเหล็กเพลาวัตถุดิบตามปกติ',8000000,'ฝ่ายจัดซื้อ','ต้นทุนผลิตปกติ ไม่ได้เกิดเพราะเรื่องคุณภาพ'],['เงินเดือนพนักงานขาย',1200000,'ฝ่ายบุคคล','ค่าใช้จ่ายดำเนินงานปกติ ไม่ใช่ต้นทุนคุณภาพ']]};
+/* ข้อมูลย้อนหลังของโรงงาน (ล้านบาท) และผลจริงของปีหน้า: F = 1.0 + 5.1 e^(−P/0.5) */
+const PAST=[[0.10,5.18],[0.20,4.42],[0.35,3.53]];
+const Fof=P=>1.0+5.1*Math.exp(-P/0.5),A0=1.1;
+const OPTS=[[0,'คงงบป้องกันเท่าเดิม 0.35 ล้าน'],[0.3,'เพิ่มอีก 0.3 ล้าน (รวม 0.65)'],[0.8,'เพิ่มอีก 0.8 ล้าน (รวม 1.15)'],[1.5,'เพิ่มอีก 1.5 ล้าน (รวม 1.85)'],[3,'เพิ่มอีก 3 ล้าน (รวม 3.35) ทุ่มสุดตัว']];
+
+
+let G;
+function newGame(){const mix={P:2,A:3,IF:3,EF:3,N:1},cards=[];for(const k in mix)shuf(POOL[k]).slice(0,mix[k]).forEach(c=>cards.push({k,t:c[0],m:c[1],from:c[2],ex:c[3]}));
+ G={st:'sort',cards:shuf(cards),i:0,ans:null,score:0,s1:0,s2:0,s3:0,s4:0,qi:0,qa:null,qs:null,model:null,opt:null,done:false,view:'mod'};G.qs=buildQ();render()}
+function sums(by){const s={P:0,A:0,IF:0,EF:0,N:0};G.cards.forEach(c=>s[by?c.pick||'N':c.k]+=c.m);return s}
+function buildQ(){const s=sums(false),coq=s.P+s.A+s.IF+s.EF,pa=s.P+s.A,fl=s.IF+s.EF,N=G.cards.find(c=>c.k==='N').m;
+ return[{q:'ต้นทุนคุณภาพรวม (COQ) คิดเป็นกี่ % ของยอดขาย 50 ล้านบาท',o:shuf([[f(coq/SALES*100,1)+'%',1],[f(pa/SALES*100,1)+'%',0],[f(fl/SALES*100,1)+'%',0],[f((coq+N)/SALES*100,1)+'%',0]]),ex:'COQ = P + A + IF + EF = '+fm(coq)+' บาท ÷ 50,000,000 = '+f(coq/SALES*100,1)+'% (ไม่รวมรายการที่ไม่ใช่ COQ)'},
+ {q:'ต้นทุนของคุณภาพที่ไม่ดี (CoPQ = IF + EF) คิดเป็นกี่ % ของ COQ',o:shuf([[f(fl/coq*100,0)+'%',1],[f(pa/coq*100,0)+'%',0],[f(s.EF/coq*100,0)+'%',0],[f(s.P/coq*100,0)+'%',0]]),ex:'CoPQ = '+fm(fl)+' ÷ '+fm(coq)+' = '+f(fl/coq*100,0)+'% · สองหมวดหลังเป็นความสูญเสีย สองหมวดแรกเป็นการลงทุนโดยตั้งใจ (CoGQ)'},
+ {q:'ป้องกัน (P) มีเพียง '+f(s.P/coq*100,0)+'% ของ COQ ขณะที่ความล้มเหลว (IF + EF) สูงถึง '+f(fl/coq*100,0)+'% ปีหน้าควรเพิ่มเงินในหมวดไหนก่อน',o:shuf([['ป้องกัน (P) เพื่อลดของเสียที่เกิดตั้งแต่ต้น',1],['ประเมิน (A) ตรวจให้มากขึ้นทุกจุด',0],['ความล้มเหลวภายใน (IF) ตั้งงบแก้งานเสียเพิ่ม',0],['ความล้มเหลวภายนอก (EF) ตั้งงบเคลมเผื่อไว้',0]]),ex:'การตรวจเพิ่มจับได้แต่ไม่ลดของเสียที่เกิด ส่วน IF และ EF เป็นผลของปัญหา การลงทุนป้องกันลดความล้มเหลวที่เป็นส่วนใหญ่ของต้นทุน (ตัวอย่างที่ 1.2)'}]}
+function stat(){$('cn').textContent={sort:'1 จัดใบเสร็จ',calc:'2 คำนวณ',model:'3 งบปีหน้า',plan:'3 งบปีหน้า',year:'3 งบปีหน้า',}[G.st];$('sS').textContent=G.score+' / 100';
+ $('sR').textContent=G.st==='sort'?Math.min(G.i+1,12)+' / 12 ใบ':G.st==='calc'?(G.qi+1)+' / 3 ข้อ':'ข้อมูล 3 ปี'}
+const SAY=(w,t)=>'<span class="who">'+w+':</span> '+t;
+function binsHTML(c){return'<div class="bins">'+['P','A','IF','EF','N'].map(k=>'<button class="bin '+k+(G.ans!=null?(k===c.k?' right':k===G.ans?' wrong':''):'')+'" data-k="'+k+'" '+(G.ans!=null?'disabled':'')+'>'+(k==='N'?'–':k)+'<small>'+CAT[k]+'</small></button>').join('')+'</div>'}
+function qHTML(q,ans,pts){return'<p style="margin:0;font-weight:600">'+q.q+'</p>'+q.o.map((o,j)=>{const ok=Array.isArray(o)?o[1]:j===q.a,txt=Array.isArray(o)?o[0]:o;return'<button class="o'+(ans!=null?(ok?' right':j===ans?' wrong':''):'')+'" data-q="'+j+'" '+(ans!=null?'disabled':'')+'>'+txt+'</button>'}).join('')+(ans!=null?'<div class="line '+(isOk(q,ans)?'ok':'no')+'">'+(isOk(q,ans)?'ถูกต้อง +'+pts+' · ':'ยังไม่ถูก · ')+q.ex+'</div>':'')}
+const isOk=(q,j)=>Array.isArray(q.o[j])?!!q.o[j][1]:j===q.a;
+function render(){stat();const m=$('main'),go=$('go');go.onclick=onGo;
+ if(G.st==='sort'){const c=G.cards[G.i];if(G.ans==null)$('story').innerHTML=SAY('พี่จุ๋ม (ฝ่ายบัญชี)',G.i===0?'สิ้นปีแล้ว เสี่ยอยากรู้ว่าเราเสียเงินเรื่องคุณภาพไปเท่าไร ช่วยแยกใบเสร็จ 12 ใบนี้ให้หน่อย ระวังนะ มีบางใบที่ไม่เกี่ยวกับคุณภาพเลย':'ใบต่อไปจ้ะ');
+  m.innerHTML='<div class="rc"><div class="h"><span>ใบเสร็จ '+(G.i+1)+'/12</span><span>จาก '+c.from+'</span></div><div class="t">'+c.t+'</div><div class="m">'+fm(c.m)+' บาท</div></div><h3>ใส่ลิ้นชักไหน</h3>'+binsHTML(c)
+   +(G.ans!=null?'<div class="line '+(G.ans===c.k?'ok':'no')+'">'+(G.ans===c.k?'ถูกต้อง +4 · ':'ยังไม่ใช่ · ที่ถูกคือ <b>'+CAT[c.k]+'</b> · ')+c.ex+'</div>':'<p class="note">P ป้องกันไม่ให้เกิด · A วัดและตรวจ · IF ของเสียที่พบก่อนส่ง · EF ของเสียที่ถึงลูกค้า · – ไม่ได้เกิดเพราะเรื่องคุณภาพ</p>');
+  m.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{if(G.ans!=null)return;G.ans=b.dataset.k;c.pick=G.ans;if(G.ans===c.k){G.s1+=4;G.score+=4}render()});
+  go.textContent=G.i<11?'ใบถัดไป':'รวมยอด';go.disabled=G.ans==null}
+ else if(G.st==='calc'){const q=G.qs[G.qi];if(G.qa==null&&G.qi===0)$('story').innerHTML=SAY('เสี่ยใหญ่','สรุปมาให้ผมดูหน่อย ปีนี้เสียไปกับเรื่องคุณภาพเท่าไร คุ้มไหม');
+  m.innerHTML='<h3>สรุปลิ้นชัก (ตามที่ถูกต้อง)</h3><div class="fig">'+stackChart()+'</div>'+qHTML(q,G.qa,7);
+  m.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{if(G.qa!=null)return;G.qa=+b.dataset.q;if(isOk(q,G.qa)){G.s2+=7;G.score+=7}render()});
+  go.textContent=G.qi<2?'ข้อถัดไป':'ไปวางงบปีหน้า';go.disabled=G.qa==null}
+ else if(G.st==='model'){$('story').innerHTML=SAY('เสี่ยใหญ่','ปีหน้าจะเพิ่มงบป้องกันดีไหม คุณกิตติบอกว่ามีจุดคุ้มค่า ทุ่มมากไปก็เปลือง เจ๊แอนบอกว่าคุณภาพฟรี ใครถูก ดูข้อมูล 3 ปีของเราก่อน');
+  m.innerHTML='<h3>ภาพที่ 1.3 สองแบบจำลอง (เชิงแนวคิด)</h3><div class="seg"><button data-v="trad" aria-pressed="'+(G.view==='trad')+'">ดั้งเดิม</button><button data-v="mod" aria-pressed="'+(G.view==='mod')+'">สมัยใหม่</button></div><div class="fig">'+modelChart(G.view)+'</div>'
+   +'<h3>ข้อมูลจริงของโรงงานเรา (ล้านบาท/ปี)</h3><div class="fig">'+pastChart()+'</div><table><tr><th>ปี</th><th class="n">ป้องกัน P</th><th class="n">ความล้มเหลว IF + EF</th><th class="n">P เพิ่ม → F ลด</th></tr>'+PAST.map((r,i)=>'<tr><td>'+['3 ปีก่อน','2 ปีก่อน','ปีนี้'][i]+'</td><td class="n">'+f(r[0],2)+'</td><td class="n">'+f(r[1],2)+'</td><td class="n">'+(i?'+'+f(r[0]-PAST[i-1][0],2)+' → −'+f(PAST[i-1][1]-r[1],2):'')+'</td></tr>').join('')+'</table>'
+   +'<p style="margin:0;font-weight:600">ข้อมูลของโรงงานเราตอนนี้ตรงกับแนวคิดไหน (6 คะแนน)</p>'+[['mod','สมัยใหม่: เงินป้องกันที่เพิ่ม 1 บาท ลดความล้มเหลวได้หลายบาท ต้นทุนรวมยังลดลงเมื่อคุณภาพสูงขึ้น'],['trad','ดั้งเดิม: เพิ่มป้องกันแล้วความล้มเหลวลดน้อยกว่าเงินที่ใส่ ผ่านจุดคุ้มค่าไปแล้ว']].map(([k,t])=>'<button class="o'+(G.model!=null?(k==='mod'?' right':k===G.model?' wrong':''):'')+'" data-m="'+k+'" '+(G.model!=null?'disabled':'')+'>'+t+'</button>').join('')
+   +(G.model!=null?'<div class="line '+(G.model==='mod'?'ok':'no')+'">'+(G.model==='mod'?'ถูกต้อง +6 · ':'ยังไม่ใช่ · ')+'เพิ่ม P 0.10 ล้าน ความล้มเหลวลด 0.76 ล้าน · เพิ่ม P 0.15 ล้าน ลด 0.89 ล้าน ใกล้กฎ 1-10-100 (ป้องกัน 1 บาทแทนความเสียหายภายใน 10 บาท ภายนอก 100 บาท) ตอนนี้ยังอยู่ฝั่งที่ลงทุนป้องกันแล้วคุ้ม แต่บางองค์กรอาจพบจุดเหมาะสมต่ำกว่า 100% แบบดั้งเดิม ต้องดูข้อมูลของแต่ละองค์กรเอง</div>':'');
+  m.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{G.view=b.dataset.v;render()});
+  m.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{if(G.model!=null)return;G.model=b.dataset.m;if(G.model==='mod'){G.s3+=6;G.score+=6}render()});
+  go.textContent='เลือกงบป้องกันปีหน้า';go.disabled=G.model==null}
+ else if(G.st==='plan'){$('story').innerHTML=SAY('เสี่ยใหญ่','ตัดสินใจมาเลย ปีหน้าเพิ่มงบป้องกันเท่าไร งบตรวจ (A) คงไว้ 1.1 ล้านเท่าเดิม');
+  m.innerHTML='<h3>งบป้องกันปีหน้า</h3>'+OPTS.map((o,j)=>'<button class="o" data-o="'+j+'" aria-pressed="'+(G.opt===j)+'">'+o[1]+'</button>').join('')+'<p class="note">ยิ่งเพิ่มงบป้องกัน ความล้มเหลวยิ่งลด แต่ลดช้าลงเรื่อย ๆ เพราะสาเหตุใหญ่ถูกแก้ไปก่อน ใช้แนวโน้มจากข้อมูล 3 ปีช่วยตัดสิน</p><div class="fig">'+pastChart()+'</div>';
+  m.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{G.opt=+b.dataset.o;render()});go.textContent='ดูผลปีหน้า';go.disabled=G.opt==null}
+ else if(G.st==='year'){const r=yearRes();m.innerHTML='<h3>ผลปีหน้า</h3><table><tr><th>ทางเลือก</th><th class="n">P</th><th class="n">A</th><th class="n">IF + EF</th><th class="n">รวม COQ</th></tr>'+OPTS.map((o,j)=>{const P=0.35+o[0],F=Fof(P),T=P+A0+F;return'<tr'+(j===G.opt?' style="font-weight:600;color:var(--acc)"':'')+'><td>'+(j===G.opt?'▶ ':'')+'+'+o[0]+'</td><td class="n">'+f(P,2)+'</td><td class="n">'+f(A0,2)+'</td><td class="n">'+f(F,2)+'</td><td class="n">'+f(T,2)+'</td></tr>'}).join('')+'</table><p class="note">ล้านบาท · ปีนี้ COQ รวม '+f(0.35+A0+PAST[2][1],2)+' ล้าน</p>'
+   +'<div class="line '+(r.pts>=22?'ok':r.pts>=15?'mid':'no')+'">งบที่คุณเลือก COQ รวม '+f(r.T,2)+' ล้าน ('+f(r.T/50*100,1)+'% ของยอดขาย) · ต่ำสุดที่เป็นไปได้ '+f(r.Tmin,2)+' ล้าน · +'+r.pts+' คะแนน</div><p class="note">เพิ่มงบป้องกันช่วงแรกคุ้มมาก ทุ่มเกินจุดที่สาเหตุหลักถูกแก้หมดแล้ว เงินที่เพิ่มจะลดความล้มเหลวได้น้อยกว่าที่จ่าย ต้องเฝ้าดูข้อมูลทุกปี ไม่ใช่เชื่อแบบจำลองใดแบบจำลองหนึ่งอย่างเดียว</p>';
+  go.textContent='ปิดบัญชี ดูผล';go.disabled=false}}
+function yearRes(){const Ts=OPTS.map(o=>{const P=0.35+o[0];return P+A0+Fof(P)}),Tmin=Math.min(...Ts),T=Ts[G.opt];return{T,Tmin,pts:Math.round(25*Math.pow(Tmin/T,4))}}
+function onGo(){if(G.done){newGame();return}
+ if(G.st==='sort'){if(G.ans==null)return;G.ans=null;G.i++;if(G.i>=12){G.st='calc';G.qi=0}}
+ else if(G.st==='calc'){if(G.qa==null)return;G.qa=null;G.qi++;if(G.qi>=3){G.st='model'}}
+ else if(G.st==='model'){if(G.model==null)return;G.st='plan'}
+ else if(G.st==='plan'){if(G.opt==null)return;const r=yearRes();G.s3+=r.pts;G.score+=r.pts;G.st='year';$('story').innerHTML=SAY(r.pts>=22?'เสี่ยใหญ่':'พี่จุ๋ม (ฝ่ายบัญชี)',r.pts>=22?'ต้นทุนคุณภาพลดลงเยอะ เงินที่ประหยัดได้เอาไปขึ้นเงินเดือนพนักงานได้เลย':G.opt===4?'ทุ่มป้องกันจนเกินจุดคุ้มแล้วค่ะ เงินบางส่วนไม่ได้อะไรกลับมา':'ยังลงทุนป้องกันน้อยไป ความล้มเหลวยังกินเงินเยอะอยู่ค่ะ')}
+ else if(G.st==='year'){finale();return}
+ $('main').scrollTop=0;render()}
+
+/* ---------- กราฟ ---------- */
+function stackChart(){const s=sums(false),p=sums(true),W=340,H=92,l=64,pw=W-l-8,mx=Math.max(s.P+s.A+s.IF+s.EF,p.P+p.A+p.IF+p.EF)*1.02;
+ const bar=(x,y,lab)=>{let o=0,str='<text class="sv-k" x="'+(l-5)+'" y="'+(y+14)+'" font-size="11" text-anchor="end">'+lab+'</text>';['P','A','IF','EF'].forEach(k=>{const w=pw*x[k]/mx;if(w>0)str+='<rect class="f'+(k==='IF'?'I':k==='EF'?'E':k)+'" x="'+(l+o)+'" y="'+y+'" width="'+w+'" height="20"/>'+(w>26?'<text x="'+(l+o+w/2)+'" y="'+(y+14)+'" font-size="10" text-anchor="middle" fill="#fff">'+k+'</text>':'');o+=w});return str+'<text class="sv-t" x="'+(l+o+3)+'" y="'+(y+14)+'" font-size="10">'+f((x.P+x.A+x.IF+x.EF)/1e6,2)+' ล.</text>'};
+ return'<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="แท่งต้นทุนคุณภาพแยกหมวด เทียบที่คุณจัดกับที่ถูกต้อง">'+bar(s,8,'ที่ถูกต้อง')+bar(p,40,'ที่คุณจัด')+'<text class="sv-t" x="'+l+'" y="'+(H-6)+'" font-size="10">P ป้องกัน · A ประเมิน · IF ภายใน · EF ภายนอก</text></svg>'}
+function modelChart(v){const W=340,H=150,l=30,tp=10,pw=W-l-10,ph=H-tp-26,X=q=>l+pw*q,Y=c=>tp+ph*(1-c/10);let pa='',fl='',tt='',best=0,bv=1e9;
+ for(let i=0;i<=100;i++){const q=i/100,qq=Math.min(q,0.995),P=v==='trad'?0.6+0.35/Math.max(1e-3,1-qq)*0.3:0.8+2.2*q,F=9*(1-q),T=P+F;if(T<bv&&i<100){bv=T;best=q}pa+=(i?'L':'M')+X(q).toFixed(1)+' '+Y(Math.min(10,P)).toFixed(1);fl+=(i?'L':'M')+X(q).toFixed(1)+' '+Y(F).toFixed(1);tt+=(i?'L':'M')+X(q).toFixed(1)+' '+Y(Math.min(10,T)).toFixed(1)}
+ if(v==='mod')best=1;
+ return'<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="เส้นโค้งต้นทุนคุณภาพเชิงแนวคิด แบบ'+(v==='trad'?'ดั้งเดิม':'สมัยใหม่')+'"><line class="sv-ax" x1="'+l+'" x2="'+(l+pw)+'" y1="'+Y(0)+'" y2="'+Y(0)+'"/><path class="lP" d="'+pa+'" stroke-width="2"/><path class="lF" d="'+fl+'" stroke-width="2"/><path class="lT" d="'+tt+'" stroke-width="2.4" stroke-dasharray="6 3"/><circle class="dot" cx="'+X(best)+'" cy="'+Y(Math.min(10,bv))+'" r="5"/><text class="sv-k" x="'+Math.min(X(best),W-60)+'" y="'+(Y(Math.min(10,bv))+18)+'" font-size="10.5" text-anchor="middle">'+(v==='trad'?'จุดคุ้มค่า < 100%':'ต่ำสุดที่ไม่มีของเสีย')+'</text>'
+  +'<text class="sv-t" x="'+l+'" y="'+(H-12)+'" font-size="10">0%</text><text class="sv-t" x="'+(l+pw)+'" y="'+(H-12)+'" font-size="10" text-anchor="end">100% ของดี</text><text class="sv-t" x="'+(l+pw/2)+'" y="'+(H-12)+'" font-size="10" text-anchor="middle">ระดับคุณภาพ →</text>'
+  +'<text x="'+l+'" y="'+(H-1)+'" font-size="10" class="sv-t"><tspan fill="var(--cP)">━ ป้องกัน + ประเมิน</tspan>  <tspan fill="var(--cE)">━ ความล้มเหลว</tspan>  <tspan class="sv-k">┅ รวม</tspan></text></svg><p class="note">เส้นโค้งเชิงแนวคิด ไม่ใช่ข้อมูลจริง · '+(v==='trad'?'แบบดั้งเดิม: ต้นทุนป้องกันและประเมินพุ่งไม่สิ้นสุดเมื่อเข้าใกล้ 100% จึงมีจุดคุ้มค่าต่ำกว่า 100%':'มุมมองสมัยใหม่ (Crosby "Quality is Free"): ต้นทุนป้องกันเพิ่มในอัตราจำกัด ต้นทุนรวมต่ำสุดเมื่อไม่มีของเสีย')+'</p>'}
+function pastChart(){const xm=G.st==='year'?3.4:1,W=340,H=120,l=34,tp=8,pw=W-l-10,ph=H-tp-22,X=P=>l+pw*P/xm,Y=F=>tp+ph*(1-F/6);let c='';for(let i=0;i<=68;i++){const P=i*xm/68;c+=(i?'L':'M')+X(P).toFixed(1)+' '+Y(Fof(P)).toFixed(1)}
+ let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="ความล้มเหลวเทียบงบป้องกัน 3 ปีที่ผ่านมา">';[0,2,4,6].forEach(v=>s+='<line class="sv-ax" x1="'+l+'" x2="'+(l+pw)+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text class="sv-t" x="'+(l-4)+'" y="'+(Y(v)+3)+'" font-size="9" text-anchor="end">'+v+'</text>');
+ if(G.st==='year')s+='<path class="lF" d="'+c+'" stroke-width="1.6" stroke-dasharray="4 3"/>';
+ PAST.forEach(r=>s+='<circle class="dot" cx="'+X(r[0])+'" cy="'+Y(r[1])+'" r="4.5"/>');(xm>2?[0,1,2,3]:[0,0.25,0.5,0.75,1]).forEach(v=>s+='<text class="sv-t" x="'+X(v)+'" y="'+(H-8)+'" font-size="9" text-anchor="middle">'+v+'</text>');
+ return s+'<text class="sv-t" x="'+(l+pw)+'" y="'+(H-8)+'" font-size="9" text-anchor="end">งบป้องกัน P (ล้าน) →</text><text class="sv-t" x="'+(l+3)+'" y="'+(tp+8)+'" font-size="9">IF + EF (ล้าน)</text></svg>'}
+
+function finale(){G.done=true;const gr=G.score>=80?'A':G.score>=65?'B':G.score>=50?'C':G.score>=35?'D':'F',title={A:'นักบัญชีคุณภาพ',B:'ตาไวกับใบเสร็จ',C:'พอแยกออก',D:'ใบเสร็จปนกัน',F:'โยนลงลิ้นชักมั่ว'}[gr];stat();
+ const wrong=G.cards.filter(c=>c.pick!==c.k);
+ try{QCLOG.report({score:G.score,grade:gr,detail:''})}catch(_e){}
+ $('iBody').innerHTML='<p class="who">ปิดบัญชีสิ้นปี</p><h2><span class="grade">'+gr+'</span>'+title+'</h2><div class="big">'+G.score+' / 100 คะแนน</div>'
+ +'<table><tr><td>ด่าน 1 จัดใบเสร็จ 12 ใบ</td><td class="n">'+G.s1+' / 48</td></tr><tr><td>ด่าน 2 คำนวณ COQ</td><td class="n">'+G.s2+' / 21</td></tr><tr><td>ด่าน 3 แบบจำลองและงบป้องกัน</td><td class="n">'+G.s3+' / 31</td></tr></table>'
+ +(wrong.length?'<h3>ใบที่จัดผิด</h3><ul>'+wrong.map(c=>'<li>'+c.t+' → ควรเป็น '+CAT[c.k]+' (คุณใส่ '+CAT[c.pick]+')</li>').join('')+'</ul>':'<p>จัดใบเสร็จถูกทุกใบ</p>')
+ +'<h3>สรุปหัวข้อ 1.4</h3><ul><li>COQ = P + A + IF + EF มักสูงถึง 15–20% ของยอดขาย · P + A คือ CoGQ (ลงทุนตั้งใจ) · IF + EF คือ CoPQ (ความสูญเสีย)</li><li>การตรวจซ้ำหลังแก้ไขเป็น IF ไม่ใช่ A · เงินลงทุนขยายกำลังผลิตและต้นทุนผลิตปกติไม่ใช่ COQ</li><li>แบบดั้งเดิมมีจุดคุ้มค่าต่ำกว่า 100% · มุมมองสมัยใหม่ต้นทุนรวมต่ำสุดเมื่อไม่มีของเสีย · ต้องดูข้อมูลขององค์กรเอง</li><li>กฎ 1-10-100: ป้องกัน 1 · แก้ภายใน 10 · ถึงลูกค้า 100 (กฎจำง่าย ไม่ใช่ค่าคงที่)</li></ul><button class="bb" id="again">เล่นอีกรอบ (ใบเสร็จชุดใหม่)</button>';
+ $('ovI').hidden=false;$('iBody').scrollTop=0;$('again').onclick=()=>{$('ovI').hidden=true;newGame()};$('go').textContent='เล่นอีกรอบ';$('go').disabled=false}
+
+$('help').onclick=()=>{$('hBody').innerHTML='<h2>ตำราต้นทุนคุณภาพ</h2><h3>4 หมวดตามแบบจำลอง PAF (ตารางที่ 1.4)</h3><table><tr><td><b>P ป้องกัน</b></td><td>จ่ายเพื่อไม่ให้เกิดของเสียตั้งแต่ต้น · อบรม SPC จิ๊ก Poka-Yoke วางแผนคุณภาพ PM</td></tr><tr><td><b>A ประเมิน</b></td><td>วัดและตรวจสอบ · ตรวจรับ ตรวจระหว่างกระบวนการและขั้นสุดท้าย สอบเทียบ</td></tr><tr><td><b>IF ล้มเหลวภายใน</b></td><td>ของเสียที่พบก่อนส่งมอบ · scrap rework ตรวจซ้ำ เครื่องหยุดเพราะปัญหาคุณภาพ</td></tr><tr><td><b>EF ล้มเหลวภายนอก</b></td><td>ของเสียที่ถึงลูกค้า · เคลม ส่งคืน ค่าปรับ เสียชื่อเสียง</td></tr><tr><td><b>– ไม่ใช่ COQ</b></td><td>ไม่ได้เกิดเพราะเรื่องคุณภาพ เช่น วัตถุดิบปกติ เงินเดือนฝ่ายขาย เงินลงทุนขยายกำลังผลิต</td></tr></table>'
+ +'<h3>สูตร</h3><p>COQ = P + A + IF + EF · % ของยอดขาย = COQ ÷ ยอดขาย × 100 · CoGQ = P + A · CoPQ = IF + EF</p><h3>ตัวอย่างที่ 1.2 (ข้อมูลหนังสือ)</h3><p>P 0.35 · A 1.10 · IF 2.20 · EF 1.35 ล้าน รวม 5 ล้าน = 10% ของยอดขาย 50 ล้าน · CoPQ 71% ของ COQ</p><h3>กฎ 1-10-100</h3><p>ป้องกันได้ด้วย 1 บาท ถ้าปล่อยไปแก้ภายในราว 10 บาท ถ้าถึงลูกค้าราว 100 บาท (กฎจำง่าย ไม่ใช่ค่าคงที่)</p><p class="note">ข้อมูลโรงงานในด่าน 2–3 เป็นข้อมูลสมมุติ ยกเว้นตัวเลขจากตัวอย่างที่ 1.2 ที่มาจากหนังสือ</p><button class="bb" id="hOk">กลับไปที่ลิ้นชัก</button>';$('ovH').hidden=false;$('hOk').onclick=()=>{$('ovH').hidden=true}};
+$('iBody').innerHTML='<p class="who">บทที่ 1 · หัวข้อ 1.4 ต้นทุนคุณภาพ</p><h2>ลิ้นชักใบเสร็จ COQ</h2><p>สิ้นปีแล้ว ฝ่ายบัญชีโยนใบเสร็จมาให้คุณกองหนึ่ง เสี่ยใหญ่อยากรู้ว่าบริษัทเสียเงินไปกับเรื่องคุณภาพเท่าไร และปีหน้าควรลงทุนป้องกันเพิ่มไหม</p><ul><li>ด่าน 1: จัดใบเสร็จ 12 ใบลงลิ้นชัก P A IF EF หรือ "ไม่ใช่ COQ"</li><li>ด่าน 2: คำนวณ COQ % ของยอดขาย สัดส่วนความสูญเสีย และหมวดที่ควรลงทุน</li><li>ด่าน 3: อ่านข้อมูล 3 ปี เทียบแบบจำลองดั้งเดิมกับสมัยใหม่ แล้วเลือกงบป้องกันปีหน้า</li></ul><p class="note">ใช้เวลาราว 10 นาที · ข้อมูลโรงงานสมมุติ ดัดแปลงจากตัวอย่างในบทที่ 1</p><button class="bb" id="iGo">เปิดลิ้นชัก</button>';
+$('iGo').onclick=()=>{$('ovI').hidden=true;newGame()};
+window.__G=()=>G;
+}
+</script>
+</body>
+</html>

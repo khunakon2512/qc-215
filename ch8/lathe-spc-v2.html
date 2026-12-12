@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>เครื่องกลึง SPC ภาคนักสืบ</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600&family=Sarabun:wght@400;600&display=swap">
+<style>
+/* VOICE: ห้องเครื่องกลึงที่วุ่นวาย มีหัวหน้า QC ช่างกลึง และเสี่ยเจ้าของ คอยแซว แต่ตัวเลขจริงจัง
+   IDEA: กระดาษแผนภูมิควบคุมข้างเครื่อง กับกล่องเครื่องมือที่ต้องเลือกตรวจให้ถูกจุด
+   PICTURE: เครื่องกลึงหมุนจริงตอนผลิต แผนภูมิ X̄ กับ R ลงจุดทีละกลุ่ม มีโซน A B C ในโหมดฝึก
+   COLOUR and TYPE: กรมท่ากับส้มอิฐตามวิชา พื้นครีม · Kanit หัวข้อ Sarabun เนื้อความ
+   LAYOUT: จอเดียว เครื่องและสถานะบน แผนภูมิกลาง เสียงในโรงงาน ปุ่มตัดสินใจ 3 ปุ่มล่าง */
+:root{color-scheme:light dark;
+--bg:light-dark(#F6F4EE,#0F1A2B);--card:light-dark(#FFFFFF,#18263C);--ink:light-dark(#14263F,#EEF1F5);
+--soft:light-dark(#4A5A70,#AFC0D4);--line:light-dark(#DCD6C6,#2C3D57);--acc:light-dark(#B85A14,#F0A472);
+--navy:light-dark(#14263F,#2F5D8A);--ok:light-dark(#1B7A6C,#5FC2AE);--warn:light-dark(#C2410C,#FB923C);--bad:light-dark(#A8323A,#F2818A);
+--zA:light-dark(rgba(168,50,58,.08),rgba(242,129,138,.10));--zB:light-dark(rgba(194,65,12,.06),rgba(251,146,60,.07));
+--s1:light-dark(rgba(184,90,20,.15),rgba(240,164,114,.18));--s2:light-dark(rgba(47,111,168,.15),rgba(141,179,214,.18));--s3:light-dark(rgba(27,122,108,.15),rgba(95,194,174,.18));--bub:light-dark(#FFF4E6,#2E2416)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 'Sarabun',Tahoma,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:'Kanit',Tahoma,sans-serif;font-weight:500;margin:0}
+.app{height:100dvh;max-width:560px;margin:0 auto;display:flex;flex-direction:column;padding:8px 12px 6px;gap:5px}
+header{display:flex;align-items:center;gap:6px}
+header h1{font-size:17px;line-height:1.2;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{font:500 12.5px 'Kanit',sans-serif;padding:3px 9px;border-radius:999px;background:var(--navy);color:#F6F4EE;white-space:nowrap}
+.sb{height:30px;padding:0 9px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:12.5px 'Sarabun',sans-serif;cursor:pointer;white-space:nowrap}
+.ib{width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 17px 'Kanit',sans-serif;cursor:pointer}
+.top{display:grid;grid-template-columns:1fr 1.1fr;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:5px 7px}
+.top svg{width:100%;height:100%;max-height:78px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;align-content:center}
+.stats div{font-size:11.5px;color:var(--soft);line-height:1.15}
+.stats b{display:block;font:500 14.5px 'Kanit',sans-serif;color:var(--ink);white-space:nowrap}
+.stats .c b{color:var(--acc)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 7px 3px;display:flex;flex-direction:column}
+.panel h3{font-size:13px;color:var(--soft);display:flex;justify-content:space-between;gap:6px}
+.panel h3 span{font:12px 'Sarabun',sans-serif}
+.fig{position:relative;flex:1}.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+#px{flex:1.45;min-height:110px}#pr{flex:1;min-height:76px}
+.smp{display:flex;gap:3px;font-size:12px}
+.smp div{flex:1;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:2px 0;font-variant-numeric:tabular-nums;white-space:nowrap}
+.smp .s{flex:1.3;background:var(--navy);color:#F6F4EE;border-color:var(--navy);font-family:'Kanit',sans-serif}
+.say{display:flex;gap:7px;background:var(--bub);border:2px solid var(--acc);border-radius:14px;padding:6px 10px;font-size:14px;line-height:1.32;min-height:52px;align-items:flex-start}
+.say b{flex:none;font-family:'Kanit',sans-serif;font-weight:500;color:var(--acc);white-space:nowrap}
+.say .sig{color:var(--warn);font-weight:600}
+.btns{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:6px}
+button.b{height:50px;border-radius:14px;border:0;font:500 15.5px/1.15 'Kanit',sans-serif;cursor:pointer;padding:0 6px}
+.go{background:var(--navy);color:#F6F4EE}.st{background:var(--acc);color:light-dark(#FFFFFF,#14263F)}.tw{background:var(--card);color:var(--ink);border:1px solid var(--line)!important}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.credit{margin:0;text-align:center;font-size:12px;color:var(--soft);line-height:1.2}
+.ov{position:fixed;inset:0;background:rgba(10,18,30,.55);display:flex;align-items:center;justify-content:center;padding:12px;z-index:5}
+.ov[hidden]{display:none}
+.dlg{background:var(--bg);color:var(--ink);border-radius:18px;max-width:520px;width:100%;max-height:94dvh;overflow:auto;padding:15px 14px}
+.dlg h2{font-size:20px;line-height:1.2;margin-bottom:5px}
+.dlg h3{font-size:14.5px;margin:10px 0 3px}
+.dlg p,.dlg li{font-size:14.5px;margin:5px 0}
+.dlg ul{padding-left:20px;margin:6px 0}
+.who{font:500 14px 'Kanit',sans-serif;color:var(--acc)}
+.opt{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px}
+.o{text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:7px 9px;cursor:pointer;font:12.5px/1.25 'Sarabun',sans-serif;min-height:48px}
+.o b{display:block;font:500 14px 'Kanit',sans-serif}
+.o[aria-pressed=true]{border:2px solid var(--acc);background:var(--bub)}
+.o.w{grid-column:1/-1}
+.o.done{border:2px solid var(--ok)}
+.o:disabled{opacity:.55;cursor:default}
+.res{border-left:4px solid var(--soft);padding:4px 9px;margin:6px 0;font-size:14px;background:var(--card);border-radius:0 10px 10px 0}
+.res.ok{border-color:var(--ok)}.res.no{border-color:var(--bad)}
+.dlg .bb{width:100%;height:50px;border-radius:14px;border:0;background:var(--navy);color:#F6F4EE;font:500 17px 'Kanit',sans-serif;margin-top:10px;cursor:pointer}
+.dlg .bb.alt{background:var(--acc);color:light-dark(#FFFFFF,#14263F)}
+.big{font:600 clamp(24px,7vw,32px)/1.1 'Kanit',sans-serif;color:var(--acc)}
+.grade{display:inline-block;font:600 26px/1 'Kanit',sans-serif;padding:6px 14px;border-radius:12px;background:var(--navy);color:#F6F4EE;margin-right:8px;vertical-align:middle}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:4px}
+th,td{padding:4px 3px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font:500 12.5px 'Kanit',sans-serif;color:var(--soft)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.note{font-size:12.5px;color:var(--soft)}
+@keyframes spin{to{transform:translateY(8px)}}
+.run .stripes{animation:spin .22s linear infinite}
+.chips{opacity:0}.run .chips{opacity:1}
+@media (prefers-reduced-motion:reduce){.run .stripes{animation:none}}
+@media (max-height:700px){.top svg{max-height:60px}.say{min-height:44px;font-size:13px}button.b{height:44px}#px{min-height:90px}#pr{min-height:62px}}
+</style>
+<script src="../config.js"></script><script src="../games.js"></script><script src="../qc-log.js"></script>
+</head>
+<body>
+<div class="app">
+<header><h1>เครื่องกลึง SPC ภาคนักสืบ</h1><button class="sb" id="mode"></button><span class="chip" id="sh"></span><button class="ib" id="help" aria-label="วิธีเล่น">?</button></header>
+<div class="top">
+<svg id="lathe" viewBox="0 0 200 92" aria-label="เครื่องกลึงกำลังกลึงเพลา">
+<defs><clipPath id="cl"><rect x="58" y="37" width="108" height="16" rx="2"/></clipPath>
+<linearGradient id="shg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9EEF3"/><stop offset=".45" stop-color="#B8C4D0"/><stop offset="1" stop-color="#7E8C9C"/></linearGradient></defs>
+<rect x="2" y="74" width="196" height="12" rx="3" fill="#2B3A50"/>
+<rect x="4" y="16" width="42" height="58" rx="4" fill="#2F5D8A"/><circle id="lamp" cx="16" cy="32" r="5" fill="#9AA6B4"/>
+<text id="tmp" x="25" y="60" font-size="9" fill="#EEF1F5" font-family="Sarabun" text-anchor="middle"></text>
+<rect x="46" y="28" width="13" height="34" rx="3" fill="#5B6B82"/>
+<rect x="58" y="37" width="108" height="16" rx="2" fill="url(#shg)"/>
+<g clip-path="url(#cl)"><g class="stripes" stroke="#6B7A8C" stroke-width="1.2" opacity=".55"><path d="M58 21 L166 29 M58 29 L166 37 M58 37 L166 45 M58 45 L166 53 M58 53 L166 61 M58 13 L166 21"/></g></g>
+<rect x="166" y="30" width="28" height="44" rx="4" fill="#2F5D8A"/>
+<path d="M118 70 L128 70 L124 56 Z" fill="#B85A14"/><rect x="112" y="68" width="22" height="6" rx="1" fill="#5B6B82"/>
+<path class="chips" d="M128 56 q6 -2 8 4 M131 58 q5 0 5 6 M126 58 q2 6 7 7" stroke="#F0A472" stroke-width="1.6" fill="none"/>
+<text x="112" y="28" font-size="9" fill="currentColor" font-family="Sarabun">Ø20.00 ± 0.05</text>
+</svg>
+<div class="stats">
+<div>ผลิตในกะนี้<b id="sp"></b></div><div>สุ่มวัดแล้ว<b id="sk"></b></div>
+<div>ของเสีย (ประมาณ)<b id="sd"></b></div><div class="c">ต้นทุนกะนี้<b id="sc"></b></div>
+</div>
+</div>
+<div class="panel" id="px"><h3>X̄ ค่าเฉลี่ยของ 5 ชิ้น (mm)<span id="lx"></span></h3><div class="fig"><canvas id="cx" aria-label="แผนภูมิ X̄"></canvas></div></div>
+<div class="panel" id="pr"><h3>R พิสัยของ 5 ชิ้น (mm)<span id="lr"></span></h3><div class="fig"><canvas id="cr" aria-label="แผนภูมิ R"></canvas></div></div>
+<div class="smp" id="smp"></div>
+<div class="say" id="say"></div>
+<div class="btns"><button class="b go" id="go">ผลิตต่อ</button><button class="b st" id="stop">หยุดตรวจ</button><button class="b tw" id="tw">ปรับชดเชยเอง</button></div>
+<p class="credit">จัดทำโดย หลักสูตรครุศาสตร์เครื่องกล มทร.ธัญบุรี</p>
+</div>
+
+<div class="ov" id="ovI"><div class="dlg">
+<h2>ช่างคุมเครื่องกลึง 4 กะ</h2>
+<p>งานกลึงเพลา Ø20.00 ± 0.05 mm กะละ 4,000 ชิ้น ทุกกะจะมี<b>สาเหตุผิดปกติ</b>ซ่อนอยู่ 1–3 อย่าง และยากขึ้นทุกกะ หน้าที่ของคุณคือสังเกตแผนภูมิ X̄ กับ R แล้วตัดสินใจ</p>
+<ul>
+<li><b>ผลิตต่อ</b> · ผลิตจนถึงการสุ่มวัดครั้งถัดไป (สุ่มครั้งละ 5 ชิ้น 150 บาท)</li>
+<li><b>หยุดตรวจ</b> · เลือกตรวจจุดที่สงสัย มีด วัตถุดิบ หัวจับ อุณหภูมิ หรือเครื่องมือวัด อ่านรูปแบบบนแผนภูมิให้ออก จะตรวจถูกจุดตั้งแต่ครั้งแรก</li>
+<li><b>ปรับชดเชยเอง</b> · ช่างปรับเครื่องให้ค่าล่าสุดกลับมาตรงเป้า ครั้งละ 300 บาท เร็วกว่าหยุดตรวจ แต่...</li>
+<li>ของเสีย 1 ชิ้น = 250 บาท · หยุดเครื่อง 1,000 บาท · ตรวจจุดถัดไป 500 บาท</li>
+<li>จบแต่ละกะ มีรายงานและเกรด A–F และร้านอุปกรณ์ให้ลงทุนปรับปรุงกระบวนการ</li>
+</ul>
+<h3>เลือกโหมด</h3>
+<div class="opt"><button class="o" data-m="ฝึก"><b>โหมดฝึก</b>แสดงโซน A B C สัญญาณ และหัวหน้า QC ช่วยใบ้</button><button class="o" data-m="สอบ"><b>โหมดสอบ</b>ไม่มีตัวช่วย ต้องอ่านแผนภูมิเอง</button></div>
+<p class="note">ตัวเลขทั้งหมดเป็นข้อมูลสมมุติเพื่อการเรียน · ตัวละครเป็นเรื่องแต่ง</p>
+</div></div>
+<div class="ov" id="ovH" hidden><div class="dlg" id="hBody"></div></div>
+<div class="ov" id="ovS" hidden><div class="dlg" id="sBody"></div></div>
+<div class="ov" id="ovD" hidden><div class="dlg" id="dBody"></div></div>
+<div class="ov" id="ovR" hidden><div class="dlg" id="rBody"></div></div>
+
+<script>
+{
+const T=20,LSL=19.95,USL=20.05,NSH=4000,N=5,CS=150,CDEF=250,CSTOP=1000,CNEXT=500,CPEN=8000;
+const d2=2.326,D4=2.114;
+const CAUSE={
+ tool:{n:'มีดกลึงสึก',chk:'ตรวจมีดกลึง',fix:800,fixn:'เปลี่ยนเม็ดมีดใหม่',sig:'X̄ ค่อย ๆ ไต่ขึ้นเป็นแนวโน้ม R ค่อย ๆ โตตาม'},
+ mat:{n:'วัตถุดิบล็อตใหม่',chk:'ตรวจวัตถุดิบ',fix:300,fixn:'ปรับเงื่อนไขตัดให้เหมาะกับล็อตใหม่',sig:'X̄ กระโดดไปข้างเดียวทันที R สูงขึ้นเล็กน้อย'},
+ chuck:{n:'หัวจับหลวม',chk:'ตรวจหัวจับ',fix:500,fixn:'ขันหัวจับและตั้งศูนย์ใหม่',sig:'R สูงขึ้น X̄ แกว่งกว้าง'},
+ temp:{n:'เครื่องร้อนเป็นรอบ',chk:'ตรวจอุณหภูมิ/น้ำหล่อเย็น',fix:600,fixn:'ปรับระบบน้ำหล่อเย็นและวอร์มเครื่อง',sig:'X̄ ขึ้นลงเป็นลูกคลื่น'},
+ gauge:{n:'ไมโครมิเตอร์เพี้ยน',chk:'สอบเทียบเครื่องมือวัด',fix:400,fixn:'สอบเทียบไมโครมิเตอร์',sig:'X̄ เลื่อนทันที แต่ชิ้นงานจริงไม่ได้เปลี่ยน'}};
+const PLAN=[['tool'],['mat','chuck'],['gauge','tool'],['temp','mat','chuck']];
+const SHOP=[
+ {k:'dial',n:'ไมโครมิเตอร์ดิจิทัลความละเอียดสูง',c:6000,h:'ความคลาดเคลื่อนการวัดลดลงมาก (MSA ดีขึ้น) แต่ต้องคำนวณเส้นควบคุมใหม่'},
+ {k:'hyd',n:'หัวจับไฮดรอลิก',c:12000,h:'ความแปรผันของกระบวนการลดลง 25% และหัวจับหลวมไม่เกิดอีก ต้องคำนวณเส้นควบคุมใหม่'},
+ {k:'cool',n:'ระบบน้ำหล่อเย็นควบคุมอุณหภูมิ',c:9000,h:'ปัญหาเครื่องร้อนเป็นรอบไม่เกิดอีก'},
+ {k:'pm',n:'เปลี่ยนมีดตามรอบทุก 1,200 ชิ้น',c:3000,h:'ค่าใช้จ่ายต่อกะ · มีดสึกจะไม่สะสมยาว'},
+ {k:'recalc',n:'คำนวณเส้นควบคุมใหม่ (Phase I)',c:0,h:'ใช้ความแปรผันปัจจุบันของกระบวนการ เส้นจะแคบลงถ้ากระบวนการดีขึ้น'}];
+const $=id=>document.getElementById(id);
+const fm=v=>Math.round(v).toLocaleString('th-TH');
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+const col=n=>{probe.style.color='var('+n+')';return getComputedStyle(probe).color};
+function rn(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function Phi(z){const x=Math.abs(z)/Math.SQRT2,t=1/(1+0.3275911*x),e=1-t*(0.254829592+t*(-0.284496736+t*(1.421413741+t*(-1.453152027+t*1.061405429))))*Math.exp(-x*x);return z>=0?(1+e)/2:(1-e)/2}
+const frac=(mu,sg)=>Phi((LSL-mu)/sg)+1-Phi((USL-mu)/sg);
+
+let G,S;
+function newGame(mode){G={mode,shift:1,up:{},sp:0.012,sm:0.004,lim:null,total:0,base:0,hist:[],stats:{stops:0,false:0,right:0,checks:0,tamper:0,delay:[]}};setLimits();startShift()}
+function setLimits(){const s=Math.sqrt(G.sp*G.sp+G.sm*G.sm),sx=s/Math.sqrt(N);G.lim={s,sx,ux:T+3*sx,lx:T-3*sx,rb:d2*s,ur:D4*d2*s}}
+
+function startShift(){
+ const types=PLAN[G.shift-1].filter(t=>!(t==='chuck'&&G.up.hyd)&&!(t==='temp'&&G.up.cool));
+ const slots=[[500,1500],[1600,2600],[1000,3000]],causes=types.map((t,i)=>({t,on:Math.round((slots[i][0]+Math.random()*(slots[i][1]-slots[i][0]))/100)*100,fix:null,dir:Math.random()<.5?1:-1,first:null}));
+ S={I:200,pcs:0,pts:[],causes,off:0,def:0,cost:{samp:0,stop:0,fix:0,def:0,pen:0,pm:G.up.pm?3000:0},busy:false,tamper:0,stops:[],over:false};
+ $('sBody').innerHTML='<p class="who">เริ่มกะที่ '+G.shift+' จาก 4</p><h2>'+['กะเช้า วันแรกของงาน','กะบ่าย ช่วงนี้เปลี่ยนล็อตวัตถุดิบบ่อย','กะดึก เครื่องมือวัดเพิ่งตกพื้นเมื่อวาน','กะยาว อากาศร้อนจัด ทุกอย่างพร้อมพัง'][G.shift-1]+'</h2>'
+ +'<p>'+['เจ๊แอน (หัวหน้า QC): "กะแรกไม่ยาก มีปัญหาเดียว ค่อย ๆ ดูนะ"','เจ๊แอน: "กะนี้มีปัญหามากกว่าหนึ่งอย่าง ดูทั้ง X̄ และ R นะ"','พี่หนุ่ม (ช่างกลึง): "ไมโครมิเตอร์ตกพื้นเมื่อวาน ผมว่ายังใช้ได้... มั้ง"','เสี่ยใหญ่ (เจ้าของ): "กะนี้ห้ามหยุดเครื่องพร่ำเพรื่อนะ ของต้องส่งพรุ่งนี้!"'][G.shift-1]+'</p>'
+ +'<h3>เลือกความถี่ในการสุ่มวัด</h3><div class="opt">'+[[100,'ทุก 100 ชิ้น','40 ครั้ง · 6,000 บาท · เจอปัญหาเร็ว'],[200,'ทุก 200 ชิ้น','20 ครั้ง · 3,000 บาท · สมดุล'],[400,'ทุก 400 ชิ้น','10 ครั้ง · 1,500 บาท · ประหยัดแต่เห็นช้า']].map(x=>'<button class="o'+(x[0]===400?' w':'')+'" data-i="'+x[0]+'" aria-pressed="'+(x[0]===200)+'"><b>'+x[1]+'</b>'+x[2]+'</button>').join('')+'</div>'
+ +'<button class="bb alt" id="sGo">เริ่มกะ</button>';
+ $('ovS').hidden=false;
+ $('sBody').onclick=e=>{const b=e.target.closest('[data-i]');if(b){S.I=+b.dataset.i;$('sBody').querySelectorAll('[data-i]').forEach(x=>x.setAttribute('aria-pressed',x===b))}if(e.target.id==='sGo'){$('ovS').hidden=true;S.say=['เจ๊แอน','เริ่มกะที่ '+G.shift+' แล้ว กด ผลิตต่อ เพื่อผลิตและสุ่มวัดครั้งแรก'];render()}};
+ render();
+}
+
+function active(c,m){return m>=c.on&&(c.fix===null||m<c.fix)}
+function trueState(m){let mu=T+S.off,sg=G.sp,g=0;
+ for(const c of S.causes){if(!active(c,m))continue;
+  if(c.t==='tool'){let a=m-c.on;if(G.up.pm)a=a%1200;mu+=0.0025*a/200;sg*=1+a/2400}
+  else if(c.t==='mat'){mu+=c.dir*0.022;sg*=1.25}else if(c.t==='chuck')sg*=1.8;
+  else if(c.t==='temp')mu+=0.022*Math.sin(2*Math.PI*(m-c.on)/1600);
+  else if(c.t==='gauge')g+=c.dir*0.012}
+ return{mu,sg,g}}
+
+function signals(P){const L=G.lim,out=[];
+ for(let i=0;i<P.length;i++){const x=[],r=[],z=P.map(p=>(p.xb-T)/L.sx);
+  if(Math.abs(z[i])>3)x.push('X̄ นอกเส้นควบคุม');
+  if(i>=2){for(const sgn of[1,-1]){let c=0;for(let j=i-2;j<=i;j++)if(sgn*z[j]>2)c++;if(c>=2&&sgn*z[i]>2)x.push('2 ใน 3 จุดอยู่โซน A')}}
+  if(i>=4){for(const sgn of[1,-1]){let c=0;for(let j=i-4;j<=i;j++)if(sgn*z[j]>1)c++;if(c>=4&&sgn*z[i]>1)x.push('4 ใน 5 จุดเกินโซน C')}}
+  if(i>=7){const sd=Math.sign(z[i]);let ok=sd!==0;for(let j=i-7;j<=i&&ok;j++)if(Math.sign(z[j])!==sd)ok=false;if(ok)x.push('8 จุดข้างเดียวกัน')}
+  if(i>=5){let up=1,dn=1;for(let j=i-4;j<=i;j++){if(!(P[j].xb>P[j-1].xb))up=0;if(!(P[j].xb<P[j-1].xb))dn=0}if(up||dn)x.push('แนวโน้ม 6 จุด')}
+  if(P[i].R>L.ur)r.push('R เกินเส้นควบคุมบน');
+  out.push({x:[...new Set(x)],r})}
+ return out}
+
+function hint(sg){const all=sg.x.concat(sg.r);if(!all.length)return null;
+ if(sg.r.length)return'R สูงผิดปกติ ความกระจายเพิ่ม สงสัยหัวจับ';
+ if(sg.x.includes('แนวโน้ม 6 จุด'))return'จุดไต่ต่อเนื่อง แบบนี้มักเป็นมีดสึก';
+ return'ค่าเฉลี่ยเลื่อนแต่ R ปกติ อาจเป็นวัตถุดิบ เครื่องร้อน หรือเครื่องมือวัดเพี้ยน ดูรูปแบบให้ดี'}
+
+function step(){
+ if(S.busy||S.over)return;
+ if(S.pcs>=NSH){endShift();return}
+ S.busy=true;$('lathe').classList.add('run');$('lamp').setAttribute('fill','#3FB68B');render();
+ const I=S.I,m0=S.pcs;
+ setTimeout(()=>{
+  for(let q=0;q<4;q++){const m=m0+I*(q+0.5)/4,st=trueState(m);S.def+=I/4*frac(st.mu,st.sg)}
+  S.pcs+=I;const st=trueState(S.pcs-1),sm=G.sm;
+  const xs=Array.from({length:N},()=>Math.round((st.mu+st.sg*rn()+st.g+sm*rn())*1000)/1000);
+  const xb=xs.reduce((a,b)=>a+b,0)/N,R=Math.max(...xs)-Math.min(...xs);
+  S.pts.push({k:S.pts.length+1,m:S.pcs,xs,xb,R,stop:null,tw:false});S.cost.samp+=CS;
+  S.causes.forEach(c=>{if(c.first===null&&active(c,S.pcs-1))c.first=S.pts.length});
+  S.busy=false;$('lathe').classList.remove('run');$('lamp').setAttribute('fill','#9AA6B4');
+  const sg=signals(S.pts)[S.pts.length-1],all=sg.x.concat(sg.r);
+  if(G.mode==='ฝึก'&&all.length)S.say=['เจ๊แอน','<span class="sig">สัญญาณ: '+all.join(' · ')+'</span> '+hint(sg)];
+  else S.say=rnd([['พี่หนุ่ม','กลุ่มที่ '+S.pts.length+' วัดแล้วครับ ผลิตต่อไหม'],['พี่หนุ่ม','เครื่องเสียงปกติดีครับ (มั้ง)'],['เจ๊แอน','ลงจุดแล้ว ดูทั้งสองแผนภูมินะ'],['ลุงยาม','ผมไม่รู้เรื่องแผนภูมิ แต่เส้นมันสวยดีนะ']]);
+  if(S.pcs>=NSH)S.say=['เจ๊แอน','ครบ 4,000 ชิ้นแล้ว ตัดสินใจครั้งสุดท้าย หรือกด จบกะ'];
+  render()},matchMedia('(prefers-reduced-motion:reduce)').matches?150:650);
+}
+
+function tamper(){
+ if(S.busy||!S.pts.length)return;const p=S.pts[S.pts.length-1],adj=-(p.xb-T);S.off+=adj;S.tamper++;S.cost.tw=(S.cost.tw||0)+300;G.stats.tamper++;p.tw=true;
+ const gauge=S.causes.some(c=>c.t==='gauge'&&active(c,S.pcs));
+ S.say=['พี่หนุ่ม','ปรับชดเชย '+(adj>0?'+':'')+adj.toFixed(3)+' mm ให้แล้วครับ ตรงเป๊ะ (มั้ง)'+(gauge&&G.mode==='ฝึก'?' · เจ๊แอนกระซิบ: "ถ้าเครื่องมือวัดเพี้ยน ปรับตามมันคือพาชิ้นงานจริงออกนอกเป้านะ"':'')];render()}
+
+function stopM(){
+ if(S.busy||!S.pts.length||S.over)return;
+ const st={checks:[],found:[],cost:CSTOP};S.cost.stop+=CSTOP;G.stats.stops++;
+ const draw=()=>{const opts=Object.keys(CAUSE).map(k=>{const done=st.checks.includes(k);return'<button class="o'+(done?' done':'')+'" data-c="'+k+'"'+(done?' disabled':'')+'><b>'+CAUSE[k].chk+'</b>'+(done?(st.found.includes(k)?'พบปัญหา แก้แล้ว':'ปกติ'):(st.checks.length?'+500':'รวมในค่าหยุดเครื่อง'))+'</button>'}).join('');
+  $('dBody').innerHTML='<p class="who">หยุดเครื่องที่กลุ่มที่ '+S.pts.length+' · ค่าหยุดเครื่อง 1,000 บาท</p><h2>จะตรวจตรงไหนก่อน</h2><p class="note">ดูรูปแบบบนแผนภูมิ: แนวโน้ม · กระโดด · R สูง · คลื่น · เลื่อนทั้งที่ของจริงไม่เปลี่ยน</p>'
+  +'<div class="opt">'+opts+(S.off!==0?'<button class="o w" data-c="reset"><b>คืนค่าชดเชยที่ปรับเองเป็นศูนย์</b>ตอนนี้ค้างอยู่ '+(S.off>0?'+':'')+S.off.toFixed(3)+' mm · ฟรี</button>':'')+'</div>'
+  +st.checks.map(k=>k==='reset'?'<div class="res ok">คืนค่าชดเชยแล้ว เครื่องกลับไปตั้งตามแบบ</div>':st.found.includes(k)?'<div class="res ok"><b>พบ '+CAUSE[k].n+'</b> · '+CAUSE[k].fixn+' ('+fm(CAUSE[k].fix)+' บาท)</div>':'<div class="res no">'+CAUSE[k].chk+': ปกติดี</div>').join('')
+  +'<button class="bb alt" id="dGo">เดินเครื่องต่อ</button>';};
+ draw();$('ovD').hidden=false;
+ $('dBody').onclick=e=>{const b=e.target.closest('[data-c]');
+  if(b){const k=b.dataset.c;if(k==='reset'){S.off=0;st.checks.push('reset');draw();return}
+   if(st.checks.filter(x=>x!=='reset').length){S.cost.stop+=CNEXT;st.cost+=CNEXT}st.checks.push(k);G.stats.checks++;
+   const c=S.causes.find(c=>c.t===k&&active(c,S.pcs));
+   if(c){c.fix=S.pcs;st.found.push(k);S.cost.fix+=CAUSE[k].fix;G.stats.delay.push(S.pts.length-(c.first||S.pts.length));if(st.checks.filter(x=>x!=='reset').length===1)G.stats.right++}
+   draw();return}
+  if(e.target.id==='dGo'){const p=S.pts[S.pts.length-1];p.stop=st.found.length?'ok':'no';S.stops.push(st);if(!st.found.length&&!st.checks.includes('reset'))G.stats.false++;
+   $('ovD').hidden=true;
+   S.say=st.found.length?['เจ๊แอน','เก่งมาก! เจอ '+st.found.map(k=>CAUSE[k].n).join(' และ ')+' จ่ายไป '+fm(st.cost+st.found.reduce((a,k)=>a+CAUSE[k].fix,0))+' บาท']:['เสี่ยใหญ่','หยุดเครื่องแล้วไม่เจออะไร! เสียเงิน '+fm(st.cost)+' บาทฟรี ๆ ลูกค้ารอของอยู่นะ!'];
+   render()}};
+}
+
+function baseline(causes){let def=0;const save=S.causes,off=S.off;S.causes=causes.map(c=>({...c,fix:null}));S.off=0;
+ for(let m=50;m<NSH;m+=100){const st=trueState(m);def+=100*frac(st.mu,st.sg)}
+ S.causes=save;S.off=off;return def*CDEF+(NSH/S.I)*CS+(causes.some(c=>c.t==='gauge')?CPEN:0)+S.cost.pm}
+
+function endShift(){
+ S.over=true;const gaugeLeft=S.causes.some(c=>c.t==='gauge'&&c.fix===null);if(gaugeLeft)S.cost.pen=CPEN;
+ S.cost.def=S.def*CDEF;const tot=Object.values(S.cost).reduce((a,b)=>a+b,0),base=baseline(S.causes),ratio=tot/base;
+ const gr=ratio<=0.45?'A':ratio<=0.6?'B':ratio<=0.8?'C':ratio<=1?'D':'F';
+ const obs=S.pts.flatMap(p=>p.xs),mean=obs.reduce((a,b)=>a+b,0)/obs.length,sd=Math.sqrt(obs.reduce((a,b)=>a+(b-mean)**2,0)/(obs.length-1)),cpk=Math.min(USL-mean,mean-LSL)/(3*sd);
+ G.total+=tot;G.base+=base;G.hist.push({sh:G.shift,tot,base,gr,def:S.def,cpk,stops:S.stops.length,fs:S.stops.filter(s=>!s.found.length).length,tw:S.tamper});
+ const rows=S.causes.map(c=>'<tr><td>'+CAUSE[c.t].n+'<br><span class="note">'+CAUSE[c.t].sig+'</span></td><td class="n">'+(c.first||'–')+'</td><td class="n">'+(c.fix===null?'ไม่พบ':S.pts.findIndex(p=>p.m>=c.fix)+1)+'</td></tr>').join('');
+ const tips=[];
+ if(S.causes.some(c=>c.fix===null))tips.push('มีสาเหตุที่ยังไม่พบจนจบกะ ดูแถบสีบนแผนภูมิว่าสัญญาณแรกอยู่ตรงไหน');
+ if(S.tamper)tips.push('ปรับชดเชยเอง '+S.tamper+' ครั้ง การปรับตามค่าที่วัดได้ทุกครั้งเมื่อไม่มีสาเหตุทำให้แกว่งกว่าเดิม และถ้าเครื่องมือวัดเพี้ยน ยิ่งพาชิ้นงานจริงออกนอกเป้า');
+ if(gaugeLeft)tips.push('ไมโครมิเตอร์ยังเพี้ยน ใบรับรองผลวัดที่ส่งลูกค้าไม่ตรงความจริง โดนปรับ 8,000 บาท');
+ if(S.stops.some(s=>!s.found.length))tips.push('หยุดเครื่องแล้วไม่พบสาเหตุ '+S.stops.filter(s=>!s.found.length).length+' ครั้ง');
+ if(!tips.length)tips.push('ยอดเยี่ยม อ่านแผนภูมิและตรวจถูกจุด');
+ $('rBody').innerHTML='<p class="who">รายงานกะที่ '+G.shift+'</p><h2><span class="grade">'+gr+'</span>ต้นทุน '+fm(tot)+' บาท</h2><p class="note">ถ้าไม่ทำอะไรเลย ประมาณ '+fm(base)+' บาท · คุณใช้ '+Math.round(ratio*100)+'%</p>'
+ +'<table><tr><td>ของเสีย '+S.def.toFixed(1)+' ชิ้น × 250</td><td class="n">'+fm(S.cost.def)+'</td></tr><tr><td>สุ่มวัด '+S.pts.length+' ครั้ง</td><td class="n">'+fm(S.cost.samp)+'</td></tr><tr><td>หยุดเครื่องและตรวจ ('+S.stops.length+' ครั้ง)</td><td class="n">'+fm(S.cost.stop)+'</td></tr><tr><td>ค่าแก้ไข</td><td class="n">'+fm(S.cost.fix)+'</td></tr>'+(S.cost.pm?'<tr><td>เปลี่ยนมีดตามรอบ</td><td class="n">'+fm(S.cost.pm)+'</td></tr>':'')+(S.cost.tw?'<tr><td>ปรับชดเชยเอง '+S.tamper+' ครั้ง</td><td class="n">'+fm(S.cost.tw)+'</td></tr>':'')+(S.cost.pen?'<tr><td>ค่าปรับใบรับรองผลวัดผิด</td><td class="n">'+fm(S.cost.pen)+'</td></tr>':'')+'<tr><td>Cpk ประมาณจากข้อมูลที่วัดได้</td><td class="n">'+cpk.toFixed(2)+'</td></tr></table>'
+ +'<h3>สาเหตุที่ซ่อนไว้</h3><table><tr><th>สาเหตุ</th><th class="n">เริ่มกลุ่ม</th><th class="n">คุณแก้ที่</th></tr>'+rows+'</table>'
+ +'<ul>'+tips.map(t=>'<li>'+t+'</li>').join('')+'</ul>'
+ +'<button class="bb" id="rSee">ดูแผนภูมิพร้อมเฉลย</button><button class="bb alt" id="rNext">'+(G.shift<4?'ไปร้านอุปกรณ์ แล้วเริ่มกะ '+(G.shift+1):'ดูสรุป 4 กะ')+'</button>';
+ $('ovR').hidden=false;render();
+ $('rSee').onclick=()=>{$('ovR').hidden=true;S.reveal=true;S.say=['เจ๊แอน','แถบสีคือช่วงที่สาเหตุทำงานอยู่ ดูว่าสัญญาณแรกขึ้นตรงไหน แล้วกด "ต่อ" เพื่อไปต่อ'];render()};
+ $('rNext').onclick=()=>{$('ovR').hidden=true;G.shift<4?shop():finale()};
+}
+
+function shop(){
+ const pick={};
+ const draw=()=>{$('rBody').innerHTML='<p class="who">ร้านอุปกรณ์ · ก่อนกะที่ '+(G.shift+1)+'</p><h2>ลงทุนปรับปรุงกระบวนการ</h2><p class="note">ค่าใช้จ่ายนับรวมในต้นทุนทั้งเกม · เส้นควบคุมตอนนี้คำนวณจาก σ = '+G.lim.s.toFixed(4)+' mm</p><div class="opt">'
+  +SHOP.map(s=>{const own=G.up[s.k]&&s.k!=='recalc'&&s.k!=='pm';return'<button class="o w" data-k="'+s.k+'" aria-pressed="'+!!pick[s.k]+'"'+(own?' disabled':'')+'><b>'+s.n+(s.c?' · '+fm(s.c)+' บาท':' · ฟรี')+'</b>'+(own?'มีแล้ว':s.h)+(s.k==='pm'&&G.up.pm?' (ใช้อยู่ กดเพื่อเลิก)':'')+'</button>'}).join('')
+  +'</div><p class="note">กะหน้า: '+['มีข่าวว่าวัตถุดิบจะเปลี่ยนล็อตบ่อย','พี่หนุ่มทำไมโครมิเตอร์ตกพื้น','พยากรณ์บอกว่าร้อนจัด 39 องศา'][G.shift-1]+'</p><button class="bb alt" id="pGo">เริ่มกะที่ '+(G.shift+1)+'</button>'};
+ draw();$('ovR').hidden=false;
+ $('rBody').onclick=e=>{const b=e.target.closest('[data-k]');if(b){pick[b.dataset.k]=!pick[b.dataset.k];b.setAttribute('aria-pressed',!!pick[b.dataset.k]);return}
+  if(e.target.id==='pGo'){let spent=0;
+   if(pick.dial){G.up.dial=1;G.sm=0.0015;spent+=6000}
+   if(pick.hyd){G.up.hyd=1;G.sp=0.009;spent+=12000}
+   if(pick.cool){G.up.cool=1;spent+=9000}
+   if(pick.pm)G.up.pm=!G.up.pm;
+   if(pick.recalc)setLimits();
+   G.total+=spent;G.spent=(G.spent||0)+spent;$('ovR').hidden=true;$('rBody').onclick=null;G.shift++;
+   const s=Math.sqrt(G.sp*G.sp+G.sm*G.sm);
+   startShift();if(Math.abs(s-G.lim.s)>0.0005)S.say=['เจ๊แอน','กระบวนการเปลี่ยนแล้ว แต่เส้นควบคุมยังเป็นของเดิม (กว้างเกินไป) สัญญาณจะช้า ลองคำนวณใหม่ที่ร้านกะหน้านะ']}};
+}
+
+function finale(){
+ const r=G.total/G.base,gr=r<=0.45?'A':r<=0.6?'B':r<=0.8?'C':r<=1?'D':'F',st=G.stats;
+ const title={A:'นักสืบ SPC ระดับเทพ',B:'ช่างคุมเครื่องมือดี',C:'พอใช้ อ่านแผนภูมิได้บ้าง',D:'ยังเดาอยู่เยอะ',F:'แย่กว่าไม่ทำอะไรเลย'}[gr];
+ const avg=st.delay.length?(st.delay.reduce((a,b)=>a+b,0)/st.delay.length).toFixed(1):'–';
+ try{QCLOG.report({score:QCLOG.fit(QCLOG.lin(r,[[0.2,100],[0.45,80],[0.6,68],[0.8,52],[1,36],[1.45,0]]),gr),grade:gr,detail:'ต้นทุน '+Math.round(G.total)+' / ไม่ทำอะไร '+Math.round(G.base)})}catch(_e){}
+ $('rBody').innerHTML='<p class="who">สรุป 4 กะ</p><h2><span class="grade">'+gr+'</span>'+title+'</h2><div class="big">ต้นทุนรวม '+fm(G.total)+' บาท</div><p class="note">ถ้าไม่ทำอะไรเลยทั้ง 4 กะ ประมาณ '+fm(G.base)+' บาท · ลงทุนอุปกรณ์ '+fm(G.spent||0)+' บาท</p>'
+ +'<table><tr><th>กะ</th><th class="n">ต้นทุน</th><th class="n">ของเสีย</th><th class="n">Cpk</th><th class="n">เกรด</th></tr>'+G.hist.map(h=>'<tr><td>'+h.sh+'</td><td class="n">'+fm(h.tot)+'</td><td class="n">'+h.def.toFixed(0)+'</td><td class="n">'+h.cpk.toFixed(2)+'</td><td class="n">'+h.gr+'</td></tr>').join('')+'</table>'
+ +'<h3>ทักษะนักสืบ</h3><table><tr><td>หยุดเครื่องทั้งหมด</td><td class="n">'+st.stops+' ครั้ง</td></tr><tr><td>หยุดแล้วไม่พบสาเหตุ</td><td class="n">'+st.false+' ครั้ง</td></tr><tr><td>ตรวจถูกจุดตั้งแต่ครั้งแรก</td><td class="n">'+st.right+' ครั้ง</td></tr><tr><td>แก้ช้ากว่าสาเหตุเริ่ม (เฉลี่ย)</td><td class="n">'+avg+' กลุ่ม</td></tr><tr><td>ปรับชดเชยเอง</td><td class="n">'+st.tamper+' ครั้ง</td></tr></table>'
+ +'<ul><li>รูปแบบบนแผนภูมิบอกสาเหตุ: แนวโน้ม = มีดสึก · กระโดด = วัตถุดิบ · R สูง = หัวจับ · คลื่น = ความร้อน · เลื่อนแต่ของจริงไม่เปลี่ยน = เครื่องมือวัด</li><li>การปรับเครื่องตามค่าที่วัดได้โดยไม่หาสาเหตุ (tampering) ทำให้แย่ลง โดยเฉพาะเมื่อเครื่องมือวัดเพี้ยน</li><li>เมื่อกระบวนการดีขึ้น ต้องคำนวณเส้นควบคุมใหม่ ไม่งั้นเส้นกว้างเกินจนจับสัญญาณช้า</li></ul>'
+ +'<button class="bb alt" id="fNew">เล่นใหม่</button>';
+ $('ovR').hidden=false;$('fNew').onclick=()=>{$('ovR').hidden=true;$('ovI').hidden=false};
+}
+
+function render(){
+ if(!S)return;
+ $('sh').textContent='กะ '+G.shift+'/4';$('mode').textContent=G.mode;
+ $('sp').textContent=fm(S.pcs)+' / 4,000';$('sk').textContent=S.pts.length+' · ทุก '+S.I;
+ $('sd').textContent=(S.def<10?S.def.toFixed(1):fm(S.def))+' ชิ้น';
+ $('sc').textContent=fm(Object.values(S.cost).reduce((a,b)=>a+b,0)+S.def*CDEF)+' บาท';
+ const L=G.lim;$('lx').textContent='UCL '+L.ux.toFixed(3)+' · LCL '+L.lx.toFixed(3);$('lr').textContent='UCL '+L.ur.toFixed(3);
+ const p=S.pts[S.pts.length-1];
+ $('smp').innerHTML=p?p.xs.map(v=>'<div>'+v.toFixed(3)+'</div>').join('')+'<div class="s">X̄ '+p.xb.toFixed(3)+'</div><div class="s">R '+p.R.toFixed(3)+'</div>':'<div>ยังไม่มีข้อมูล</div>';
+ $('say').innerHTML=S.say?'<b>'+S.say[0]+':</b><span>'+S.say[1]+'</span>':'';
+ const end=S.pcs>=NSH;$('go').textContent=S.over?'ต่อ':end?'จบกะ':'ผลิตต่อ';
+ $('go').disabled=S.busy;$('stop').disabled=S.busy||!S.pts.length||S.over;$('tw').disabled=S.busy||!S.pts.length||S.over||end;
+ $('tmp').textContent=S.causes.some(c=>c.t==='temp'&&active(c,S.pcs))&&G.mode==='ฝึก'?'ร้อน':'';
+ draw('x');draw('r');
+}
+
+function draw(w){
+ const c=$(w==='x'?'cx':'cr'),W=c.clientWidth,H=c.clientHeight;if(!W||!H||!S)return;
+ const d=window.devicePixelRatio||1;c.width=W*d;c.height=H*d;const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);
+ const L=G.lim,P=S.pts,n=Math.max(NSH/S.I,10),lp=6,rp=6,tp=5,bp=14,pw=W-lp-rp,ph=H-tp-bp;
+ let lo,hi,cl,uc,lc;
+ if(w==='x'){let m=L.sx*4.2;P.forEach(p=>m=Math.max(m,Math.abs(p.xb-T)*1.15));lo=T-m;hi=T+m;cl=T;uc=L.ux;lc=L.lx}
+ else{let m=L.ur*1.3;P.forEach(p=>m=Math.max(m,p.R*1.15));lo=0;hi=m;cl=L.rb;uc=L.ur;lc=null}
+ const X=i=>lp+pw*(i-0.5)/n,Y=v=>tp+ph*(1-(v-lo)/(hi-lo));
+ if(S.reveal)S.causes.forEach((cz,ci)=>{const a=cz.on/S.I+0.5,b=(cz.fix===null?NSH:cz.fix)/S.I+0.5;g.fillStyle=col(['--s1','--s2','--s3'][ci]);g.fillRect(X(a),tp,X(b)-X(a),ph)});
+ if(w==='x'&&G.mode==='ฝึก'){g.fillStyle=col('--zA');g.fillRect(lp,Y(T+3*L.sx),pw,Y(T+2*L.sx)-Y(T+3*L.sx));g.fillRect(lp,Y(T-2*L.sx),pw,Y(T-3*L.sx)-Y(T-2*L.sx));
+  g.fillStyle=col('--zB');g.fillRect(lp,Y(T+2*L.sx),pw,Y(T+L.sx)-Y(T+2*L.sx));g.fillRect(lp,Y(T-L.sx),pw,Y(T-2*L.sx)-Y(T-L.sx));
+  g.font='10px Kanit, sans-serif';g.fillStyle=col('--soft');g.textAlign='left';[['A',2.5],['B',1.5],['C',0.5]].forEach(([l,z])=>{g.fillText(l,lp+2,Y(T+z*L.sx)+3)})}
+ g.font='10.5px Sarabun, sans-serif';g.fillStyle=col('--soft');g.textAlign='center';const stp=n>20?10:5;for(let i=stp;i<=n;i+=stp)g.fillText(i,X(i),H-2);
+ const hl=(v,da,cc)=>{g.strokeStyle=cc;g.setLineDash(da);g.lineWidth=1.4;g.beginPath();g.moveTo(lp,Y(v));g.lineTo(lp+pw,Y(v));g.stroke();g.setLineDash([])};
+ hl(cl,[],col('--line'));hl(uc,[6,4],col('--bad'));if(lc!==null)hl(lc,[6,4],col('--bad'));
+ P.forEach(p=>{if(p.stop){g.strokeStyle=p.stop==='ok'?col('--ok'):col('--soft');g.setLineDash([2,3]);g.beginPath();g.moveTo(X(p.k),tp);g.lineTo(X(p.k),tp+ph);g.stroke();g.setLineDash([]);
+  if(w==='x'){g.fillStyle=g.strokeStyle;g.textAlign='center';g.fillText(p.stop==='ok'?'หยุด·พบ':'หยุด·เปล่า',X(p.k),tp+9)}}
+  if(p.tw&&w==='x'){g.fillStyle=col('--acc');g.textAlign='center';g.fillText('ปรับ',X(p.k),tp+ph-2)}});
+ if(P.length){g.strokeStyle=col('--ink');g.lineWidth=1.5;g.beginPath();P.forEach((p,i)=>{const v=w==='x'?p.xb:p.R;i?g.lineTo(X(p.k),Y(v)):g.moveTo(X(p.k),Y(v))});g.stroke()}
+ const sg=signals(P),show=G.mode==='ฝึก'||S.reveal;
+ P.forEach((p,i)=>{const v=w==='x'?p.xb:p.R,f=show&&(w==='x'?sg[i].x:sg[i].r).length;g.fillStyle=f?col('--warn'):col('--ink');g.beginPath();g.arc(X(p.k),Y(v),f?4.6:3,0,7);g.fill()});
+}
+
+$('go').onclick=()=>{if(S.over){if(G.shift<4)shop();else finale();return}if(S.pcs>=NSH){endShift();return}step()};
+$('stop').onclick=stopM;$('tw').onclick=tamper;
+$('mode').onclick=()=>{G.mode=G.mode==='ฝึก'?'สอบ':'ฝึก';render()};
+$('help').onclick=()=>{$('hBody').innerHTML='<h2>อ่านแผนภูมิให้เป็นนักสืบ</h2><h3>กฎสัญญาณ (แผนภูมิ X̄)</h3><ul><li>จุดออกนอกเส้นควบคุม (เกิน 3σ)</li><li>2 ใน 3 จุดติดกันอยู่โซน A ข้างเดียวกัน</li><li>4 ใน 5 จุดติดกันเกินโซน C ข้างเดียวกัน</li><li>8 จุดติดกันอยู่ข้างเดียวกันของเส้นกลาง</li><li>แนวโน้มขึ้นหรือลงต่อเนื่อง 6 จุด</li><li>แผนภูมิ R: จุดเกินเส้นควบคุมบน</li></ul><h3>รูปแบบกับสาเหตุ</h3><ul>'+Object.values(CAUSE).map(c=>'<li><b>'+c.n+'</b> · '+c.sig+'</li>').join('')+'</ul><p class="note">โซน A = 2σ ถึง 3σ · B = 1σ ถึง 2σ · C = ภายใน 1σ ของ X̄ (n = 5)</p><button class="bb" id="hOk">กลับไปเล่น</button>';$('ovH').hidden=false;$('hOk').onclick=()=>{$('ovH').hidden=true}};
+document.querySelectorAll('#ovI [data-m]').forEach(b=>b.onclick=()=>{$('ovI').hidden=true;newGame(b.dataset.m)});
+const ro=new ResizeObserver(()=>{if(S){draw('x');draw('r')}});ro.observe($('cx'));ro.observe($('cr'));
+window.__G=()=>({G,S});
+}
+</script>
+</body>
+</html>

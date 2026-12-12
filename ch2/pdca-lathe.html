@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>วงล้อ PDCA โรงกลึง</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600&family=Sarabun:wght@400;600&display=swap">
+<style>
+/* VOICE: ห้องประชุมไลน์กลึงทุกต้นเดือน วงล้อหมุนทีละขั้น ข้ามขั้นเมื่อไรเงินหายเมื่อนั้น
+   IDEA: แก้ของเสีย 8% ด้วย PDCA 3 รอบ สาเหตุจริงซ่อนอยู่ 3 ตัว ต้องเลือกวิเคราะห์ ตั้งเป้า ทดลองเล็ก ตรวจ แล้วออกมาตรฐาน
+   COLOUR and TYPE: กรมท่ากับส้มอิฐ พื้นครีม · Kanit หัวข้อ Sarabun เนื้อความ
+   LAYOUT: จอเดียว วงล้อ 4 ขั้นด้านบน เรื่องเล่า พื้นที่หลัก ปุ่มเดียวล่าง */
+:root{color-scheme:light dark;
+--bg:light-dark(#F6F4EE,#0F1A2B);--card:light-dark(#FFFFFF,#18263C);--ink:light-dark(#14263F,#EEF1F5);
+--soft:light-dark(#4A5A70,#AFC0D4);--line:light-dark(#DCD6C6,#2C3D57);--acc:light-dark(#B85A14,#F0A472);
+--navy:light-dark(#14263F,#2F5D8A);--ok:light-dark(#1B7A6C,#5FC2AE);--bad:light-dark(#A8323A,#F2818A);
+--blue:light-dark(#2F5D8A,#8DB3D6);--bub:light-dark(#FFF4E6,#2E2416);--hi:light-dark(#FDEBD8,#3A2A18)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 'Sarabun',Tahoma,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:'Kanit',Tahoma,sans-serif;font-weight:500;margin:0}
+.app{height:100dvh;max-width:560px;margin:0 auto;display:flex;flex-direction:column;padding:8px 12px 6px;gap:6px}
+header{display:flex;align-items:center;gap:6px}
+header h1{font-size:18px;line-height:1.2;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{font:500 13px 'Kanit',sans-serif;padding:3px 10px;border-radius:999px;background:var(--navy);color:#F6F4EE;white-space:nowrap}
+.ib{width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 17px 'Kanit',sans-serif;cursor:pointer;flex:none}
+.top{display:grid;grid-template-columns:auto 1fr;gap:6px;align-items:center}
+.wheel{display:grid;grid-template-columns:1fr 1fr;width:76px;height:76px;border-radius:50%;overflow:hidden;border:2px solid var(--line)}
+.wheel span{display:flex;align-items:center;justify-content:center;font:600 18px 'Kanit',sans-serif;color:var(--soft);background:var(--card)}
+.wheel span.on{background:var(--acc);color:light-dark(#fff,#14263F)}
+.wheel span.done{background:var(--hi);color:var(--ink)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 8px;font-size:11.5px;color:var(--soft);line-height:1.15}
+.stats b{display:block;font:500 15px 'Kanit',sans-serif;color:var(--ink);white-space:nowrap;margin-top:2px}
+.stats .warn b{color:var(--bad)}
+.story{background:var(--bub);border:2px solid var(--acc);border-radius:14px;padding:6px 10px;font-size:14.5px;line-height:1.38;max-height:21dvh;overflow:auto;flex:none}
+.story .who{font:500 14px 'Kanit',sans-serif;color:var(--acc)}
+.main{flex:1;min-height:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.main h3{font-size:15px}
+.note{font-size:12.5px;color:var(--soft);line-height:1.3}
+.o{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:8px 11px;cursor:pointer;font:14.5px/1.3 'Sarabun',sans-serif}
+.o small{display:block;color:var(--soft);font-size:12px}
+.o[aria-pressed=true]{border:2px solid var(--acc);background:var(--hi)}
+.o:disabled{opacity:.45;cursor:default}
+.line{border-left:4px solid var(--soft);padding:4px 9px;font-size:14px;background:var(--bg);border-radius:0 10px 10px 0}
+.line.ok{border-color:var(--ok)}.line.mid{border-color:var(--acc)}.line.no{border-color:var(--bad)}
+.figs{display:grid;grid-template-columns:1fr;gap:4px}
+.fig svg{width:100%;height:auto;display:block}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:3px 3px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font:500 12px 'Kanit',sans-serif;color:var(--soft)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+button.b{height:50px;border-radius:14px;border:0;font:500 16.5px 'Kanit',sans-serif;cursor:pointer;background:var(--acc);color:light-dark(#FFFFFF,#14263F);width:100%;flex:none}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.credit{position:relative;z-index:6;margin:0;text-align:center;font-size:12px;color:var(--soft);line-height:1.2}
+.ov{position:fixed;inset:0;background:rgba(10,18,30,.55);display:flex;align-items:center;justify-content:center;padding:10px 10px 26px;z-index:5}
+.ov[hidden]{display:none}
+.dlg{background:var(--bg);color:var(--ink);border-radius:18px;max-width:520px;width:100%;max-height:calc(100dvh - 40px);overflow:auto;padding:14px 13px}
+.dlg h2{font-size:clamp(17px,5vw,20px);line-height:1.25;margin-bottom:5px}
+.dlg h3{font-size:14.5px;margin:10px 0 4px}
+.dlg p,.dlg li{font-size:14.5px;margin:5px 0}
+.dlg ul{padding-left:20px}
+.dlg .who{font:500 14px 'Kanit',sans-serif;color:var(--acc)}
+.dlg .bb{width:100%;height:50px;border-radius:14px;border:0;background:var(--acc);color:light-dark(#FFFFFF,#14263F);font:500 17px 'Kanit',sans-serif;margin-top:10px;cursor:pointer}
+.grade{display:inline-block;font:600 28px/1 'Kanit',sans-serif;padding:6px 14px;border-radius:12px;background:var(--navy);color:#F6F4EE;margin-right:8px;vertical-align:middle}
+.big{font:600 clamp(22px,6.5vw,28px)/1.15 'Kanit',sans-serif;color:var(--acc)}
+.sv-t{fill:var(--soft)}.sv-k{fill:var(--ink)}.sv-ax{stroke:var(--line)}.sv-b{fill:var(--blue)}.sv-hb{fill:var(--acc)}.sv-tg{stroke:var(--ok)}.sv-l{fill:none;stroke:var(--blue)}.sv-l2{fill:none;stroke:var(--acc)}
+@media (max-height:700px){.story{max-height:17dvh;font-size:13.5px}button.b{height:46px}.wheel{width:64px;height:64px}}
+</style>
+<script src="../config.js"></script><script src="../games.js"></script><script src="../qc-log.js"></script>
+</head>
+<body>
+<div class="app">
+<header><h1>วงล้อ PDCA โรงกลึง</h1><span class="chip" id="cn"></span><button class="ib" id="help" aria-label="ตำรา PDCA">?</button></header>
+<div class="top"><div class="wheel" id="wh"><span>P</span><span>D</span><span>A</span><span>C</span></div>
+<div class="stats"><div>ของเสียตอนนี้<b id="sD"></b></div><div id="sCw">เงินสด<b id="sC"></b></div><div>คะแนน<b id="sS"></b></div><div>เป้าหมาย<b>ต่ำกว่า 2%</b></div></div></div>
+<div class="story" id="story"></div>
+<div class="main" id="main"></div>
+<button class="b" id="go"></button>
+<p class="credit">จัดทำโดย หลักสูตรครุศาสตร์เครื่องกล มทร.ธัญบุรี</p>
+</div>
+<div class="ov" id="ovI"><div class="dlg" id="iBody"></div></div>
+<div class="ov" id="ovH" hidden><div class="dlg" id="hBody"></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fm=v=>Math.round(v).toLocaleString('th-TH');
+const f=(v,d)=>(+v).toFixed(d);
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const jit=s=>(Math.random()*2-1)*s;
+/* โรงกลึง 4 เครื่อง ผลิตเดือนละ 8,000 ชิ้น ของเสียชิ้นละ 60 บาท · สาเหตุซ่อน 3 ตัว (ข้อมูลสมมุติ ต่อจากตัวอย่างที่ 2.2) */
+const PROD=8000,LOSS=60,CASH0=200000,BASE=0.4;
+const CAUSE={tool:{n:'มีดกลึงสึก',share:5.6},chuck:{n:'หัวจับเครื่อง M3 ส่าย',share:1.0},offset:{n:'ช่างตั้งค่าชดเชยไม่เหมือนกัน',share:1.0}};
+const ACT={
+tool:{n:'เปลี่ยนมีดทุก 200 ชิ้น',c:'tool',trial:2000,full:8000,m:'M1'},
+chuck:{n:'ซ่อมหัวจับเครื่อง M3',c:'chuck',trial:15000,full:15000,m:'M3'},
+offset:{n:'เขียนวิธีตั้งเครื่องมาตรฐาน + อบรมช่างทุกคน',c:'offset',trial:2000,full:6000,m:'M1'},
+steel:{n:'เปลี่ยนผู้ส่งมอบเหล็กเป็นเจ้าที่แพงกว่า',c:null,trial:10000,full:40000,m:'M1'},
+insp:{n:'ตรวจ 100% คัดของเสียออกก่อนส่ง',c:null,trial:5000,full:20000,m:'M1'},
+cnc:{n:'ซื้อเครื่องกลึงใหม่แทน M3',c:'chuck',trial:120000,full:120000,m:'M3'}};
+const TGT=[['ต่ำกว่า 2% ภายใน 2 สัปดาห์ที่ทดลอง วัดจากทุกชิ้นที่ผลิต',3,1,2],['ลดของเสียให้น้อยลงที่สุดเท่าที่ทำได้',0,0,0],['ของเสียเป็นศูนย์ทันที ห้ามมีแม้แต่ชิ้นเดียว',1,1,0.05]];
+const DO=[['ลองที่เครื่องเดียว 2 สัปดาห์ และบันทึกขนาดทุกชิ้น','trial',1,3],['ใช้ทุกเครื่องทันที และบันทึกขนาดทุกชิ้น','full',1,1],['ใช้ทุกเครื่องทันที ไม่ต้องบันทึก จะได้ไม่เสียเวลา','full',0,0]];
+
+let G;
+function newGame(){G={cyc:1,st:'p1',fixed:{},decay:{},cash:CASH0,score:0,proc:0,spent:0,lost:0,log:[],done:false,c:null};startCycle()}
+function rate(fixed,mach){let r=BASE;for(const k in CAUSE){if(fixed[k])continue;if(k==='chuck'){r+=mach==='M3'?4.0:(mach?0:1.0)}else r+=CAUSE[k].share}return r}
+function startCycle(){G.c={inv:null,act:null,tgt:null,doo:null,chk:null,actn:null,pts:{}};G.st='p1';G.rate0=rate(G.fixed);render()}
+function stat(){$('cn').textContent='รอบที่ '+G.cyc+'/3';$('sD').textContent=f(rate(G.fixed),1)+'%';$('sC').textContent=fm(G.cash);$('sCw').className=G.cash<50000?'warn':'';$('sS').textContent=G.score+' / 100';
+ const ph={p1:0,p2:0,p3:0,d:1,c:2,a:3,rep:4}[G.st];[...$('wh').children].forEach((s,i)=>{const map=[0,1,3,2];s.className=map[i]===ph?'on':map[i]<ph?'done':''})}
+const SAY=(w,t)=>'<span class="who">'+w+':</span> '+t;
+function opts(list,sel,key,note){return list.map((o,j)=>'<button class="o" data-'+key+'="'+j+'" aria-pressed="'+(sel===j)+'">'+o[0]+(note?'<small>'+note(o,j)+'</small>':'')+'</button>').join('')}
+function render(){stat();const m=$('main'),go=$('go'),c=G.c;go.onclick=onGo;
+ if(G.st==='p1'){$('story').innerHTML=G.cyc===1?SAY('เสี่ยใหญ่','เพลา Ø25 ± 0.05 ของเสียเพราะขนาดเกินพิกัด 8% เดือนละ '+fm(PROD*0.08)+' ชิ้น ชิ้นละ 60 บาท ผมให้คุณ 3 เดือน ทำให้ต่ำกว่า 2% ให้ได้'):SAY('เจ๊แอน','รอบที่ '+G.cyc+' ของเสียตอนนี้ '+f(rate(G.fixed),1)+'% เริ่ม Plan ใหม่กับปัญหาที่เหลือ');
+  m.innerHTML='<h3>P · Plan ขั้นที่ 1: หาสาเหตุด้วยวิธีไหน</h3>'+opts([['ใช้ผังก้างปลาและข้อมูลแบ่งชั้น (ตามเครื่อง ตามจำนวนชิ้นหลังเปลี่ยนมีด ตามช่าง)',3000],['ถามลุงชัย หัวหน้าไลน์ 30 ปี',0],['ไม่ต้องวิเคราะห์ ใช้ความรู้สึกเลย',0]],c.inv,'i',o=>o[1]?'ค่าเก็บข้อมูล '+fm(o[1])+' บาท':'ฟรี');
+  bind('i',v=>c.inv=v);go.textContent='ดูผลการวิเคราะห์';go.disabled=c.inv==null}
+ else if(G.st==='p2'){let h='<h3>P · Plan ขั้นที่ 2: เลือกสาเหตุและมาตรการ</h3>';
+  if(c.inv===0)h+='<div class="figs"><div class="fig">'+chartTool()+'</div><div class="fig">'+chartMach()+'</div><div class="fig">'+chartOp()+'</div></div><p class="note">ข้อมูลแบ่งชั้นเดือนที่ผ่านมา · กด ? ดูวิธีอ่าน</p>';
+  else if(c.inv===1)h+='<div class="line mid">ลุงชัย: '+rnd(['เหล็กล็อตใหม่มันไม่ดีหรอก สมัยก่อนไม่เคยเป็นแบบนี้','ช่างรุ่นใหม่ไม่ตั้งใจทำงาน ต้องตรวจให้หนักกว่านี้','ผมว่าเพราะเหล็กนั่นแหละ เปลี่ยนเจ้าเลย'])+'</div><p class="note">ไม่มีข้อมูลยืนยัน</p>';
+  else h+='<p class="note">ไม่มีข้อมูล เลือกจากความรู้สึก</p>';
+  const keys=Object.keys(ACT);h+=keys.map((k,j)=>{const a=ACT[k],done=a.c&&G.fixed[a.c]&&!G.decay[a.c];return'<button class="o" data-a="'+j+'" aria-pressed="'+(c.act===j)+'" '+(done?'disabled':'')+'>'+a.n+'<small>'+(done?'ทำเป็นมาตรฐานแล้ว':'ทดลอง '+fm(a.trial)+' · ใช้ทั้งโรงงาน '+fm(a.full)+' บาท')+'</small></button>'}).join('');
+  m.innerHTML=h;bind('a',v=>c.act=v);go.textContent='ตั้งเป้าหมาย';go.disabled=c.act==null}
+ else if(G.st==='p3'){m.innerHTML='<h3>P · Plan ขั้นที่ 3: ตั้งเป้าหมาย</h3><p class="note">มาตรการ: '+ACT[Object.keys(ACT)[c.act]].n+'</p>'+opts(TGT,c.tgt,'t');bind('t',v=>c.tgt=v);go.textContent='ไปขั้น Do';go.disabled=c.tgt==null}
+ else if(G.st==='d'){$('story').innerHTML=SAY('เสี่ยใหญ่','จะลองทำไมให้เสียเวลา ทำทั้งโรงงานเลยสิ จะได้เร็ว!');const a=ACT[Object.keys(ACT)[c.act]];
+  m.innerHTML='<h3>D · Do: ลงมือทำอย่างไร</h3>'+opts(DO,c.doo,'d',o=>'ค่าใช้จ่าย '+fm(o[1]==='trial'?a.trial:a.full)+' บาท'+(o[1]==='trial'?' · ทดลองที่เครื่อง '+a.m:''));bind('d',v=>c.doo=v);go.textContent='เริ่มทำ แล้วไปขั้น Check';go.disabled=c.doo==null}
+ else if(G.st==='c'){const R=c.res;let h='<h3>C · Check: ผลเทียบกับเป้าหมาย</h3>';
+  if(!R.rec)h+='<div class="line no">ไม่ได้บันทึกข้อมูลระหว่างทำ ไม่มีตัวเลขให้ตรวจ</div>';
+  else h+='<div class="fig">'+chartCheck(R)+'</div><table><tr><th>'+(R.mode==='trial'?'เครื่อง '+R.m:'ทั้งโรงงาน')+'</th><th class="n">ก่อน</th><th class="n">หลัง</th></tr><tr><td>ของเสีย</td><td class="n">'+f(R.before,1)+'%</td><td class="n">'+f(R.after,1)+'%</td></tr></table>';
+  h+='<p class="note">เป้าหมายที่ตั้งไว้: '+TGT[c.tgt][0]+'</p>'+opts(CHK,c.chk,'k');m.innerHTML=h;bind('k',v=>c.chk=v);go.textContent='ไปขั้น Act';go.disabled=c.chk==null}
+ else if(G.st==='a'){m.innerHTML='<h3>A · Act: จะทำอะไรต่อ</h3>'+opts(ACTN,c.actn,'n');bind('n',v=>c.actn=v);go.textContent='สรุปรอบนี้';go.disabled=c.actn==null}
+ else if(G.st==='rep'){const L=G.log[G.log.length-1];m.innerHTML='<h3>สรุปรอบที่ '+L.cyc+'</h3><table><tr><th>ขั้น</th><th>สิ่งที่คุณทำ</th><th class="n">คะแนน</th></tr>'+L.rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'<br><span class="note">'+r[3]+'</span></td><td class="n">'+r[2]+'</td></tr>').join('')+'</table><div class="line '+(L.after<L.before-0.3?'ok':'mid')+'">ของเสียทั้งโรงงาน '+f(L.before,1)+'% → '+f(L.after,1)+'% · เดือนนี้เสียของ '+fm(L.loss)+' บาท ใช้เงินมาตรการ '+fm(L.spend)+' บาท</div>'+(L.extra?'<div class="line mid">'+L.extra+'</div>':'');
+  go.textContent=G.cash<0?'ดูสรุปผล':G.cyc<3?'เริ่มรอบที่ '+(G.cyc+1):'ดูสรุปผล';go.disabled=false}}
+const CHK=[['บรรลุเป้า ของเสียต่ำกว่าเป้าที่ตั้งไว้'],['ไม่บรรลุเป้า มาตรการนี้ยังไม่ได้ผลพอ'],['ตัดสินไม่ได้ เพราะไม่มีเป้าเป็นตัวเลข หรือไม่มีข้อมูล']];
+const ACTN=[['ออกมาตรฐานงานใช้ทุกเครื่อง อบรมช่าง แล้วเริ่มรอบใหม่กับปัญหาถัดไป'],['ใช้ทุกเครื่อง แต่ไม่ต้องเขียนมาตรฐาน ทุกคนรู้อยู่แล้ว'],['ยกเลิกมาตรการนี้ แล้วกลับไปวางแผนใหม่'],['ใช้ต่อทั้งโรงงาน ถึงไม่ถึงเป้าก็ลงทุนไปแล้ว']];
+function bind(key,fn){$('main').querySelectorAll('[data-'+key+']').forEach(b=>b.onclick=()=>{fn(+b.dataset[key]);const sc=$('main').scrollTop;render();$('main').scrollTop=sc})}
+
+/* ---------- กราฟข้อมูลแบ่งชั้น ---------- */
+function bars(title,labels,vals,hi,unit){const W=340,H=96,l=26,tp=16,bp=16,pw=W-l-8,ph=H-tp-bp,mx=Math.max(4,...vals)*1.15,bw=pw/labels.length;
+ let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+title+'"><text class="sv-k" x="'+l+'" y="11" font-size="11">'+title+'</text>';
+ [0,mx/2].forEach(v=>s+='<line class="sv-ax" x1="'+l+'" x2="'+(l+pw)+'" y1="'+(tp+ph*(1-v/mx))+'" y2="'+(tp+ph*(1-v/mx))+'"/><text class="sv-t" x="'+(l-3)+'" y="'+(tp+ph*(1-v/mx)+3)+'" font-size="9" text-anchor="end">'+f(v,0)+'</text>');
+ vals.forEach((v,i)=>{const h=ph*v/mx;s+='<rect class="'+(hi&&hi(i)?'sv-hb':'sv-b')+'" x="'+(l+i*bw+bw*0.18)+'" y="'+(tp+ph-h)+'" width="'+bw*0.64+'" height="'+h+'" rx="2"/><text class="sv-k" x="'+(l+i*bw+bw/2)+'" y="'+(tp+ph-h-2)+'" font-size="9.5" text-anchor="middle">'+f(v,1)+'</text><text class="sv-t" x="'+(l+i*bw+bw/2)+'" y="'+(H-3)+'" font-size="9.5" text-anchor="middle">'+labels[i]+'</text>'});
+ return s+'</svg>'}
+function chartTool(){const t=!G.fixed.tool,o=rate(G.fixed)-(t?CAUSE.tool.share:0),v=t?[0.6,2.6,7.4,11.8].map(x=>x+o-0.0):[o,o,o,o];return bars('% ของเสีย ตามจำนวนชิ้นหลังเปลี่ยนมีด',['0–100','100–200','200–300','300–400'],v.map(x=>Math.max(0.1,x+jit(0.2))),i=>t&&i>=2)}
+function chartMach(){const v=['M1','M2','M3','M4'].map(mm=>rate(G.fixed,mm)+jit(0.25));return bars('% ของเสีย แยกตามเครื่อง',['M1','M2','M3','M4'],v,i=>!G.fixed.chuck&&i===2)}
+function chartOp(){const off=!G.fixed.offset,b=rate(G.fixed)-(off?1:0),v=off?[b+0.3,b+2.0,b+0.7]:[b,b,b];return bars('% ของเสีย แยกตามช่างที่ตั้งเครื่อง',['ช่าง ก','ช่าง ข','ช่าง ค'],v.map(x=>Math.max(0.1,x+jit(0.2))),i=>off&&i===1)}
+function chartCheck(R){const W=340,H=110,l=26,tp=10,pw=W-l-10,ph=H-tp-20,mx=Math.max(10,R.before*1.2),Y=v=>tp+ph*(1-v/mx);let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="ของเสียรายวันก่อนและหลังทำมาตรการ เส้นเขียวคือเป้า 2%">';
+ [0,mx/2,mx].forEach(v=>s+='<line class="sv-ax" x1="'+l+'" x2="'+(l+pw)+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text class="sv-t" x="'+(l-3)+'" y="'+(Y(v)+3)+'" font-size="9" text-anchor="end">'+f(v,0)+'</text>');
+ const pts=R.daily.map((v,i)=>(l+pw*(i+0.5)/R.daily.length).toFixed(1)+','+Y(v).toFixed(1)).join(' ');s+='<line class="sv-tg" x1="'+l+'" x2="'+(l+pw)+'" y1="'+Y(2)+'" y2="'+Y(2)+'" stroke-dasharray="5 3" stroke-width="1.5"/><text class="sv-t" x="'+(l+pw)+'" y="'+(Y(2)-3)+'" font-size="9" text-anchor="end">เป้า 2%</text>';
+ s+='<line class="sv-ax" x1="'+(l+pw/2)+'" x2="'+(l+pw/2)+'" y1="'+tp+'" y2="'+(tp+ph)+'" stroke-dasharray="3 3"/><polyline class="sv-l2" stroke-width="1.8" points="'+pts+'"/>';
+ return s+'<text class="sv-t" x="'+(l+pw/4)+'" y="'+(H-4)+'" font-size="9.5" text-anchor="middle">ก่อน (10 วัน)</text><text class="sv-t" x="'+(l+3*pw/4)+'" y="'+(H-4)+'" font-size="9.5" text-anchor="middle">หลัง (10 วัน)</text></svg>'}
+
+/* ---------- การเดินเรื่อง ---------- */
+function onGo(){if(G.done){newGame();return}const c=G.c,key=Object.keys(ACT)[c.act],A=c.act!=null?ACT[key]:null;
+ if(G.st==='p1'){if(c.inv==null)return;if(c.inv===0)spend(3000);G.st='p2'}
+ else if(G.st==='p2'){if(c.act==null)return;G.st='p3'}
+ else if(G.st==='p3'){if(c.tgt==null)return;G.st='d'}
+ else if(G.st==='d'){if(c.doo==null)return;const D=DO[c.doo],mode=D[1],cost=mode==='trial'?A.trial:A.full;spend(cost);
+  const f2=Object.assign({},G.fixed);if(A.c)f2[A.c]=true;const m=mode==='trial'?A.m:null;const before=mode==='trial'?rate(G.fixed,m):rate(G.fixed),after=mode==='trial'?rate(f2,m):rate(f2);
+  const daily=[];for(let i=0;i<10;i++)daily.push(Math.max(0,before+jit(0.5)));for(let i=0;i<10;i++)daily.push(Math.max(0,after+jit(0.4)));
+  c.res={mode,m,rec:!!D[2],before,after,daily,eff:!!A.c};c.full=mode==='full';G.st='c'}
+ else if(G.st==='c'){if(c.chk==null)return;G.st='a'}
+ else if(G.st==='a'){if(c.actn==null)return;closeCycle();G.st='rep'}
+ else if(G.st==='rep'){if(G.cash<0||G.cyc>=3){finale();return}G.cyc++;startCycle();$('main').scrollTop=0;return}
+ $('main').scrollTop=0;render()}
+function spend(x){G.cash-=x;G.spent+=x;G.c.spend=(G.c.spend||0)+x}
+function closeCycle(){const c=G.c,key=Object.keys(ACT)[c.act],A=ACT[key],R=c.res,before=rate(G.fixed),rows=[];let extra='';
+ const real=Object.keys(CAUSE).filter(k=>!G.fixed[k]||G.decay[k]),big=real.sort((a,b)=>CAUSE[b].share-CAUSE[a].share)[0];
+ /* คะแนนขั้น */
+ const pInv=[3,1,0][c.inv];rows.push(['P วิเคราะห์',['ข้อมูลแบ่งชั้น','ถามลุงชัย','ใช้ความรู้สึก'][c.inv],pInv,pInv===3?'ตัดสินใจจากหลักฐาน':'ไม่มีข้อมูลยืนยันสาเหตุ']);
+ const isBig=A.c&&big&&real.includes(A.c)&&CAUSE[A.c].share>=CAUSE[big].share;const pAct=isBig?(key==='cnc'?2:4):A.c?2:0;rows.push(['P มาตรการ',A.n,pAct,!A.c?'ไม่ใช่สาเหตุจริง'+(key==='insp'?' การตรวจจับของเสียได้แต่ไม่ลดของเสียที่เกิด':''):isBig?(key==='cnc'?'ถูกสาเหตุแต่แพงเกินจำเป็น':'ถูกสาเหตุหลักที่เหลืออยู่'):'สาเหตุจริงแต่ยังไม่ใช่ตัวใหญ่สุด']);
+ const pT=TGT[c.tgt][1];rows.push(['P เป้าหมาย',TGT[c.tgt][0],pT,pT===3?'วัดได้ มีกรอบเวลา':pT?'วัดได้แต่ไม่สมจริง':'ไม่เป็นตัวเลข ตรวจไม่ได้']);
+ const pD=DO[c.doo][3];rows.push(['D ทดลอง',DO[c.doo][0],pD,pD===3?'ลองเล็กก่อน เสี่ยงน้อย':pD?'ไม่ได้ลองก่อน ถ้าผิดเสียเงินมาก':'ไม่มีข้อมูลให้ Check']);
+ /* คำตอบที่ถูกของ Check */
+ const measurable=TGT[c.tgt][2]===1,met=R.after<TGT[c.tgt][3];const chkAns=(!R.rec||!measurable)?2:met?0:1;const pC=c.chk===chkAns?3:0;
+ rows.push(['C ตรวจผล',CHK[c.chk][0],pC,pC?'อ่านผลถูก':'ที่ถูกคือ '+CHK[chkAns][0]]);
+ /* Act */
+ const good=R.eff&&R.after<R.before-0.3;let pA=0,note='';
+ if(c.actn===0){if(good){pA=4;note='ทำเป็นมาตรฐาน ผลจะไม่หายไป'}else{pA=0;note='ออกมาตรฐานให้มาตรการที่ไม่ได้ผล'}}
+ else if(c.actn===1){pA=good?1:0;note=good?'ได้ผลชั่วคราว ไม่มีมาตรฐาน คนลืมแล้วปัญหากลับมา':'มาตรการไม่ได้ผลอยู่แล้ว'}
+ else if(c.actn===2){pA=good?0:4;note=good?'ทิ้งมาตรการที่ได้ผลไปเสียดาย':'ถูกต้อง กลับไป Plan ใหม่'}
+ else {pA=0;note=good?'ใช้ทั้งโรงงานแต่ไม่ทำมาตรฐาน':'เสียเงินกับมาตรการที่ไม่ได้ผล'}
+ rows.push(['A ดำเนินการต่อ',ACTN[c.actn][0],pA,note]);
+ /* ผลต่อโรงงาน */
+ if(c.actn===0||c.actn===1||c.actn===3){if(!c.full&&(c.actn!==2)){spend(Math.max(0,A.full-A.trial))}
+  if(A.c){G.fixed[A.c]=true;if(c.actn===1){G.decay[A.c]=true}else delete G.decay[A.c]}}
+ /* มาตรการที่ไม่มีมาตรฐานจากรอบก่อนกลับมาครึ่งหนึ่ง */
+ for(const k in G.decay){if(k!==A.c){delete G.fixed[k];delete G.decay[k];extra='ไม่มีมาตรฐานงาน ช่างกลับไปทำแบบเดิม ปัญหา"'+CAUSE[k].n+'" กลับมาแล้ว'}}
+ const after=rate(G.fixed),loss=PROD*before/100*LOSS;G.cash-=loss;G.lost+=loss;
+ const pts=rows.reduce((s,r)=>s+r[2],0);G.proc+=pts;G.score+=pts;
+ G.log.push({cyc:G.cyc,rows,before,after,loss,spend:c.spend||0,extra});
+ $('story').innerHTML=pts>=18?SAY('เจ๊แอน','หมุนวงล้อครบทุกขั้นสวยมาก แบบนี้แหละ PDCA'):c.doo===2?SAY('พี่หนุ่ม','ไม่ได้จดอะไรไว้เลย แล้วจะรู้ได้ไงว่าได้ผล'):!A.c?SAY('ลุงชัย','เอ๊ะ ทำแล้วของเสียก็ไม่ลดนี่หว่า'):SAY('เสี่ยใหญ่','ดีขึ้นบ้าง แต่ยังไม่สุด ดูสรุปแล้วทำรอบหน้าให้ดีกว่านี้')}
+function finale(){G.done=true;const r=rate(G.fixed),broke=G.cash<0;const out=r<=0.6?25:r<=1.5?18:r<2?14:r<=3?8:r<=5?4:0;const tot=G.spent+G.lost,cost=Math.round(15*Math.max(0,Math.min(1,(260000-tot)/150000)));
+ const score=Math.round(G.proc*60/60)+out+cost;G.score=score;stat();
+ const gr=broke?'เจ๊ง':score>=80?'A':score>=65?'B':score>=50?'C':score>=35?'D':'F',title=broke?'โรงงานเจ๊ง!':{A:'วงล้อหมุนคล่อง',B:'หมุนได้เกือบครบ',C:'หมุนสะดุด',D:'วงล้อเบี้ยว',F:'ข้ามขั้นตลอด'}[gr];
+ try{QCLOG.report({score:score,grade:gr,detail:''})}catch(_e){}
+ $('iBody').innerHTML='<p class="who">ครบ 3 เดือน</p><h2><span class="grade">'+gr+'</span>'+title+'</h2><div class="big">'+score+' / 100 คะแนน</div>'
+ +'<table><tr><td>ทำ PDCA ถูกขั้นตอน 3 รอบ</td><td class="n">'+G.proc+' / 60</td></tr><tr><td>ของเสียสุดท้าย '+f(r,1)+'% (เป้า ต่ำกว่า 2%)</td><td class="n">'+out+' / 25</td></tr><tr><td>ใช้เงิน '+fm(G.spent)+' + ของเสีย '+fm(G.lost)+' บาท</td><td class="n">'+cost+' / 15</td></tr></table>'
+ +'<h3>สาเหตุจริงที่ซ่อนอยู่</h3><ul><li>มีดกลึงสึก 5.6% (เห็นจากกราฟตามจำนวนชิ้นหลังเปลี่ยนมีด) '+(G.fixed.tool?'✓':'✗')+'</li><li>หัวจับ M3 ส่าย 1.0% (เห็นจากกราฟแยกเครื่อง) '+(G.fixed.chuck?'✓':'✗')+'</li><li>ช่างตั้งเครื่องไม่เหมือนกัน 1.0% (เห็นจากกราฟแยกช่าง) '+(G.fixed.offset?'✓':'✗')+'</li><li>เหล็กและการตรวจ 100% ไม่ใช่สาเหตุ</li></ul>'
+ +'<h3>สรุปหัวข้อ 2.3</h3><ul><li>Plan: หาสาเหตุจากข้อมูล (ผังก้างปลา แบ่งชั้น) และตั้งเป้าเป็นตัวเลข</li><li>Do: ทดลองเล็กก่อน และบันทึกข้อมูล</li><li>Check: เทียบผลกับเป้า Deming ชอบคำว่า Study มากกว่า เพราะต้องศึกษาว่าผลต่างจากที่คาดอย่างไร</li><li>Act: ได้ผลให้ออกมาตรฐานแล้วเริ่มรอบใหม่ ไม่ได้ผลให้กลับไปวางแผนใหม่</li></ul><button class="bb" id="again">เล่นอีกรอบ</button>';
+ $('ovI').hidden=false;$('iBody').scrollTop=0;$('again').onclick=()=>{$('ovI').hidden=true;newGame()};$('go').textContent='เล่นอีกรอบ';$('go').disabled=false}
+
+$('help').onclick=()=>{$('hBody').innerHTML='<h2>ตำรา PDCA</h2><table><tr><td><b>P Plan</b></td><td>หาสาเหตุด้วยข้อมูล เลือกมาตรการ ตั้งเป้าที่วัดได้</td></tr><tr><td><b>D Do</b></td><td>ทดลองในขอบเขตเล็ก บันทึกข้อมูล</td></tr><tr><td><b>C Check</b></td><td>เทียบผลกับเป้าหมาย (Deming: Study)</td></tr><tr><td><b>A Act</b></td><td>ได้ผล → ออกมาตรฐาน เริ่มรอบใหม่ · ไม่ได้ผล → กลับไป Plan</td></tr></table>'
+ +'<h3>อ่านกราฟข้อมูลแบ่งชั้น</h3><p>แท่งสีส้มคือกลุ่มที่สูงผิดปกติ · ถ้าของเสียเพิ่มตามจำนวนชิ้นหลังเปลี่ยนมีด แปลว่ามีดสึก · ถ้าเครื่องเดียวสูง แปลว่าปัญหาอยู่ที่เครื่องนั้น · ถ้าช่างคนหนึ่งสูง แปลว่าวิธีทำงานไม่เป็นมาตรฐาน · ถ้าทุกกลุ่มเท่ากัน สาเหตุนั้นไม่ใช่ตัวแยก</p>'
+ +'<h3>สัญลักษณ์บนจอ</h3><p>วงล้อ P D C A มุมซ้ายบน: ขั้นที่ทำอยู่เป็นสีส้ม · เส้นเขียวประในกราฟ Check คือเป้า 2% · ของเสียตอนนี้คือค่าทั้งโรงงาน</p><h3>คะแนน</h3><p>ขั้นตอนรอบละ 20 (วิเคราะห์ 3 มาตรการ 4 เป้า 3 ทดลอง 3 ตรวจผล 3 ดำเนินการ 4) × 3 รอบ = 60 · ของเสียสุดท้าย 25 · ความคุ้มค่า 15 · เงินสดติดลบ = โรงงานเจ๊ง</p><p class="note">ข้อมูลสมมุติต่อจากตัวอย่างที่ 2.2 · ผลิตเดือนละ 8,000 ชิ้น ของเสียชิ้นละ 60 บาท</p><button class="bb" id="hOk">กลับไปหมุนวงล้อ</button>';$('ovH').hidden=false;$('hOk').onclick=()=>{$('ovH').hidden=true}};
+$('iBody').innerHTML='<p class="who">บทที่ 2 · หัวข้อ 2.3 วงจร PDCA</p><h2>วงล้อ PDCA โรงกลึง</h2><p>งานกลึงเพลา Ø25.00 ± 0.05 mm ของเสียเพราะขนาดเกินพิกัด 8% เสี่ยใหญ่ให้เวลา 3 เดือนทำให้ต่ำกว่า 2% เงินสด 200,000 บาท</p><ul><li>หมุนวงล้อ PDCA ได้ 3 รอบ (รอบละ 1 เดือน) แต่ละรอบเลือก Plan · Do · Check · Act ทีละขั้น</li><li>สาเหตุจริงซ่อนอยู่หลายตัว ต้องใช้ข้อมูลหา</li><li>ข้ามขั้น ลงมือทั้งโรงงานโดยไม่ลอง หรือไม่ทำมาตรฐาน ปัญหาจะกลับมาและเงินจะหาย</li></ul><p class="note">ข้อมูลสมมุติ ต่อจากตัวอย่างที่ 2.2 · กด ? ดูวิธีอ่านกราฟ</p><button class="bb" id="iGo">เริ่มรอบแรก</button>';
+$('iGo').onclick=()=>{$('ovI').hidden=true;newGame()};
+window.__G=()=>G;window.__ACT=ACT;
+}
+</script>
+</body>
+</html>

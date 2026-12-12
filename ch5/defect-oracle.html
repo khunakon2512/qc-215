@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>หมอดูของเสีย</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600&family=Sarabun:wght@400;600&display=swap">
+<style>
+/* VOICE: สำนักพยากรณ์ในโรงกลึง ลุงชัยดูดวงด้วยไพ่ เราดูด้วยสถิติ ใครแม่นกว่า
+   IDEA: เครื่องคิดความน่าจะเป็น 3 แบบ (ปกติ ทวินาม ปัวสอง) แล้วจำลองการผลิตจริงมาพิสูจน์คำทำนาย
+   COLOUR and TYPE: กรมท่ากับส้มอิฐ พื้นครีม · Kanit หัวข้อ Sarabun เนื้อความ
+   LAYOUT: จอเดียว โจทย์บน ขั้นตอนกลาง (ชนิดข้อมูล → คำนวณ → ตัดสินใจ → ผลจริง) ปุ่มเดียวล่าง */
+:root{color-scheme:light dark;
+--bg:light-dark(#F6F4EE,#0F1A2B);--card:light-dark(#FFFFFF,#18263C);--ink:light-dark(#14263F,#EEF1F5);
+--soft:light-dark(#4A5A70,#AFC0D4);--line:light-dark(#DCD6C6,#2C3D57);--acc:light-dark(#B85A14,#F0A472);
+--navy:light-dark(#14263F,#2F5D8A);--ok:light-dark(#1B7A6C,#5FC2AE);--bad:light-dark(#A8323A,#F2818A);
+--bar:light-dark(#2F5D8A,#8DB3D6);--bar2:light-dark(#B85A14,#F0A472);--bub:light-dark(#FFF4E6,#2E2416);--hi:light-dark(#FDEBD8,#3A2A18)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 'Sarabun',Tahoma,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:'Kanit',Tahoma,sans-serif;font-weight:500;margin:0}
+.app{height:100dvh;max-width:560px;margin:0 auto;display:flex;flex-direction:column;padding:8px 12px 6px;gap:6px}
+header{display:flex;align-items:center;gap:6px}
+header h1{font-size:18px;line-height:1.2;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{font:500 13px 'Kanit',sans-serif;padding:3px 10px;border-radius:999px;background:var(--navy);color:#F6F4EE;white-space:nowrap}
+.ib{width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 17px 'Kanit',sans-serif;cursor:pointer;flex:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 8px;font-size:11.5px;color:var(--soft);line-height:1.15}
+.stats b{display:block;font:500 15px 'Kanit',sans-serif;color:var(--ink);white-space:nowrap;margin-top:2px}
+.stats .c b{color:var(--acc)}
+.story{background:var(--bub);border:2px solid var(--acc);border-radius:14px;padding:6px 10px;font-size:14.5px;line-height:1.38;max-height:25dvh;overflow:auto;flex:none}
+.story .who{font:500 14px 'Kanit',sans-serif;color:var(--acc)}
+.story .ask{display:block;margin-top:4px;font-weight:600;color:var(--ink)}
+.num{font-weight:600;color:var(--acc);font-variant-numeric:tabular-nums;white-space:nowrap}
+.main{flex:1;min-height:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.main h3{font-size:15px}
+.note{font-size:12.5px;color:var(--soft);line-height:1.3}
+.o{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:9px 11px;cursor:pointer;font:14.5px/1.3 'Sarabun',sans-serif}
+.o b{font-family:'Kanit',sans-serif;font-weight:500}
+.o .note{display:block}
+.o[aria-pressed=true]{border:2px solid var(--acc);background:var(--hi)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.tab{height:34px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 14px 'Kanit',sans-serif;cursor:pointer}
+.tab[aria-pressed=true]{background:var(--navy);color:#F6F4EE;border-color:var(--navy)}
+.inp{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.inp label{display:flex;flex-direction:column;font-size:12.5px;color:var(--soft);gap:2px}
+.inp input,.inp select{height:36px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:15px 'Sarabun',sans-serif;padding:0 8px;width:100%}
+.inp .w{grid-column:1/-1}
+.res{display:flex;align-items:baseline;justify-content:space-between;gap:8px;background:var(--hi);border-radius:10px;padding:5px 10px}
+.res b{font:600 22px 'Kanit',sans-serif;color:var(--acc)}
+.res span{font-size:12.5px;color:var(--soft)}
+.fig svg{width:100%;height:auto;display:block}
+.cmp{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;text-align:center}
+.cmp div{background:var(--bg);border-radius:10px;padding:5px 3px;font-size:12px;color:var(--soft)}
+.cmp b{display:block;font:600 17px 'Kanit',sans-serif;color:var(--ink)}
+.cmp .me b{color:var(--acc)}
+.line{border-left:4px solid var(--soft);padding:4px 9px;font-size:14px;background:var(--bg);border-radius:0 10px 10px 0}
+.line.ok{border-color:var(--ok)}.line.mid{border-color:var(--acc)}.line.no{border-color:var(--bad)}
+button.b{height:50px;border-radius:14px;border:0;font:500 16.5px 'Kanit',sans-serif;cursor:pointer;background:var(--acc);color:light-dark(#FFFFFF,#14263F);width:100%}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.credit{position:relative;z-index:6;margin:0;text-align:center;font-size:12px;color:var(--soft);line-height:1.2}
+.ov{position:fixed;inset:0;background:rgba(10,18,30,.55);display:flex;align-items:center;justify-content:center;padding:10px 10px 26px;z-index:5}
+.ov~.x{}
+.ov[hidden]{display:none}
+.dlg{background:var(--bg);color:var(--ink);border-radius:18px;max-width:520px;width:100%;max-height:calc(100dvh - 40px);overflow:auto;padding:14px 13px}
+.dlg h2{font-size:clamp(17px,5vw,20px);line-height:1.25;margin-bottom:5px}
+.dlg h3{font-size:14.5px;margin:10px 0 4px}
+.dlg p,.dlg li{font-size:14.5px;margin:5px 0}
+.dlg ul{padding-left:20px}
+.dlg .who{font:500 14px 'Kanit',sans-serif;color:var(--acc)}
+.dlg .bb{width:100%;height:50px;border-radius:14px;border:0;background:var(--acc);color:light-dark(#FFFFFF,#14263F);font:500 17px 'Kanit',sans-serif;margin-top:10px;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:4px 3px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font:500 12.5px 'Kanit',sans-serif;color:var(--soft)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.grade{display:inline-block;font:600 28px/1 'Kanit',sans-serif;padding:6px 14px;border-radius:12px;background:var(--navy);color:#F6F4EE;margin-right:8px;vertical-align:middle}
+.big{font:600 clamp(22px,6.5vw,28px)/1.15 'Kanit',sans-serif;color:var(--acc)}
+.sv-ax{stroke:var(--line)}.sv-t{fill:var(--soft)}.sv-ink{fill:var(--ink)}.sv-bar{fill:var(--bar)}.sv-bar2{fill:var(--bar2)}.sv-cur{fill:none;stroke:var(--ink)}.sv-sh{fill:var(--bar2);fill-opacity:.55}.sv-spec{stroke:var(--bad)}.sv-dot{fill:var(--ink)}
+@media (max-height:700px){.story{max-height:21dvh;font-size:13.5px}button.b{height:46px}}
+</style>
+<script src="../config.js"></script><script src="../games.js"></script><script src="../qc-log.js"></script>
+</head>
+<body>
+<div class="app">
+<header><h1>หมอดูของเสีย</h1><span class="chip" id="cn"></span><button class="ib" id="help" aria-label="ตำราหมอดูสถิติ">?</button></header>
+<div class="stats">
+<div>คะแนน<b id="sS"></b></div><div class="c">ค่าเสียหายรวม<b id="sM"></b></div><div>แม่นกว่าลุงชัย<b id="sU"></b></div>
+</div>
+<div class="story" id="story"></div>
+<div class="main" id="main"></div>
+<button class="b" id="go"></button>
+<p class="credit">จัดทำโดย หลักสูตรครุศาสตร์เครื่องกล มทร.ธัญบุรี</p>
+</div>
+<div class="ov" id="ovI"><div class="dlg" id="iBody"></div></div>
+<div class="ov" id="ovH" hidden><div class="dlg" id="hBody"></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fm=v=>Math.round(v).toLocaleString('th-TH');
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pct=v=>(v*100<0.1&&v>0?(v*100).toFixed(3):(v*100).toFixed(v*100<10?2:1))+'%';
+function erf(x){const t=1/(1+0.3275911*Math.abs(x)),y=1-t*(0.254829592+t*(-0.284496736+t*(1.421413741+t*(-1.453152027+t*1.061405429))))*Math.exp(-x*x);return x>=0?y:-y}
+const Phi=z=>0.5*(1+erf(z/Math.SQRT2));
+function rn(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function lgam(n){let s=0;for(let i=2;i<=n;i++)s+=Math.log(i);return s}
+const binPmf=(n,p,x)=>x<0||x>n?0:Math.exp(lgam(n)-lgam(x)-lgam(n-x)+x*Math.log(p)+(n-x)*Math.log(1-p));
+const poiPmf=(l,x)=>x<0?0:Math.exp(-l+x*Math.log(l)-lgam(x));
+const cumD=(f,c,mode,max)=>{let s=0;if(mode==='le'){for(let x=0;x<=c;x++)s+=f(x)}else if(mode==='eq')s=f(c);else{for(let x=0;x<c;x++)s+=f(x);s=1-s}return Math.max(0,Math.min(1,s))};
+function prob(q){
+ if(q.d==='n'){const lo=isFinite(q.L)?Phi((q.L-q.mu)/q.sg):0,hi=isFinite(q.U)?1-Phi((q.U-q.mu)/q.sg):0;return q.mode==='out'?lo+hi:q.mode==='below'?lo:hi}
+ if(q.d==='b')return cumD(x=>binPmf(q.n,q.p,x),q.c,q.mode,q.n);
+ return cumD(x=>poiPmf(q.l,x),q.c,q.mode)}
+const DT={var:'ข้อมูลแปรผัน (วัดค่าได้ต่อเนื่อง)',dfv:'จำนวนชิ้นเสีย (นับชิ้นที่ไม่ผ่านจาก n ชิ้น)',dft:'จำนวนข้อบกพร่องต่อหน่วย (นับจุด รอย รู)'};
+const DIST={var:'n',dfv:'b',dft:'p'},DN={n:'ปกติ',b:'ทวินาม',p:'ปัวสอง'};
+const MODE={le:'P(X ≤ c)',ge:'P(X ≥ c)',eq:'P(X = c)'};
+
+/* ---------- คลังเคส ---------- */
+const CASES=[
+{id:'N1',type:'var',who:'คุณสมศรี (ฝ่ายจัดซื้อลูกค้า)',
+ gen:()=>({mu:rnd([25.008,25.010,25.012]),sg:rnd([0.014,0.015,0.016])}),
+ story:p=>'สั่งเพลา Ø25.00 ± 0.05 mm จำนวน <span class="num">100,000 ชิ้น</span> ของเสียหักชิ้นละ 50 บาท ฝ่ายผลิตรายงานว่าเครื่องตอนนี้มีค่าเฉลี่ย <span class="num">μ = '+p.mu.toFixed(3)+' mm</span> และ <span class="num">σ = '+p.sg.toFixed(3)+' mm</span>',
+ ask:()=>'ถ้าผลิตแบบนี้ ของเสีย (นอกพิกัด) จะมีกี่ %',
+ truth:p=>({d:'n',mode:'out',mu:p.mu,sg:p.sg,L:24.95,U:25.05}),
+ opts:p=>{const a=prob({d:'n',mode:'out',mu:p.mu,sg:p.sg,L:24.95,U:25.05}),b=prob({d:'n',mode:'out',mu:25,sg:p.sg,L:24.95,U:25.05});return[
+  ['ผลิตตามเดิม',5e6*a,'ค่าเสียหาย = 100,000 × โอกาสของเสีย × 50'],['ปรับค่าชดเชยให้ μ กลับมาที่ 25.000 ก่อนผลิต (ค่าปรับเครื่อง 3,000)',3000+5e6*b,'σ เท่าเดิม'],['ตรวจคัด 100% ชิ้นละ 2 บาท',200000,'ไม่มีของเสียหลุด แต่ค่าตรวจสูง'],['ซื้อเครื่องใหม่ σ = 0.008 (60,000)',60000+5e6*prob({d:'n',mode:'out',mu:p.mu,sg:0.008,L:24.95,U:25.05}),'']]},
+ lesson:'ข้อมูลแปรผันใช้การแจกแจงปกติ Z = (พิกัด − μ) ÷ σ แล้วรวมหางทั้งสองข้าง ถ้า μ เลื่อน ของเสียเกือบทั้งหมดอยู่ด้านเดียว ปรับ μ กลับกลางพิกัดช่วยได้มากโดยไม่ต้องลด σ (ตัวอย่างที่ 5.2)'},
+{id:'N2',type:'var',who:'พี่หนุ่ม (ช่างเครื่อง M2)',
+ gen:()=>({sg:rnd([0.018,0.020,0.022])}),
+ story:p=>'หัวจับเครื่อง M2 เริ่มหลวม ค่าเฉลี่ยยังตรงเป้า <span class="num">μ = 25.000 mm</span> แต่ <span class="num">σ = '+p.sg.toFixed(3)+' mm</span> พิกัด 25.00 ± 0.05 mm งานนี้ <span class="num">50,000 ชิ้น</span> ของเสียชิ้นละ 50 บาท ผมว่าไม่เป็นไรหรอก ค่าเฉลี่ยตรงเป๊ะ',
+ ask:()=>'ของเสีย (นอกพิกัด) จะมีกี่ %',
+ truth:p=>({d:'n',mode:'out',mu:25,sg:p.sg,L:24.95,U:25.05}),
+ opts:p=>{const a=prob({d:'n',mode:'out',mu:25,sg:p.sg,L:24.95,U:25.05});return[
+  ['ผลิตเลย ค่าเฉลี่ยตรงเป้าแล้ว',2.5e6*a,''],['ปรับค่าชดเชยอีกนิด (1,000)',1000+2.5e6*a,'μ เท่าเดิม σ เท่าเดิม'],['ซ่อมหัวจับให้ σ กลับเป็น 0.012 (8,000)',8000+2.5e6*prob({d:'n',mode:'out',mu:25,sg:0.012,L:24.95,U:25.05}),''],['ตรวจคัด 100% ชิ้นละ 2 บาท',100000,'']]},
+ lesson:'ค่าเฉลี่ยตรงเป้าไม่ได้แปลว่าไม่มีของเสีย ถ้า σ ใหญ่จน ±3σ เลยพิกัด หางทั้งสองข้างจะล้นออกมา ต้องลดความแปรผันที่ต้นเหตุ'},
+{id:'B1',type:'dfv',who:'คุณสมศรี (ฝ่ายจัดซื้อลูกค้า)',
+ gen:()=>({p:rnd([0.02,0.03,0.04])}),
+ story:p=>'ลูกค้าสุ่มเพลา <span class="num">n = 20 ชิ้น</span> จากทุกล็อต รับล็อตเมื่อเจอชิ้นเสีย<span class="num">ไม่เกิน 1 ชิ้น</span> กระบวนการเรามีชิ้นเสีย <span class="num">p = '+p.p+'</span> ส่งเดือนละ 50 ล็อต ล็อตที่ถูกปฏิเสธเสียค่าขนส่งกลับและคัดแยก 4,000 บาท',
+ ask:()=>'ล็อตจะถูกปฏิเสธ (เจอชิ้นเสีย ≥ 2 ชิ้น) กี่ %',
+ truth:p=>({d:'b',mode:'ge',n:20,p:p.p,c:2}),
+ opts:p=>{const a=prob({d:'b',mode:'ge',n:20,p:p.p,c:2}),b=prob({d:'b',mode:'ge',n:20,p:0.01,c:2});return[
+  ['ส่งตามเดิม',50*a*4000,'ค่าเสียหาย = 50 ล็อต × โอกาสถูกปฏิเสธ × 4,000'],['ปรับปรุงกระบวนการให้ p = 0.01 (10,000)',10000+50*b*4000,''],['ตรวจคัด 100% ก่อนส่ง ล็อตละ 800',40000,''],['ขอลูกค้าผ่อนเกณฑ์เป็น ≤ 2 ชิ้น',5000+50*a*4000,'!ลูกค้าไม่ยอม เสียชื่อเสียงคิดเป็น 5,000']]},
+ lesson:'ชิ้นเสียจาก n ชิ้นใช้การแจกแจงทวินาม P(X ≥ 2) = 1 − P(0) − P(1) ตัวเลขนี้คือหนึ่งจุดบนเส้นโค้ง OC ในบทที่ 12 ถ้า p ต่ำอยู่แล้ว การลงทุนปรับปรุงอาจไม่คุ้ม (ตัวอย่างที่ 5.3)'},
+{id:'B2',type:'dfv',who:'เสี่ยใหญ่',
+ gen:()=>rnd([{n:10,p:0.05},{n:15,p:0.05},{n:10,p:0.08}]),
+ story:p=>'"ผมสุ่มเพลาเองมา <span class="num">'+p.n+' ชิ้น</span> ไม่เจอชิ้นเสียเลยสักชิ้น! ของเสียเป็นศูนย์แล้ว เลิกตรวจได้!" แต่ข้อมูลทั้งเดือนของฝ่าย QC บอกว่าชิ้นเสีย <span class="num">p ≈ '+p.p+'</span>',
+ ask:p=>'ถ้า p = '+p.p+' จริง โอกาสที่สุ่ม '+p.n+' ชิ้นแล้วไม่เจอชิ้นเสียเลยเป็นกี่ %',
+ truth:p=>({d:'b',mode:'eq',n:p.n,p:p.p,c:0}),
+ opts:()=>[['เลิกตรวจตามที่เสี่ยสั่ง',30000,'!เดือนต่อมาลูกค้าเคลม 30,000',0],['ตรวจตามเดิม ไม่ต้องอธิบายอะไร',0,'',1],['อธิบายเสี่ยด้วยตัวเลขนี้ แล้วสุ่มเพิ่มเป็น 60 ชิ้นก่อนสรุป',600,'',3],['ตำหนิฝ่าย QC ที่รายงานว่ามีของเสีย',5000,'',0]],
+ lesson:'ตัวอย่างเล็กมักไม่เจอชิ้นเสียแม้กระบวนการมีของเสียจริง P(X = 0) = (1 − p)ⁿ อาจสูงถึงครึ่งหนึ่ง "ไม่เจอ" จึงไม่ใช่หลักฐานว่า "ไม่มี" (แบบฝึกหัดบทที่ 5 ข้อ 4)'},
+{id:'B3',type:'dfv',who:'ลุงชัย (หัวหน้าไลน์)',
+ gen:()=>({p:rnd([0.02,0.03])}),
+ story:p=>'สุ่มเพลาทุกครั้ง <span class="num">n = 50 ชิ้น</span> วันละ 10 ครั้ง กระบวนการปกติมีชิ้นเสีย <span class="num">p = '+p.p+'</span> ผมตั้งกฎเองว่าเจอ<span class="num">ตั้งแต่ 3 ชิ้น</span>ให้หยุดเครื่อง หยุดแต่ละครั้งเสีย 1,000 บาท (คิด 20 วันทำงาน)',
+ ask:()=>'ถ้ากระบวนการยังปกติ โอกาสเจอ ≥ 3 ชิ้น (สัญญาณหลอก) ต่อการสุ่มหนึ่งครั้งเป็นกี่ %',
+ truth:p=>({d:'b',mode:'ge',n:50,p:p.p,c:3}),
+ opts:p=>{const np=50*p.p,ucl=np+3*Math.sqrt(np*(1-p.p)),k=Math.floor(ucl)+1;return[
+  ['ใช้กฎเดิม ≥ 3 ชิ้น',200*prob({d:'b',mode:'ge',n:50,p:p.p,c:3})*1000,'ค่าเสียหาย = 200 ครั้ง × โอกาส × 1,000'],['ใช้เส้นควบคุม np: UCL = np + 3√(np(1−p)) = '+ucl.toFixed(2)+' หยุดเมื่อ ≥ '+k,200*prob({d:'b',mode:'ge',n:50,p:p.p,c:k})*1000,''],['หยุดเมื่อ ≥ 8 ชิ้นเท่านั้น',200*prob({d:'b',mode:'ge',n:50,p:p.p,c:8})*1000+20000,'!จับปัญหาจริงไม่ทัน เสียหาย 20,000'],['เลิกสุ่มตรวจ ประหยัดเวลา',40000,'!ลูกค้าเคลม 40,000']]},
+ lesson:'กฎหยุดเครื่องที่ตั้งเองจากความรู้สึกอาจเตือนหลอกบ่อยมาก เส้นควบคุมแผนภูมิ np คิดจากทวินาม (np ± 3√np(1−p)) เพื่อให้เตือนหลอกน้อย (บทที่ 9)'},
+{id:'P1',type:'dft',who:'คุณวิทย์ (โรงหล่อผู้ส่งมอบ)',
+ gen:()=>({l:rnd([1.2,1.5,1.8])}),
+ story:p=>'ชิ้นงานหล่อมีรูพรุนเฉลี่ย <span class="num">λ = '+p.l+' จุดต่อชิ้น</span> เกณฑ์รับคือรูพรุน<span class="num">ไม่เกิน 2 จุด</span> เดือนนี้หล่อ 1,000 ชิ้น ชิ้นที่ไม่ผ่านต้องหลอมใหม่ชิ้นละ 300 บาท',
+ ask:()=>'ชิ้นงานจะไม่ผ่าน (รูพรุน ≥ 3 จุด) กี่ %',
+ truth:p=>({d:'p',mode:'ge',l:p.l,c:3}),
+ opts:p=>[['หล่อตามเดิม',1000*prob({d:'p',mode:'ge',l:p.l,c:3})*300,'ค่าเสียหาย = 1,000 × โอกาส × 300'],['ติดระบบไล่ก๊าซ ลด λ เหลือ 0.8 (20,000)',20000+1000*prob({d:'p',mode:'ge',l:0.8,c:3})*300,''],['เอ็กซเรย์ 100% ชิ้นละ 50 บาท',50000+1000*prob({d:'p',mode:'ge',l:p.l,c:3})*300,'เจอก่อนส่ง แต่ของเสียยังเกิดเท่าเดิม'],['ขอลูกค้าผ่อนเกณฑ์เป็น 3 จุด',5000+1000*prob({d:'p',mode:'ge',l:p.l,c:3})*300,'!ลูกค้าไม่ยอม เสียชื่อเสียงคิดเป็น 5,000']],
+ lesson:'นับจุดบกพร่องต่อชิ้นใช้การแจกแจงปัวสอง P(X ≥ 3) = 1 − P(0) − P(1) − P(2) ชิ้นหนึ่งมีได้หลายจุด จึงต่างจากการนับชิ้นเสีย (ตัวอย่างที่ 5.4)'},
+{id:'P2',type:'dft',who:'คุณสมศรี (ฝ่ายจัดซื้อลูกค้า)',
+ gen:()=>({l:rnd([0.6,0.8,1.0])}),
+ story:p=>'แผ่นเหล็กมีรอยขีดข่วนเฉลี่ย <span class="num">λ = '+p.l+' รอยต่อแผ่น</span> ลูกค้าอยากได้แผ่นที่ไม่มีรอยเลย แผ่นที่มีรอยต้องขัดแผ่นละ 40 บาท ส่ง 2,000 แผ่น',
+ ask:()=>'แผ่นที่มีรอยอย่างน้อย 1 รอย มีกี่ %',
+ truth:p=>({d:'p',mode:'ge',l:p.l,c:1}),
+ opts:p=>[['ขัดแผ่นที่มีรอยตามเดิม',2000*prob({d:'p',mode:'ge',l:p.l,c:1})*40,''],['ติดฟิล์มกันรอยแผ่นละ 10 บาท ลด λ เหลือ 0.2',20000+2000*prob({d:'p',mode:'ge',l:0.2,c:1})*40,''],['ปรับปรุงการขนย้ายทั้งระบบ ลด λ เหลือ 0.1 (60,000)',60000+2000*prob({d:'p',mode:'ge',l:0.1,c:1})*40,''],['รับปากลูกค้าว่าไม่มีรอยเกิน 5% โดยไม่ทำอะไร',50000,'!ทำไม่ได้จริง โดนเคลม 50,000']],
+ lesson:'P(ไม่มีรอยเลย) = e^(−λ) ถ้าอยากได้แผ่นไม่มีรอย 95% ต้องลด λ ให้ต่ำกว่า 0.05 การนับรอยต่อหน่วยใช้ปัวสอง (แบบฝึกหัดบทที่ 5 ข้อ 5)'}];
+const UNCLE=['ไพ่เปิดได้ 7 โพธิ์แดง ผมว่า','จิ้งจกทักสองที แปลว่า','ฝันเห็นเลขนี้ครับ','ดูจากหน้าเสี่ยแล้ว น่าจะ','เลขทะเบียนรถลูกค้าบอกว่า','ผมนับดาวเมื่อคืน ได้'];
+
+let G;
+function newGame(){G={list:shuf(CASES),i:-1,score:0,cost:0,best:0,uw:0,log:[]};next()}
+function next(){
+ G.i++;if(G.i>=G.list.length){finale();return}
+ const C=G.list[G.i],p=C.gen(),tr=C.truth(p),tv=prob(tr),o=C.opts(p);
+ const ug=Math.min(0.99,Math.max(0.0005,tv*Math.exp((Math.random()*2-1)*1.4)));
+ G.c={C,p,tr,tv,o,ug,step:1,type:null,opt:null,pred:null,calc:{d:'n',n:{mu:25,sg:0.01,L:24.95,U:25.05,mode:'out'},b:{n:10,p:0.1,c:1,mode:'le'},p:{l:1,c:1,mode:'le'}}};
+ render();
+}
+function story(){const c=G.c,C=c.C;$('story').innerHTML='<span class="who">'+C.who+':</span> '+C.story(c.p)+'<span class="ask">โจทย์: '+C.ask(c.p)+'</span>'}
+
+function render(){
+ const c=G.c;$('cn').textContent='เคส '+(G.i+1)+'/'+G.list.length;$('sS').textContent=G.score+' / '+G.list.length*10;$('sM').textContent=fm(G.cost);$('sU').textContent=G.uw+' / '+G.log.length;
+ story();
+ const m=$('main');
+ if(c.step===1){
+  m.innerHTML='<h3>ขั้น 1 · ข้อมูลในเคสนี้เป็นชนิดไหน</h3>'+Object.keys(DT).map(k=>'<button class="o" data-t="'+k+'" aria-pressed="'+(c.type===k)+'">'+DT[k]+'</button>').join('')+'<p class="note">ชนิดข้อมูลบอกว่าต้องใช้การแจกแจงแบบไหน (ตารางที่ 5.2) กด ? ถ้าไม่แน่ใจ</p>';
+  m.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{c.type=b.dataset.t;render()});
+  $('go').textContent='ไปเปิดเครื่องคิด';$('go').disabled=!c.type;
+ }else if(c.step===2||c.step===3){
+  if(c.step===2){m.innerHTML='<h3>ขั้น 2 · ใส่ตัวเลขจากโจทย์ลงเครื่องคิด</h3>'+calcHTML();bindCalc();$('go').textContent='ส่งคำทำนายนี้';$('go').disabled=false}
+  else{m.innerHTML='<h3>ขั้น 3 · ตัดสินใจ</h3><p class="note">คำทำนายของคุณ <b>'+pct(c.pred)+'</b> · ค่าใช้จ่ายในแต่ละทางเลือกขึ้นกับโอกาสนี้ ใช้เครื่องคิดลองค่าใหม่ได้ด้านล่าง</p>'+c.o.map((x,j)=>'<button class="o" data-o="'+j+'" aria-pressed="'+(c.opt===j)+'"><b>'+x[0]+'</b>'+(x[2]&&x[2][0]!=='!'?'<span class="note">'+x[2]+'</span>':'')+'</button>').join('')+'<details><summary class="note">เปิดเครื่องคิดเพื่อลองค่าใหม่</summary>'+calcHTML(true)+'</details>';
+   m.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{c.opt=+b.dataset.o;render()});bindCalc(true);$('go').textContent='ตัดสินใจ แล้วดูผลจริง';$('go').disabled=c.opt===null}
+ }else if(c.step===4){m.innerHTML=resultHTML();$('go').textContent=G.i<G.list.length-1?'เคสถัดไป':'ดูสรุปผล';$('go').disabled=false}
+}
+
+function calcHTML(sub){
+ const k=G.c.calc,d=k.d,q=k[d];let h='<div class="tabs">'+['n','b','p'].map(x=>'<button class="tab" data-d="'+x+'" aria-pressed="'+(d===x)+'">'+DN[x]+'</button>').join('')+'</div><div class="inp">';
+ if(d==='n')h+=inp('mu','ค่าเฉลี่ย μ',q.mu)+inp('sg','ส่วนเบี่ยงเบนมาตรฐาน σ',q.sg)+inp('L','ขีดล่าง L (เว้นว่างได้)',isFinite(q.L)?q.L:'')+inp('U','ขีดบน U (เว้นว่างได้)',isFinite(q.U)?q.U:'')+'<label class="w">ถามหาโอกาสที่<select data-k="mode">'+[['out','อยู่นอกช่วง (ต่ำกว่า L หรือสูงกว่า U)'],['below','ต่ำกว่า L'],['above','สูงกว่า U']].map(([v,t])=>'<option value="'+v+'"'+(q.mode===v?' selected':'')+'>'+t+'</option>').join('')+'</select></label>';
+ else{h+=(d==='b'?inp('n','จำนวนที่สุ่ม n',q.n)+inp('p','สัดส่วนเสีย p',q.p):inp('l','ค่าเฉลี่ยต่อหน่วย λ',q.l)+'<span></span>')+inp('c','จำนวน c',q.c)+'<label>ถามหา<select data-k="mode">'+Object.keys(MODE).map(v=>'<option value="'+v+'"'+(q.mode===v?' selected':'')+'>'+MODE[v]+'</option>').join('')+'</select></label>'}
+ h+='</div><div class="fig" id="cfig'+(sub?'2':'')+'"></div><div class="res" id="cres'+(sub?'2':'')+'"></div>';
+ return h}
+function inp(k,t,v){return'<label>'+t+'<input data-k="'+k+'" inputmode="decimal" value="'+v+'"></label>'}
+function curQ(){const k=G.c.calc,d=k.d,q=k[d];return d==='n'?{d,mode:q.mode,mu:+q.mu,sg:+q.sg,L:q.L===''||q.L===null?-Infinity:+q.L,U:q.U===''||q.U===null?Infinity:+q.U}:d==='b'?{d,mode:q.mode,n:Math.round(+q.n),p:+q.p,c:Math.round(+q.c)}:{d,mode:q.mode,l:+q.l,c:Math.round(+q.c)}}
+function valid(q){return q.d==='n'?q.sg>0&&isFinite(q.mu):q.d==='b'?q.n>=1&&q.n<=500&&q.p>0&&q.p<1&&q.c>=0:q.l>0&&q.l<=30&&q.c>=0}
+function bindCalc(sub){
+ const m=$('main');
+ m.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{G.c.calc.d=b.dataset.d;render();if(sub)m.querySelector('details').open=true});
+ m.querySelectorAll('[data-k]').forEach(e=>{const ev=e.tagName==='SELECT'?'change':'input';e.addEventListener(ev,()=>{const q=G.c.calc[G.c.calc.d],k=e.dataset.k;q[k]=k==='mode'?e.value:(e.value.trim()===''&&(k==='L'||k==='U')?'':e.value);drawCalc(sub)})});
+ drawCalc(sub);
+}
+function drawCalc(sub){
+ const q=curQ(),f=$('cfig'+(sub?'2':'')),r=$('cres'+(sub?'2':''));if(!f)return;
+ if(!valid(q)){f.innerHTML='';r.innerHTML='<span>ใส่ตัวเลขให้ครบและถูกต้อง</span>';G.c.cur=null;return}
+ const v=prob(q);G.c.cur=v;f.innerHTML=chart(q);
+ let z='';if(q.d==='n'){const zs=[];if(isFinite(q.L))zs.push('Zล่าง = '+((q.L-q.mu)/q.sg).toFixed(2));if(isFinite(q.U))zs.push('Zบน = '+((q.U-q.mu)/q.sg).toFixed(2));z=zs.join(' · ')}
+ else z=q.d==='b'?'ค่าเฉลี่ย np = '+(q.n*q.p).toFixed(2):'ค่าเฉลี่ย λ = '+q.l;
+ r.innerHTML='<span>'+(sub?'ลองค่าใหม่':'คำทำนาย')+' · '+z+'</span><b>'+pct(v)+'</b>';
+}
+function chart(q){
+ const W=340,H=130,l=8,r=8,tp=8,bp=20,pw=W-l-r,ph=H-tp-bp;let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="กราฟการแจกแจง ส่วนสีส้มคือโอกาสที่ถาม">';
+ if(q.d==='n'){const lo=q.mu-4*q.sg,hi=q.mu+4*q.sg,X=x=>l+pw*(x-lo)/(hi-lo),Y=y=>tp+ph*(1-y),f=x=>Math.exp(-0.5*((x-q.mu)/q.sg)**2);
+  const inR=x=>q.mode==='below'?x<q.L:q.mode==='above'?x>q.U:(x<q.L||x>q.U);let sh='',cur='';
+  for(let i=0;i<=160;i++){const x=lo+(hi-lo)*i/160;cur+=(i?'L':'M')+X(x).toFixed(1)+' '+Y(f(x)).toFixed(1)}
+  for(let i=0;i<160;i++){const x=lo+(hi-lo)*(i+0.5)/160;if(inR(x))sh+='<rect class="sv-sh" x="'+X(lo+(hi-lo)*i/160).toFixed(1)+'" y="'+Y(f(x)).toFixed(1)+'" width="'+(pw/160+0.4).toFixed(2)+'" height="'+(Y(0)-Y(f(x))).toFixed(1)+'"/>'}
+  s+=sh+'<path class="sv-cur" d="'+cur+'" stroke-width="2"/><line class="sv-ax" x1="'+l+'" y1="'+Y(0)+'" x2="'+(l+pw)+'" y2="'+Y(0)+'"/>';
+  [[q.L,'L'],[q.U,'U']].forEach(([v,t])=>{if(isFinite(v)&&v>lo&&v<hi)s+='<line class="sv-spec" x1="'+X(v)+'" y1="'+tp+'" x2="'+X(v)+'" y2="'+Y(0)+'" stroke-dasharray="4 3" stroke-width="1.5"/><text class="sv-t" x="'+X(v)+'" y="'+(H-4)+'" font-size="10" text-anchor="middle">'+t+' '+v+'</text>'});
+  s+='<text class="sv-t" x="'+X(q.mu)+'" y="'+(H-4)+'" font-size="10" text-anchor="middle">μ '+q.mu+'</text>'}
+ else{const f=q.d==='b'?x=>binPmf(q.n,q.p,x):x=>poiPmf(q.l,x),mean=q.d==='b'?q.n*q.p:q.l,sd=Math.sqrt(q.d==='b'?q.n*q.p*(1-q.p):q.l),mx=Math.min(q.d==='b'?q.n:60,Math.max(q.c+2,Math.ceil(mean+4*sd),5));
+  let top=0;for(let x=0;x<=mx;x++)top=Math.max(top,f(x));const bw=pw/(mx+1),Y=y=>tp+ph*(1-y/top/1.1);
+  for(let x=0;x<=mx;x++){const v=f(x),on=q.mode==='le'?x<=q.c:q.mode==='ge'?x>=q.c:x===q.c;s+='<rect class="'+(on?'sv-bar2':'sv-bar')+'" x="'+(l+x*bw+bw*0.12)+'" y="'+Y(v)+'" width="'+bw*0.76+'" height="'+(Y(0)-Y(v))+'"/>';if(mx<=16||x%2===0)s+='<text class="sv-t" x="'+(l+x*bw+bw/2)+'" y="'+(H-5)+'" font-size="10" text-anchor="middle">'+x+'</text>'}
+  s+='<line class="sv-ax" x1="'+l+'" y1="'+Y(0)+'" x2="'+(l+pw)+'" y2="'+Y(0)+'"/>'}
+ return s+'</svg>'}
+
+function sim(tr){
+ if(tr.d==='n'){const N=10000;let k=0;const bins=Array(40).fill(0),lo=tr.mu-4*tr.sg,hi=tr.mu+4*tr.sg;
+  for(let i=0;i<N;i++){const x=tr.mu+tr.sg*rn();const hit=tr.mode==='below'?x<tr.L:tr.mode==='above'?x>tr.U:(x<tr.L||x>tr.U);if(hit)k++;const b=Math.floor((x-lo)/(hi-lo)*40);if(b>=0&&b<40)bins[b]++}
+  return{N,k,bins,unit:'ชิ้น'}}
+ const N=1000,cnt={};let k=0;
+ for(let i=0;i<N;i++){let x=0;if(tr.d==='b'){for(let j=0;j<tr.n;j++)if(Math.random()<tr.p)x++}else{const L=Math.exp(-tr.l);let pp=1;do{x++;pp*=Math.random()}while(pp>L);x--}
+  cnt[x]=(cnt[x]||0)+1;const hit=tr.mode==='le'?x<=tr.c:tr.mode==='ge'?x>=tr.c:x===tr.c;if(hit)k++}
+ return{N,k,cnt,unit:tr.d==='b'?'ครั้งที่สุ่ม':'หน่วย'}}
+function simChart(tr,S){
+ const W=340,H=120,l=8,r=8,tp=8,bp=18,pw=W-l-r,ph=H-tp-bp;let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="ผลจำลองการผลิตจริง ส่วนสีส้มคือเหตุการณ์ที่ถาม">';
+ if(tr.d==='n'){const lo=tr.mu-4*tr.sg,hi=tr.mu+4*tr.sg,mx=Math.max(...S.bins),bw=pw/40;S.bins.forEach((v,i)=>{const x=lo+(hi-lo)*(i+0.5)/40,hit=tr.mode==='below'?x<tr.L:tr.mode==='above'?x>tr.U:(x<tr.L||x>tr.U),h=ph*v/mx;s+='<rect class="'+(hit?'sv-bar2':'sv-bar')+'" x="'+(l+i*bw)+'" y="'+(tp+ph-h)+'" width="'+(bw-0.6)+'" height="'+h+'"/>'});
+  s+='<text class="sv-t" x="'+(l+pw/2)+'" y="'+(H-3)+'" font-size="10" text-anchor="middle">ฮิสโทแกรมของ 10,000 ชิ้นที่จำลอง</text>'}
+ else{const xs=Object.keys(S.cnt).map(Number),mx=Math.max(...xs,tr.c+1),top=Math.max(...Object.values(S.cnt)),bw=pw/(mx+1);
+  for(let x=0;x<=mx;x++){const v=S.cnt[x]||0,hit=tr.mode==='le'?x<=tr.c:tr.mode==='ge'?x>=tr.c:x===tr.c,h=ph*v/top;s+='<rect class="'+(hit?'sv-bar2':'sv-bar')+'" x="'+(l+x*bw+bw*0.12)+'" y="'+(tp+ph-h)+'" width="'+bw*0.76+'" height="'+h+'"/>';if(mx<=16||x%2===0)s+='<text class="sv-t" x="'+(l+x*bw+bw/2)+'" y="'+(H-4)+'" font-size="10" text-anchor="middle">'+x+'</text>'}}
+ return s+'</svg>'}
+
+function grade(){
+ const c=G.c,tv=c.tv,u=c.pred,err=Math.abs(u-tv);
+ const tp=c.type===c.C.type?3:0,pp=err<=Math.max(0.0002,0.05*tv)?4:err<=Math.max(0.001,0.3*tv)?2:0;
+ const costs=c.o.map(x=>x[1]),pt=c.o[0].length>3,bi=pt?c.o.findIndex(x=>x[3]===3):costs.indexOf(Math.min(...costs)),best=costs[bi],ch=c.o[c.opt];let dp;c.bi=bi;
+ if(ch.length>3)dp=ch[3];else{const ord=costs.slice().sort((a,b)=>a-b);dp=ch[1]<=best*1.15+1?3:ch[1]<=ord[1]+1?1:0}
+ const uw=Math.abs(u-tv)<Math.abs(c.ug-tv);
+ return{tp,pp,dp,uw,best,cost:ch[1]}}
+function resultHTML(){
+ const c=G.c,r=c.res,S=c.S,C=c.C;
+ return'<h3>ขั้น 4 · ผลจริงจากการจำลองการผลิต</h3><div class="cmp"><div class="me">คำทำนายของคุณ<b>'+pct(c.pred)+'</b></div><div>ค่าที่ถูกต้อง<b>'+pct(c.tv)+'</b></div><div>ลุงชัยเดา<b>'+pct(c.ug)+'</b></div></div>'
+ +'<div class="fig">'+simChart(c.tr,S)+'</div><p class="note">จำลอง '+fm(S.N)+' '+S.unit+' เกิดเหตุการณ์ที่ถาม '+fm(S.k)+' ครั้ง = '+pct(S.k/S.N)+' ใกล้กับค่าทฤษฎี ความน่าจะเป็นคือสัดส่วนในระยะยาว</p>'
+ +'<div class="line '+(r.tp?'ok':'no')+'">ชนิดข้อมูล ('+r.tp+'/3): '+DT[C.type]+' → '+DN[DIST[C.type]]+'</div>'
+ +'<div class="line '+(r.pp===4?'ok':r.pp?'mid':'no')+'">คำทำนาย ('+r.pp+'/4)'+(r.pp<4?' · ตัวเลขที่ต้องใส่: '+trText(c.tr):'')+'</div>'
+ +'<div class="line '+(r.dp===3?'ok':r.dp?'mid':'no')+'">ตัดสินใจ ('+r.dp+'/3): '+c.o[c.opt][0]+' · ค่าใช้จ่าย '+fm(r.cost)+' บาท'+(c.o[c.opt][2]&&c.o[c.opt][2][0]==='!'?' ('+c.o[c.opt][2].slice(1)+')':'')+(r.dp<3?'<br><span class="note">ทางที่ดีที่สุด: '+c.o[c.bi][0]+' ('+fm(r.best)+' บาท)</span>':'')+'</div>'
+ +'<p class="note"><b>ตำราหมอดู:</b> '+C.lesson+'</p>'}
+function trText(t){return t.d==='n'?'ปกติ μ '+t.mu+' σ '+t.sg+(isFinite(t.L)?' L '+t.L:'')+(isFinite(t.U)?' U '+t.U:'')+' ('+{out:'นอกช่วง',below:'ต่ำกว่า L',above:'สูงกว่า U'}[t.mode]+')':t.d==='b'?'ทวินาม n '+t.n+' p '+t.p+' '+MODE[t.mode].replace('c',t.c):'ปัวสอง λ '+t.l+' '+MODE[t.mode].replace('c',t.c)}
+
+$('go').onclick=()=>{if(G.done){newGame();return}const c=G.c;
+ if(c.step===1){c.step=2;c.calc.d=DIST[c.type];render();return}
+ if(c.step===2){if(G.c.cur==null)return;c.pred=G.c.cur;c.step=3;render();return}
+ if(c.step===3){c.res=grade();c.S=sim(c.tr);const r=c.res;G.score+=r.tp+r.pp+r.dp;G.cost+=r.cost;G.best+=r.best;if(r.uw)G.uw++;
+  G.log.push({id:c.C.id,who:c.C.who,pts:r.tp+r.pp+r.dp,cost:r.cost,best:r.best,u:c.pred,t:c.tv,g:c.ug});c.step=4;render();
+  $('story').innerHTML='<span class="who">ลุงชัย:</span> '+rnd(UNCLE)+' '+pct(c.ug)+' ครับ '+(r.uw?'... เอ๊ะ ทำไมสถิติแม่นกว่าไพ่ผม':'ฮ่า ๆ ครั้งนี้ไพ่ผมแม่นกว่า!')+'<span class="ask">'+(r.tp+r.pp+r.dp>=9?'เสี่ยใหญ่: เยี่ยม! ทำนายแม่นแบบนี้ขึ้นเงินเดือนให้':r.tp+r.pp+r.dp>=5?'เจ๊แอน: ใกล้แล้ว ดูตัวเลขที่ต้องใส่อีกที':'เสี่ยใหญ่: นี่หมอดูหรือหมอเดา!')+'</span>';return}
+ if(c.step===4)next()};
+
+function finale(){
+ const tot=G.list.length*10,p=G.score/tot,gr=p>=0.85?'A':p>=0.7?'B':p>=0.55?'C':p>=0.4?'D':'F';
+ const title={A:'หมอดูสถิติระดับเทพ',B:'นักพยากรณ์มือดี',C:'แม่นบ้าง ไม่แม่นบ้าง',D:'แม่นพอ ๆ กับไพ่ลุงชัย',F:'ไพ่ลุงชัยยังแม่นกว่า'}[gr];
+ try{QCLOG.report({score:100*G.score/tot,grade:gr,detail:G.score+'/'+tot})}catch(_e){}
+ $('iBody').innerHTML='<p class="who">สรุปผล</p><h2><span class="grade">'+gr+'</span>'+title+'</h2><div class="big">'+G.score+' / '+tot+' คะแนน</div>'
+ +'<p class="note">แม่นกว่าลุงชัย '+G.uw+' จาก '+G.list.length+' เคส · ค่าใช้จ่ายรวม '+fm(G.cost)+' บาท (ทางที่คุ้มที่สุดรวม '+fm(G.best)+' บาท)</p>'
+ +'<table><tr><th>เคส</th><th class="n">คุณ</th><th class="n">ถูกต้อง</th><th class="n">ลุงชัย</th><th class="n">คะแนน</th></tr>'+G.log.map(x=>'<tr><td>'+x.id+'</td><td class="n">'+pct(x.u)+'</td><td class="n">'+pct(x.t)+'</td><td class="n">'+pct(x.g)+'</td><td class="n">'+x.pts+'</td></tr>').join('')+'</table>'
+ +'<h3>สรุปตำราหมอดูสถิติ</h3><ul><li>วัดค่าได้ (ขนาด น้ำหนัก) → การแจกแจงปกติ ใช้ Z = (x − μ) ÷ σ</li><li>นับชิ้นเสียจาก n ชิ้น → ทวินาม (n, p)</li><li>นับจุดบกพร่องต่อหน่วย → ปัวสอง (λ)</li><li>ความน่าจะเป็นคือสัดส่วนในระยะยาว คำนวณได้ก่อนผลิต และใช้ตัดสินใจเรื่องเงินได้</li></ul>'
+ +'<button class="bb" id="again">เล่นอีกรอบ (ตัวเลขชุดใหม่)</button>';
+ $('ovI').hidden=false;$('iBody').scrollTop=0;$('again').onclick=()=>{$('ovI').hidden=true;newGame()};
+ $('main').innerHTML='';$('go').textContent='เล่นอีกรอบ';G.done=true;
+}
+$('help').onclick=()=>{$('hBody').innerHTML='<h2>ตำราหมอดูสถิติ</h2><h3>ชนิดข้อมูล → การแจกแจง (ตารางที่ 5.2, 5.5)</h3><table><tr><th>ชนิด</th><th>ตัวอย่าง</th><th>ใช้</th></tr><tr><td>แปรผัน</td><td>เส้นผ่านศูนย์กลาง น้ำหนัก</td><td>ปกติ (μ, σ)</td></tr><tr><td>ชิ้นเสีย</td><td>เพลาเสีย 3 จาก 50 ชิ้น</td><td>ทวินาม (n, p)</td></tr><tr><td>ข้อบกพร่อง</td><td>รูพรุน 2 จุดต่อชิ้น</td><td>ปัวสอง (λ)</td></tr></table><h3>สูตร</h3><p>ปกติ: Z = (x − μ) ÷ σ · ของเสียสองข้างรวมหางล่างกับหางบน</p><p>ทวินาม: P(X = x) = C(n,x) pˣ (1 − p)ⁿ⁻ˣ · ค่าเฉลี่ย np</p><p>ปัวสอง: P(X = x) = e^(−λ) λˣ ÷ x! · ค่าเฉลี่ย λ</p><p class="note">P(X ≥ c) = 1 − P(X ≤ c − 1) · ในเครื่องคิดเลือก "ถามหา" ให้ตรงกับโจทย์</p><h3>วิธีเล่น</h3><p>1 เลือกชนิดข้อมูล · 2 ใส่ตัวเลขจากโจทย์ลงเครื่องคิดแล้วส่งคำทำนาย · 3 ตัดสินใจโดยใช้คำทำนาย · 4 ดูผลจำลองการผลิตจริง</p><button class="bb" id="hOk">กลับไปทำนาย</button>';$('ovH').hidden=false;$('hOk').onclick=()=>{$('ovH').hidden=true}};
+$('iBody').innerHTML='<p class="who">บทที่ 5 · การแจกแจงปกติ ทวินาม ปัวสอง</p><h2>หมอดูของเสีย</h2><p>ลุงชัยเปิดสำนักดูดวงหลังโรงงาน ทายของเสียด้วยไพ่ เสี่ยใหญ่อยากรู้ว่าใครแม่นกว่า ระหว่างไพ่ของลุงชัย กับสถิติของคุณ</p><ul><li>7 เคส แต่ละเคสมีโจทย์จากลูกค้า ช่าง หรือเสี่ย</li><li>เลือกชนิดข้อมูล → ใส่ตัวเลขลงเครื่องคิดความน่าจะเป็น → ส่งคำทำนาย → ตัดสินใจเรื่องเงิน</li><li>จากนั้นโรงงานผลิตจริง (จำลอง) มาพิสูจน์ว่าใครแม่น</li><li>คะแนนเคสละ 10: ชนิดข้อมูล 3 · คำทำนาย 4 · ตัดสินใจ 3</li></ul><p class="note">ข้อมูลและตัวละครสมมุติเพื่อการเรียน · เล่นซ้ำได้ ตัวเลขเปลี่ยนทุกรอบ</p><button class="bb" id="iGo">เปิดสำนัก</button>';
+$('iGo').onclick=()=>{$('ovI').hidden=true;newGame()};
+window.__G=()=>G;window.__prob=prob;
+}
+</script>
+</body>
+</html>

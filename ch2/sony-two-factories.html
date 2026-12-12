@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>โรงงาน Sony สองแห่ง</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600&family=Sarabun:wght@400;600&display=swap">
+<style>
+/* VOICE: ห้องประชุมผู้จัดการโรงงาน เทียบสองสายการผลิตด้วยตัวเลข
+   IDEA: รายงานคุณภาพสองโรงงานวางคู่กัน ฮิสโทแกรมแบ่งเกรด A B C
+   PICTURE: กราฟการกระจายความหนาแน่นสีของสองโรงงาน ซ้อนบนแถบเกรดและเส้นพิกัด
+   COLOUR and TYPE: กรมท่ากับส้มอิฐตามสไลด์วิชา พื้นครีม เกรดใช้เขียว ฟ้า ส้มอ่อน · Kanit Sarabun
+   LAYOUT: จอเดียว โรงงานญี่ปุ่นบน โรงงาน B ที่ปรับได้ล่าง แถบเทียบความสูญเสีย แล้วตัวปรับ */
+:root{color-scheme:light dark;
+--bg:light-dark(#F6F4EE,#0F1A2B);--card:light-dark(#FFFFFF,#18263C);--ink:light-dark(#14263F,#EEF1F5);
+--soft:light-dark(#4A5A70,#AFC0D4);--line:light-dark(#DCD6C6,#2C3D57);--acc:light-dark(#B85A14,#F0A472);
+--navy:light-dark(#14263F,#2F5D8A);--ok:light-dark(#1B7A6C,#5FC2AE);--bad:light-dark(#A8323A,#F2818A);
+--ga:light-dark(#D7EDE6,#1D4640);--gb:light-dark(#DCE8F3,#1F3550);--gc:light-dark(#F6E3D2,#46301E);
+--fa:light-dark(#2F6FA8,#8DB3D6);--fb:light-dark(#B85A14,#F0A472)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 'Sarabun',Tahoma,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:'Kanit',Tahoma,sans-serif;font-weight:500;margin:0}
+.app{height:100dvh;max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:6px;padding:10px 12px 8px}
+header{display:flex;align-items:center;gap:8px}
+header h1{font-size:18px;line-height:1.2;flex:1}
+.ib{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 18px 'Kanit',sans-serif;cursor:pointer}
+.f{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 8px 5px;display:flex;flex-direction:column;flex:1;min-height:0}
+.f h3{font-size:14.5px;display:flex;gap:8px;align-items:baseline}
+.f h3 i{font-style:normal;font:13px 'Sarabun',sans-serif;color:var(--soft)}
+.fig{position:relative;flex:1;min-height:62px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.st{display:flex;flex-wrap:wrap;gap:3px 10px;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
+.st b{color:var(--ink);font-weight:600}
+.cmp{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 10px;display:grid;grid-template-columns:auto 1fr auto;gap:3px 8px;align-items:center;font-size:13px}
+.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.bar div{height:100%;border-radius:6px}
+.cmp b{font:500 14px 'Kanit',sans-serif;white-space:nowrap;text-align:right}
+.cmp p{grid-column:1/-1;margin:0;font-size:13.5px;line-height:1.3}
+.ctl{display:grid;grid-template-columns:auto 1fr auto;gap:0 8px;align-items:center;font-size:13.5px;color:var(--soft)}
+.ctl output{font:500 15px 'Kanit',sans-serif;color:var(--ink);min-width:4.2em;text-align:right;white-space:nowrap}
+input[type=range]{width:100%;height:30px;accent-color:var(--acc)}
+.row{display:flex;gap:6px;overflow-x:auto;align-items:center}
+.row button{flex:none;height:32px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:13.5px 'Sarabun',sans-serif;cursor:pointer;white-space:nowrap}
+.row button[aria-pressed=true]{background:var(--navy);color:#F6F4EE;border-color:var(--navy)}
+.row span{font-size:13px;color:var(--soft);flex:none}
+.mis{display:flex;align-items:center;gap:8px;background:var(--navy);color:#F6F4EE;border-radius:14px;padding:5px 5px 5px 12px;font-size:13.5px;line-height:1.3}
+.mis span{flex:1}
+.mis button{height:38px;padding:0 12px;border-radius:10px;border:0;background:var(--acc);color:light-dark(#FFFFFF,#14263F);font:500 14px 'Kanit',sans-serif;cursor:pointer;white-space:nowrap}
+.credit{margin:0;text-align:center;font-size:12.5px;color:var(--soft);line-height:1.2}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.ov{position:fixed;inset:0;background:rgba(10,18,30,.55);display:flex;align-items:center;justify-content:center;padding:14px;z-index:5}
+.ov[hidden]{display:none}
+.dlg{background:var(--bg);color:var(--ink);border-radius:18px;max-width:520px;width:100%;max-height:92dvh;overflow:auto;padding:20px 18px}
+.dlg h2{font-size:23px;line-height:1.15;margin-bottom:8px}
+.dlg p,.dlg li{font-size:15.5px;margin:6px 0}
+.dlg ul,.dlg ol{padding-left:22px;margin:6px 0}
+.dlg .done{color:var(--ok);font-weight:600}
+.dlg button.b{width:100%;height:52px;border-radius:14px;border:0;background:var(--navy);color:#F6F4EE;font:500 17px 'Kanit',sans-serif;margin-top:12px;cursor:pointer}
+.note{font-size:13px;color:var(--soft)}
+@media (max-height:700px){.st{font-size:12.5px}.cmp p{display:none}input[type=range]{height:26px}}
+</style>
+<script src="../config.js"></script><script src="../games.js"></script><script src="../qc-log.js"></script>
+</head>
+<body>
+<div class="app">
+<header><h1>โรงงาน Sony สองแห่ง: ของเสียน้อยกว่า = คุณภาพดีกว่า?</h1><button class="ib" id="help" aria-label="อ่านกรณีศึกษา">?</button></header>
+
+<div class="f"><h3>A · โรงงานญี่ปุ่น <i>มุ่งให้ค่าอยู่ใกล้เป้าหมาย ไม่ตรวจคัด</i></h3><div class="fig"><svg id="ga" aria-label="การกระจายของโรงงานญี่ปุ่น"></svg></div><div class="st" id="sa"></div></div>
+<div class="f"><h3>B · <span id="nb">โรงงานซานดิเอโก</span> <i id="db">ตรวจคัดเครื่องที่นอกพิกัดออก</i></h3><div class="fig"><svg id="gb" aria-label="การกระจายของโรงงาน B"></svg></div><div class="st" id="sb"></div></div>
+
+<div class="cmp">
+<span>A</span><div class="bar"><div id="ba" style="background:var(--fa)"></div></div><b id="la"></b>
+<span>B</span><div class="bar"><div id="bb" style="background:var(--fb)"></div></div><b id="lb"></b>
+<p id="cm"></p>
+</div>
+
+<div class="row" id="pre"><span>B เป็นแบบ</span></div>
+<div class="ctl">
+<label for="sh">รูปการกระจาย</label><div class="row"><button id="tN" aria-pressed="false">ระฆัง (ปกติ)</button><button id="tU" aria-pressed="true">สม่ำเสมอ</button></div><span></span>
+<label for="sg">ความกว้าง σ</label><input id="sg" type="range" min="0.8" max="4" step="0.001" value="2.887"><output id="osg"></output>
+<label for="mu">ค่าเฉลี่ยเลื่อน</label><input id="mu" type="range" min="-3" max="3" step="0.1" value="0"><output id="omu"></output>
+<label for="lim">ตรวจคัดที่ ±</label><input id="lim" type="range" min="2" max="8" step="0.01" value="5"><output id="olim"></output>
+</div>
+<div class="mis"><span id="mt"></span><button id="mb">ภารกิจ</button></div>
+<p class="credit">จัดทำโดย หลักสูตรครุศาสตร์เครื่องกล มทร.ธัญบุรี</p>
+</div>
+
+<div class="ov" id="ovI"><div class="dlg">
+<h2>โทรทัศน์รุ่นเดียวกัน แบบงานเดียวกัน ทำไมลูกค้าชอบเครื่องจากญี่ปุ่น</h2>
+<p>ปลายทศวรรษ 1970 Sony ผลิตโทรทัศน์สีรุ่นเดียวกันที่ญี่ปุ่นและซานดิเอโก ความหนาแน่นของสีมีพิกัด m ± 5 (Phadke, 1989)</p>
+<ul><li><b>ซานดิเอโก</b> ตรวจคัดเครื่องที่นอกพิกัดออก ของเสียแทบเป็นศูนย์ แต่ค่ากระจายสม่ำเสมอทั้งช่วง m ± 5</li>
+<li><b>ญี่ปุ่น</b> มุ่งให้ค่าอยู่ใกล้ m ค่ากระจายเป็นรูประฆัง มีเครื่องนอกพิกัดประมาณ 0.3%</li></ul>
+<p>เกรด A = m ± 5/3 · B = ถัดไปถึง m ± 10/3 · C = ที่เหลือ (รวมนอกพิกัด) · ความสูญเสียเฉลี่ย L̄ = k[σ² + (μ − m)²] โดย k = A₀/5² และ A₀ คือความสูญเสียที่ขอบพิกัด</p>
+<p>โรงงาน B ด้านล่างปรับได้ ลองเปลี่ยนรูปการกระจาย ความกว้าง ค่าเฉลี่ย และเกณฑ์ตรวจคัด แล้วเทียบกับโรงงานญี่ปุ่น</p>
+<button class="b" id="iok">เริ่มเลย</button>
+</div></div>
+<div class="ov" id="ovM" hidden><div class="dlg" id="mBody"></div></div>
+
+<script>
+{
+const S=5,DX=1/600,XMAX=9;
+const $=id=>document.getElementById(id);
+const pc=v=>(v*100).toLocaleString('th-TH',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
+const PRE=[['ซานดิเอโก',{t:'U',sg:10/Math.sqrt(12),mu:0,lim:5}],['เหมือนญี่ปุ่น',{t:'N',sg:5/3,mu:0,lim:8}],['ระฆังแต่ค่าเฉลี่ยเบี่ยง',{t:'N',sg:5/3,mu:1.5,lim:8}],['ระฆังกว้าง + ตรวจคัด',{t:'N',sg:3,mu:0,lim:5}]];
+const MIS=[
+ {t:'บีบเกณฑ์ตรวจคัดของซานดิเอโก (สม่ำเสมอ) เหลือ ±3.33 แล้วดูว่ายังแพ้ญี่ปุ่นไหม',f:s=>s.t==='U'&&s.lim<=3.4&&s.lim>=3.2&&Math.abs(s.sg-2.887)<0.1,w:'ความสูญเสียเฉลี่ยลดเหลือราว 0.15 A₀ แต่ยังสูงกว่าญี่ปุ่น (0.111 A₀) และต้องคัดทิ้งราวหนึ่งในสามของที่ผลิต การตรวจคัดเข้มขึ้นจึงแพงและยังไม่ชนะการลดความแปรผันที่ต้นเหตุ'},
+ {t:'ทำให้ B สูญเสียเฉลี่ยน้อยกว่าญี่ปุ่น โดยคัดทิ้งไม่เกิน 1%',f:s=>s.L<s.LA&&s.scrap<=0.01,w:'ทางเดียวที่ได้ผลคือทำให้กระบวนการแคบลงและอยู่ตรงเป้าหมาย ไม่ใช่ตรวจคัดให้หนักขึ้น ตรงกับ Deming ข้อ 3 ที่ให้สร้างคุณภาพไว้ในกระบวนการ'},
+ {t:'ใช้การกระจายแบบระฆังกว้างเท่าญี่ปุ่น (σ ≈ 1.67) แต่เลื่อนค่าเฉลี่ยไป 1.5 หน่วยขึ้นไป',f:s=>s.t==='N'&&Math.abs(s.sg-5/3)<0.08&&Math.abs(s.mu)>=1.5,w:'σ เท่าเดิม แต่ค่าเฉลี่ยเบี่ยงจากเป้าหมาย ความสูญเสียเพิ่มตาม (μ − m)² จึงต้องดูแลทั้งความแปรผันและตำแหน่งค่าเฉลี่ย ซึ่งเป็นที่มาของดัชนี Cpk ในบทที่ 11'}];
+let B={t:'U',sg:10/Math.sqrt(12),mu:0,lim:5},done=MIS.map(()=>false),cur=0;
+
+function pdf(t,sg,mu,x){if(t==='N'){const z=(x-mu)/sg;return Math.exp(-z*z/2)/(sg*Math.sqrt(2*Math.PI))}const w=sg*Math.sqrt(3);return Math.abs(x-mu)<=w?1/(2*w):0}
+function calc(t,sg,mu,lim){
+ const xs=[],raw=[];let P=0,m1=0,m2=0,ga=0,gb=0,gc=0,out=0;
+ for(let i=-9000;i<9000;i++){const x=(i+0.5)*DX,p=pdf(t,sg,mu,x);xs.push(x);raw.push(p);
+  if(Math.abs(x)<=lim+1e-9){const w=p*DX;P+=w;m1+=w*x;m2+=w*x*x;const a=Math.abs(x);if(a<=S/3)ga+=w;else if(a<=2*S/3)gb+=w;else gc+=w;if(a>S)out+=w}}
+ const mean=m1/P,v=m2/P-mean*mean;
+ return{xs,raw,P,scrap:Math.max(0,1-P),A:ga/P,B:gb/P,C:gc/P,out:out/P,cp:2*S/(6*Math.sqrt(v)),L:(m2/P)/(S*S),lim}}
+
+function draw(svg,r,col,ymax){
+ const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+ const X=x=>W*(x+XMAX)/(2*XMAX),top=12,bot=H-15,Y=p=>bot-(bot-top)*Math.min(p,ymax)/ymax;
+ let s='';[[-S,-2*S/3,'--gc','C'],[-2*S/3,-S/3,'--gb','B'],[-S/3,S/3,'--ga','A'],[S/3,2*S/3,'--gb','B'],[2*S/3,S,'--gc','C']].forEach(([a,b,c,l])=>{
+  s+='<rect x="'+X(a)+'" y="'+top+'" width="'+(X(b)-X(a))+'" height="'+(bot-top)+'" fill="var('+c+')"/><text x="'+((X(a)+X(b))/2)+'" y="'+(top-2)+'" font-size="10" text-anchor="middle" fill="var(--soft)" font-family="Kanit">'+l+'</text>'});
+ let d='',ds='';const sc=1/r.P;
+ r.xs.forEach((x,i)=>{if(Math.abs(x)>XMAX||i%12)return;const inn=Math.abs(x)<=r.lim+1e-9;d+=(d?'L':'M')+X(x).toFixed(1)+' '+Y(inn?r.raw[i]*sc:0).toFixed(1);ds+=(ds?'L':'M')+X(x).toFixed(1)+' '+Y(r.raw[i]).toFixed(1)});
+ if(r.scrap>0.0005)s+='<path d="'+ds+'" fill="none" stroke="var(--soft)" stroke-width="1.2" stroke-dasharray="3 3"/>';
+ s+='<path d="'+d+'L'+X(XMAX)+' '+bot+'L'+X(-XMAX)+' '+bot+'Z" fill="'+col+'" fill-opacity=".35" stroke="'+col+'" stroke-width="2"/>';
+ [-S,S].forEach(v=>s+='<line x1="'+X(v)+'" y1="'+top+'" x2="'+X(v)+'" y2="'+bot+'" stroke="var(--bad)" stroke-width="1.5" stroke-dasharray="5 3"/>');
+ if(r.lim<XMAX&&Math.abs(r.lim-S)>0.03)[-r.lim,r.lim].forEach(v=>s+='<line x1="'+X(v)+'" y1="'+top+'" x2="'+X(v)+'" y2="'+bot+'" stroke="var(--ink)" stroke-width="1.5"/>');
+ s+='<line x1="0" y1="'+bot+'" x2="'+W+'" y2="'+bot+'" stroke="var(--line)"/>';
+ [[-S,'m−5'],[0,'m'],[S,'m+5']].forEach(([v,l])=>s+='<text x="'+X(v)+'" y="'+(H-2)+'" font-size="11" text-anchor="middle" fill="currentColor" font-family="Sarabun">'+l+'</text>');
+ svg.innerHTML=s;
+}
+function stats(r){return'เกรด A <b>'+pc(r.A)+'</b> · B <b>'+pc(r.B)+'</b> · C <b>'+pc(r.C)+'</b> · Cp <b>'+r.cp.toFixed(2)+'</b>'+(r.scrap>0.0005?' · คัดทิ้ง <b>'+pc(r.scrap)+'</b>':'')+' · ส่งนอกพิกัด <b>'+pc(r.out)+'</b>'}
+
+let RA=null;
+function update(){
+ B.sg=+$('sg').value;B.mu=+$('mu').value;B.lim=+$('lim').value;
+ $('osg').textContent=B.sg.toFixed(2);$('omu').textContent=(B.mu>0?'+':'')+B.mu.toFixed(1);$('olim').textContent=B.lim>=7.95?'ไม่คัด':B.lim.toFixed(2);
+ $('tN').setAttribute('aria-pressed',B.t==='N');$('tU').setAttribute('aria-pressed',B.t==='U');
+ const isSD=B.t==='U'&&Math.abs(B.sg-2.887)<0.03&&B.mu===0&&Math.abs(B.lim-5)<0.03;
+ $('nb').textContent=isSD?'โรงงานซานดิเอโก':'โรงงานที่คุณปรับ';
+ $('db').textContent=B.lim>=7.95?'ไม่ตรวจคัด':'ตรวจคัดเครื่องที่เกิน ±'+B.lim.toFixed(2)+' ออก';
+ RA=RA||calc('N',5/3,0,99);const rb=calc(B.t,B.sg,B.mu,B.lim>=7.95?99:B.lim);
+ let ymax=0;[RA,rb].forEach(r=>r.raw.forEach(p=>ymax=Math.max(ymax,p/r.P)));ymax*=1.08;
+ draw($('ga'),RA,'var(--fa)',ymax);draw($('gb'),rb,'var(--fb)',ymax);
+ $('sa').innerHTML=stats(RA);$('sb').innerHTML=stats(rb);
+ const mx=Math.max(RA.L,rb.L,0.35);$('ba').style.width=(100*RA.L/mx)+'%';$('bb').style.width=(100*rb.L/mx)+'%';
+ $('la').textContent='L̄ '+RA.L.toFixed(3)+' A₀';$('lb').textContent='L̄ '+rb.L.toFixed(3)+' A₀';
+ const ratio=rb.L/RA.L;
+ $('cm').textContent=ratio>1.05?'B สูญเสียเฉลี่ยมากกว่า A '+ratio.toFixed(1)+' เท่า'+(rb.out<0.005?' ทั้งที่ส่งของนอกพิกัดแทบไม่มี':''):ratio<0.95?'B สูญเสียเฉลี่ยน้อยกว่า A '+(1/ratio).toFixed(1)+' เท่า'+(rb.scrap>0.01?' แต่ต้องคัดทิ้ง '+pc(rb.scrap):''):'สองโรงงานสูญเสียเฉลี่ยใกล้เคียงกัน';
+ const s={t:B.t,sg:B.sg,mu:B.mu,lim:B.lim,L:rb.L,LA:RA.L,scrap:rb.scrap};
+ MIS.forEach((m,i)=>{if(!done[i]&&m.f(s)){done[i]=true;if(i===cur)win(i)}});mis();
+}
+function mis(){while(cur<MIS.length&&done[cur])cur++;$('mt').textContent=cur<MIS.length?'ภารกิจ '+(cur+1)+'/'+MIS.length+': '+MIS[cur].t:'ทำภารกิจครบทั้ง '+MIS.length+' ข้อแล้ว'}
+function win(i){$('mBody').innerHTML='<h2>ภารกิจ '+(i+1)+' สำเร็จ</h2><p>'+MIS[i].w+'</p><button class="b" id="mok">ภารกิจถัดไป</button>';$('ovM').hidden=false;$('mok').onclick=()=>{$('ovM').hidden=true}}
+function list(){$('mBody').innerHTML='<h2>ภารกิจ</h2><ol>'+MIS.map((m,i)=>'<li'+(done[i]?' class="done"':'')+'>'+(done[i]?'เสร็จแล้ว · ':'')+m.t+'</li>').join('')+'</ol><p class="note">กดปุ่ม "ซานดิเอโก" ก่อนเริ่มภารกิจ 1 ถ้าปรับค่าไปแล้ว</p><button class="b" id="mok">กลับไปปรับต่อ</button>';$('ovM').hidden=false;$('mok').onclick=()=>{$('ovM').hidden=true}}
+function setB(p){B={...p};$('sg').value=p.sg;$('mu').value=p.mu;$('lim').value=p.lim;update()}
+
+$('pre').insertAdjacentHTML('beforeend',PRE.map((p,i)=>'<button data-i="'+i+'">'+p[0]+'</button>').join(''));
+$('pre').onclick=e=>{const b=e.target.closest('button');if(b)setB(PRE[+b.dataset.i][1])};
+$('tN').onclick=()=>{B.t='N';update()};$('tU').onclick=()=>{B.t='U';update()};
+['sg','mu','lim'].forEach(id=>$(id).oninput=update);
+$('mb').onclick=list;$('help').onclick=()=>{$('ovI').hidden=false};$('iok').onclick=()=>{$('ovI').hidden=true};
+const ro=new ResizeObserver(()=>update());ro.observe($('ga'));
+update();
+}
+</script>
+</body>
+</html>

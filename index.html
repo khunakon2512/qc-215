@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>เกมและสื่อ QC 02-211-215</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600&family=Sarabun:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F6F4EE,#0F1A2B);--card:light-dark(#FFFFFF,#18263C);--ink:light-dark(#14263F,#EEF1F5);--soft:light-dark(#4A5A70,#AFC0D4);--line:light-dark(#DCD6C6,#2C3D57);--acc:light-dark(#B85A14,#F0A472)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'Sarabun',Tahoma,sans-serif}
+h1{font:500 clamp(22px,6.4vw,30px)/1.2 'Kanit',Tahoma,sans-serif;margin:0}
+.wrap{max-width:760px;margin:0 auto;padding:16px 14px 60px}
+.sub{margin:3px 0 14px;color:var(--soft);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:9px}
+a.g{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+a.g:hover,a.g:focus-visible{border-color:var(--acc);outline:none}
+a.g b{font:500 17px 'Kanit',sans-serif;color:var(--acc)}
+a.g span{font-size:14px}
+.foot{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:4px;text-align:center;font-size:12px;color:var(--soft)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>เกมและสื่อการเรียนรู้ การควบคุมคุณภาพ</h1>
+<p class="sub">02-211-215 · เลือกบทที่เรียนในสัปดาห์นี้</p>
+<div class="grid" id="grid"><a class="g" data-ch="1" href="ch1/index.html"><b>บทที่ 1</b><span>ความหมายและต้นทุนคุณภาพ · 6 ชิ้น</span></a><a class="g" data-ch="2" href="ch2/index.html"><b>บทที่ 2</b><span>ปรมาจารย์ PDCA และหลักการบริหารคุณภาพ · 6 ชิ้น</span></a><a class="g" data-ch="3" href="ch3/index.html"><b>บทที่ 3</b><span>เครื่องมือ QC 7 อย่าง · 2 ชิ้น</span></a><a class="g" data-ch="4" href="ch4/index.html"><b>บทที่ 4</b><span>การนำเสนอข้อมูล · 2 ชิ้น</span></a><a class="g" data-ch="5" href="ch5/index.html"><b>บทที่ 5</b><span>การแจกแจงความน่าจะเป็น · 2 ชิ้น</span></a><a class="g" data-ch="6" href="ch6/index.html"><b>บทที่ 6</b><span>หลักการแผนภูมิควบคุม · 1 ชิ้น</span></a><a class="g" data-ch="7" href="ch7/index.html"><b>บทที่ 7</b><span>แผนภูมิ X̄–R · 1 ชิ้น</span></a><a class="g" data-ch="8" href="ch8/index.html"><b>บทที่ 8</b><span>อ่านแผนภูมิและหาสาเหตุ · 1 ชิ้น</span></a><a class="g" data-ch="9" href="ch9/index.html"><b>บทที่ 9</b><span>แผนภูมิสำหรับลักษณะ · 1 ชิ้น</span></a><a class="g" data-ch="10" href="ch10/index.html"><b>บทที่ 10</b><span>การวิเคราะห์ระบบการวัด · 1 ชิ้น</span></a><a class="g" data-ch="14" href="ch14/index.html"><b>บทที่ 14</b><span>บูรณาการ · 1 ชิ้น</span></a></div><p class="sub" id="none" hidden>ยังไม่มีบทที่เปิดให้เล่น</p>
+</div>
+<div class="foot">จัดทำโดย หลักสูตรครุศาสตร์เครื่องกล มทร.ธัญบุรี</div>
+<script src="config.js"></script><script src="games.js"></script><script src="qc-log.js"></script>
+<script>
+QCLOG.openList().then(function(l){if(!l)return;var n=0;document.querySelectorAll('#grid a').forEach(function(a){var c=+a.getAttribute('data-ch');if(l.indexOf(c)<0)a.remove();else n++});if(!n)document.getElementById('none').hidden=false});
+</script>
+</body>
+</html>
