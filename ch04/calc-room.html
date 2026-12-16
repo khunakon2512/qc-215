@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ห้องคำนวณโรงกลึง</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600&family=Sarabun:wght@400;600&display=swap">
+<script src="../config.js"></script><script src="../games.js"></script><script src="../qc-log.js"></script>
+<style>
+/* VOICE: ห้องคำนวณข้างไลน์กลึง ลูกทีมรอตัวเลขอยู่หน้าเครื่อง ตอบช้าหรือผิดก็เสียเงิน
+   IDEA: คำนวณเองด้วยเครื่องคิดเลข ฮิสโทแกรม (R k h) สหสัมพันธ์ r และเส้นควบคุม x̿ ± A₂R̄
+   COLOUR and TYPE: กรมท่ากับส้มอิฐ พื้นครีม · Kanit หัวข้อ Sarabun เนื้อความ
+   LAYOUT: จอเดียว สถานะบน คำพูดตัวละคร ข้อมูลและช่องกรอกกลาง ปุ่มตรวจล่าง */
+:root{color-scheme:light dark;
+--bg:light-dark(#F6F4EE,#0F1A2B);--card:light-dark(#FFFFFF,#18263C);--ink:light-dark(#14263F,#EEF1F5);
+--soft:light-dark(#4A5A70,#AFC0D4);--line:light-dark(#DCD6C6,#2C3D57);--acc:light-dark(#B85A14,#F0A472);
+--navy:light-dark(#14263F,#2F5D8A);--ok:light-dark(#1B7A6C,#5FC2AE);--bad:light-dark(#A8323A,#F2818A);
+--bub:light-dark(#FFF4E6,#2E2416);--hi:light-dark(#FDEBD8,#3A2A18);--okb:light-dark(#E3F3EF,#16352F);--badb:light-dark(#FBE7E8,#3A1E22)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 'Sarabun',Tahoma,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:'Kanit',Tahoma,sans-serif;font-weight:500;margin:0}
+.app{height:100dvh;max-width:560px;margin:0 auto;display:flex;flex-direction:column;padding:8px 12px 6px;gap:6px}
+header{display:flex;align-items:center;gap:6px}
+header h1{font-size:18px;line-height:1.2;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{font:500 13px 'Kanit',sans-serif;padding:3px 10px;border-radius:999px;background:var(--navy);color:#F6F4EE;white-space:nowrap}
+.ib{width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 17px 'Kanit',sans-serif;cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 8px;font-size:11.5px;color:var(--soft);line-height:1.15}
+.stats b{display:block;font:500 15.5px 'Kanit',sans-serif;color:var(--ink);white-space:nowrap;margin-top:2px}
+.stats .c b{color:var(--acc)}
+.say{display:flex;gap:7px;background:var(--bub);border:2px solid var(--acc);border-radius:14px;padding:6px 10px;font-size:14.5px;line-height:1.35;min-height:50px;align-items:flex-start}
+.say b{flex:none;font-family:'Kanit',sans-serif;font-weight:500;color:var(--acc);max-width:38%}
+.board{flex:1;min-height:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 10px;overflow:auto}
+.board h2{font-size:17px;line-height:1.25}
+.sit{font-size:14px;color:var(--soft);margin:3px 0 6px}
+.data{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px 9px;font-size:14px;margin:4px 0 8px}
+.data b{font-family:'Kanit',sans-serif;font-weight:500}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:3px 4px;border-bottom:1px solid var(--line);text-align:center;font-variant-numeric:tabular-nums}
+th{font:500 12.5px 'Kanit',sans-serif;color:var(--soft)}
+.f{display:grid;grid-template-columns:1fr 118px;gap:4px 8px;align-items:center;padding:5px 0;border-bottom:1px dashed var(--line)}
+.f label{font-size:14px;line-height:1.3}
+.f label small{display:block;font-size:12px;color:var(--soft)}
+.f input{height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 16px 'Kanit',sans-serif;text-align:right;padding:0 8px;width:100%}
+.f input.ok{border:2px solid var(--ok);background:var(--okb)}
+.f input.no{border:2px solid var(--bad);background:var(--badb)}
+.f .h{grid-column:1/3;font-size:12.5px;line-height:1.3}
+.f .h.ok{color:var(--ok)}.f .h.no{color:var(--bad)}
+.opts{display:grid;gap:5px;margin-top:6px}
+.o{text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:8px 10px;cursor:pointer;font:14px/1.3 'Sarabun',sans-serif;min-height:44px}
+.o[aria-pressed=true]{border:2px solid var(--acc);background:var(--hi)}
+button.b{height:50px;border-radius:14px;border:0;font:500 16.5px/1.15 'Kanit',sans-serif;cursor:pointer;background:var(--acc);color:light-dark(#FFFFFF,#14263F);width:100%}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.credit{margin:0;text-align:center;font-size:12px;color:var(--soft);line-height:1.2}
+.ov{position:fixed;inset:0;background:rgba(10,18,30,.55);display:flex;align-items:center;justify-content:center;padding:10px;z-index:5}
+.ov[hidden]{display:none}
+.dlg{background:var(--bg);color:var(--ink);border-radius:18px;max-width:520px;width:100%;max-height:95dvh;overflow:auto;padding:14px 13px}
+.dlg h2{font-size:clamp(17px,5vw,20px);line-height:1.25;margin-bottom:5px}
+.dlg h3{font-size:14.5px;margin:10px 0 4px}
+.dlg p,.dlg li{font-size:14.5px;margin:5px 0}
+.dlg ul{padding-left:20px;margin:6px 0}
+.dlg td,.dlg th{text-align:left}
+.who{font:500 14px 'Kanit',sans-serif;color:var(--acc)}
+.res{border-left:4px solid var(--soft);padding:6px 10px;margin:6px 0;font-size:14px;background:var(--card);border-radius:0 10px 10px 0}
+.res.ok{border-color:var(--ok)}.res.no{border-color:var(--bad)}.res.mid{border-color:var(--acc)}
+.note{font-size:12.5px;color:var(--soft);line-height:1.3}
+.dlg .bb{width:100%;height:50px;border-radius:14px;border:0;background:var(--acc);color:light-dark(#FFFFFF,#14263F);font:500 17px 'Kanit',sans-serif;margin-top:10px;cursor:pointer}
+td.n,th.n{text-align:right}
+.grade{display:inline-block;font:600 28px/1 'Kanit',sans-serif;padding:6px 14px;border-radius:12px;background:var(--navy);color:#F6F4EE;margin-right:8px;vertical-align:middle}
+.big{font:600 clamp(22px,6.5vw,28px)/1.15 'Kanit',sans-serif;color:var(--acc)}
+.ol{text-decoration:overline}.ol2{text-decoration:overline;text-decoration-style:double}
+svg text{font-family:'Sarabun',Tahoma,sans-serif}
+@media (max-height:700px){.say{min-height:44px;font-size:13.5px}button.b{height:46px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><h1>ห้องคำนวณโรงกลึง</h1><span class="chip" id="pn"></span><button class="ib" id="help" aria-label="สูตรที่ใช้">?</button></header>
+<div class="stats">
+<div class="c">งบห้องคำนวณ<b id="sB"></b></div><div>ภารกิจ<b id="sM"></b></div><div>คะแนน<b id="sS"></b></div>
+</div>
+<div class="say" id="say"></div>
+<div class="board" id="board"></div>
+<button class="b" id="go">ตรวจคำตอบ</button>
+<p class="credit">จัดทำโดย หลักสูตรครุศาสตร์เครื่องกล มทร.ธัญบุรี</p>
+</div>
+<div class="ov" id="ovI"><div class="dlg" id="iBody"></div></div>
+<div class="ov" id="ovD" hidden><div class="dlg" id="dBody"></div></div>
+<div class="ov" id="ovH" hidden><div class="dlg" id="hBody"></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fm=v=>Math.round(v).toLocaleString('th-TH');
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const r3=v=>Math.round(v*1000)/1000,r4=v=>Math.round(v*10000)/10000;
+const near=(v,a,t)=>Math.abs(v-a)<=t;
+const BUDGET=15000,MISS=300;
+const XBB='<span class="ol2">x</span>',RB='<span class="ol">R</span>';
+const A2T={2:1.880,3:1.023,4:0.729,5:0.577,6:0.483};
+
+const Q_OK=[['ลุงชัย','ตัวเลขนี้ใช้ได้ ผมตั้งเครื่องตามนี้เลย'],['เจ๊แอน','คำนวณเป๊ะ ไม่ต้องตรวจซ้ำ'],['เสี่ยใหญ่','เร็วและถูก แบบนี้ค่อยคุ้มค่าจ้าง'],['น้องบิว','พี่สอนผมกดเครื่องคิดเลขแบบนี้บ้างนะครับ']];
+const Q_NO=[['ลุงชัย','เครื่องรออยู่นะ ตัวเลขนี้ผมไม่กล้าใช้'],['เสี่ยใหญ่','เครื่องหยุดรอ นาทีละเงินนะ!'],['เจ๊แอน','ลองตรวจอีกรอบค่ะ ดูคำใบ้ใต้ช่องด้วย'],['น้องบิว','ผมก็กดได้เลขเดียวกับพี่เลย... แย่แล้ว']];
+
+/* ---------- สร้างโจทย์ ---------- */
+function makeHist(){
+ let n,mn,mx,R,k,h,nice;
+ do{n=rnd([50,64,81,100,121,144]);mn=24.97+ri(0,15)/1000;mx=25.03+ri(0,18)/1000;R=r3(mx-mn);k=Math.round(Math.sqrt(n));h=R/k;nice=h<=0.005?0.005:0.01}
+ while(h>0.0095||Math.abs(h-0.005)<0.0004);
+ return{n,mn:r3(mn),mx:r3(mx),R,k,h,nice};
+}
+function makeCorr(){
+ let x,y,pos,S;
+ do{pos=Math.random()<.55;
+  if(pos){x=[1,2,3,4,5];const b=ri(2,4),noise=rnd([1,2,3,5]);y=x.map(v=>Math.max(0,Math.round(2+b*v+(Math.random()*2-1)*noise)))}
+  else{x=[8,9,10,11,12];const noise=rnd([2,3,5,8]);y=x.map(v=>Math.max(5,Math.round(100-7*v+(Math.random()*2-1)*noise)))}
+  S=stats(x,y)}while(!isFinite(S.r)||Math.abs(Math.abs(S.r)-0.7)<0.06||new Set(y).size<4);
+ return Object.assign({x,y,pos},S);
+}
+function stats(x,y){const n=x.length,s=a=>a.reduce((p,q)=>p+q,0);
+ const Sx=s(x),Sy=s(y),Sxy=s(x.map((v,i)=>v*y[i])),Sxx=s(x.map(v=>v*v)),Syy=s(y.map(v=>v*v));
+ const N=n*Sxy-Sx*Sy,X=n*Sxx-Sx*Sx,Y=n*Syy-Sy*Sy;return{n,Sx,Sy,Sxy,Sxx,Syy,N,X,Y,r:r3(N/Math.sqrt(X*Y))}}
+function makeCtrl(){
+ const n=rnd([3,4,5]),A2=A2T[n],xbb=r4(25+ri(50,140)/10000),Rb=r4(ri(150,300)/10000),A2R=r4(A2*Rb),UCL=r4(xbb+A2R),LCL=r4(xbb-A2R);
+ const out=Math.random()<.55;let last=out?r4(UCL+A2R*(0.15+Math.random()*0.4)):r4(xbb+A2R*(Math.random()*1.2-0.6));
+ if(last>=25.05)last=r4(Math.min(25.048,UCL+0.002));
+ const pts=Array.from({length:9},()=>r4(xbb+A2R*(Math.random()*1.4-0.7)));pts.push(last);
+ return{n,A2,xbb,Rb,A2R,UCL,LCL,out,last,pts};
+}
+
+/* ---------- ฟิลด์: id ป้าย คำตอบ ค่าคลาดเคลื่อน คะแนน ค่าเสียหายเมื่อเฉลย คำใบ้(v) ---------- */
+function buildScreens(){
+ const H=G.H,C=G.C,K=G.K;
+ const xl=C.pos?'จำนวนชิ้นหลังเปลี่ยนมีด (ร้อยชิ้น)':'ความเร็วตัด (×10 m/min)',yl=C.pos?'ขนาดโตกว่าเป้าหมาย (µm)':'อายุมีด (นาที)';
+ G.xl=xl;G.yl=yl;
+ return[
+ {m:1,title:'ภารกิจ 1 · ฮิสโทแกรม: หาช่วงข้อมูล',
+  sit:'ลุงชัยวัดเพลา Ø25.00 ± 0.05 mm มาแล้ว ต้องรู้ความกว้างช่วงก่อนวาดฮิสโทแกรม',
+  data:()=>'<div class="data">จำนวนข้อมูล <b>n = '+H.n+'</b> · ค่าต่ำสุด <b>'+H.mn.toFixed(3)+'</b> mm · ค่าสูงสุด <b>'+H.mx.toFixed(3)+'</b> mm</div>',
+  fields:[
+   {id:'R',lab:'พิสัย R (mm)',sub:'ทศนิยม 3 หลัก',ans:H.R,tol:0.0005,pts:7,cost:800,side:'ฮิสโทแกรมใช้พิสัยผิด ช่วงข้อมูลเพี้ยนทั้งกราฟ',hint:v=>near(v,H.mn+H.mx,0.01)?'พิสัยคือค่าสูงสุด <b>ลบ</b> ค่าต่ำสุด ไม่ใช่บวก':'R = ค่าสูงสุด − ค่าต่ำสุด'},
+   {id:'k',lab:'จำนวนช่วง k',sub:'k ≈ √n ปัดเป็นจำนวนเต็ม',ans:H.k,tol:0.01,pts:6,cost:600,side:'จำนวนช่วงผิด รูปทรงฮิสโทแกรมดูขรุขระหรือแบนเกินจริง',hint:v=>near(v,Math.sqrt(H.n),0.5)&&v!==H.k?'ปัดเป็นจำนวนเต็มที่ใกล้ที่สุด':near(v,H.n/2,1)?'ไม่ใช่ n ÷ 2 ใช้รากที่สองของ n':'k ≈ √n'},
+   {id:'h',lab:'ความกว้างช่วง h = R ÷ k (mm)',sub:'ทศนิยม 4 หลัก ยังไม่ต้องปัด',ans:H.h,tol:0.0006,pts:6,cost:600,side:'ความกว้างช่วงผิด ต้องวาดกราฟใหม่',hint:v=>near(v,H.R*H.k,0.01)?'h ได้จาก R <b>หาร</b> k ไม่ใช่คูณ':'h = R ÷ k ใช้ R และ k ที่หาได้ด้านบน'}],
+  choice:{q:'ปัด h เป็นค่าที่อ่านง่ายและไม่เล็กกว่าค่าที่คำนวณได้',opts:[[0.005,'0.005 mm'],[0.01,'0.01 mm'],[0.02,'0.02 mm'],[0.001,'0.001 mm']].map(([v,t])=>[t,v===H.nice?6:0,v===H.nice?0:700,v===H.nice?'ช่วงอ่านง่าย รูปทรงชัด':'ช่วง '+t+(v<H.h?' เล็กกว่าค่าที่คำนวณได้ กราฟขรุขระ':' กว้างเกินไป รูปทรงหาย')+' ต้องวาดใหม่'])}},
+ {m:2,title:'ภารกิจ 2 · สหสัมพันธ์ r: เติมผลรวม',
+  sit:'เจ๊แอนเก็บข้อมูล 5 คู่ ให้หาผลรวมก่อน (คำนวณ xy, x², y² ทีละแถวในกระดาษหรือเครื่องคิดเลข)',
+  data:()=>'<div class="data"><table><tr><th>คู่ที่</th><th>x</th><th>y</th></tr>'+C.x.map((v,i)=>'<tr><td>'+(i+1)+'</td><td>'+v+'</td><td>'+C.y[i]+'</td></tr>').join('')+'</table><p class="note">x = '+xl+' · y = '+yl+'</p></div>',
+  fields:[
+   {id:'Sx',lab:'Σx',ans:C.Sx,tol:0.5,pts:3,cost:300,hint:()=>'บวกค่า x ทั้ง 5 ค่า'},
+   {id:'Sy',lab:'Σy',ans:C.Sy,tol:0.5,pts:3,cost:300,hint:()=>'บวกค่า y ทั้ง 5 ค่า'},
+   {id:'Sxy',lab:'Σxy',sub:'คูณ x กับ y ทีละคู่ แล้วรวม',ans:C.Sxy,tol:0.5,pts:3,cost:400,hint:v=>near(v,C.Sx*C.Sy,0.5)?'นี่คือ Σx × Σy ต้องคูณ<b>ทีละคู่</b>ก่อนแล้วค่อยรวม':'คูณ x กับ y ของแต่ละคู่ แล้วรวมผลคูณ 5 ค่า'},
+   {id:'Sxx',lab:'Σx²',sub:'ยกกำลังสองทีละตัว แล้วรวม',ans:C.Sxx,tol:0.5,pts:3,cost:400,hint:v=>near(v,C.Sx*C.Sx,0.5)?'นี่คือ (Σx)² ต้องยกกำลัง<b>ทีละตัว</b>แล้วค่อยรวม':'ยกกำลังสอง x แต่ละค่า แล้วรวม'},
+   {id:'Syy',lab:'Σy²',sub:'ยกกำลังสองทีละตัว แล้วรวม',ans:C.Syy,tol:0.5,pts:3,cost:400,hint:v=>near(v,C.Sy*C.Sy,0.5)?'นี่คือ (Σy)² ต้องยกกำลัง<b>ทีละตัว</b>แล้วค่อยรวม':'ยกกำลังสอง y แต่ละค่า แล้วรวม'}]},
+ {m:2,title:'ภารกิจ 2 · สหสัมพันธ์ r: แทนค่าในสูตร',
+  sit:'n = 5 · ใช้ผลรวมจากหน้าก่อน',
+  data:()=>'<div class="data">n = 5 · Σx = <b>'+C.Sx+'</b> · Σy = <b>'+C.Sy+'</b> · Σxy = <b>'+C.Sxy+'</b> · Σx² = <b>'+C.Sxx+'</b> · Σy² = <b>'+C.Syy+'</b><p class="note">r = [nΣxy − (Σx)(Σy)] ÷ √{[nΣx² − (Σx)²][nΣy² − (Σy)²]}</p></div>',
+  fields:[
+   {id:'N',lab:'① ตัวเศษ nΣxy − (Σx)(Σy)',ans:C.N,tol:0.5,pts:4,cost:500,hint:v=>near(v,C.Sxy-C.Sx*C.Sy,0.5)?'อย่าลืมคูณ Σxy ด้วย n = 5':'5 × Σxy แล้วลบด้วย Σx × Σy'},
+   {id:'X',lab:'② ส่วนของ x: nΣx² − (Σx)²',ans:C.X,tol:0.5,pts:4,cost:500,hint:v=>near(v,5*C.Sxx-C.Sx,0.5)?'(Σx)² คือ Σx ยกกำลังสอง':near(v,C.Sxx-C.Sx*C.Sx/5,0.5)?'สูตรนี้ใช้ n × Σx² ไม่ใช่หารด้วย n':'5 × Σx² แล้วลบด้วย (Σx)²'},
+   {id:'Y',lab:'③ ส่วนของ y: nΣy² − (Σy)²',ans:C.Y,tol:0.5,pts:4,cost:500,hint:v=>near(v,5*C.Syy-C.Sy,0.5)?'(Σy)² คือ Σy ยกกำลังสอง':'5 × Σy² แล้วลบด้วย (Σy)²'},
+   {id:'r',lab:'④ r = ① ÷ √(② × ③)',sub:'ทศนิยม 3 หลัก',ans:C.r,tol:0.002,pts:7,cost:1500,side:'สรุปความแรงของความสัมพันธ์ผิด ลงทุนแก้ผิดปัจจัย',hint:v=>near(v,C.N/(C.X*C.Y),0.002)?'ลืมถอดรากที่สองของตัวส่วน':Math.abs(v)>1?'r ต้องอยู่ระหว่าง −1 ถึง +1 ตรวจตัวส่วนอีกครั้ง':near(v,-C.r,0.002)?'เครื่องหมายผิด ดูเครื่องหมายของตัวเศษ':'หาร ① ด้วยรากที่สองของ (② × ③)'}],
+  choice:{q:'ค่า r นี้บอกอะไร',opts:(()=>{const s=C.r>0?'บวก':'ลบ',strong=Math.abs(C.r)>=0.7;const L=[['สัมพันธ์เชิงบวก แรง',C.r>0&&strong],['สัมพันธ์เชิงบวก ปานกลางถึงอ่อน',C.r>0&&!strong],['สัมพันธ์เชิงลบ แรง',C.r<0&&strong],['สัมพันธ์เชิงลบ ปานกลางถึงอ่อน',C.r<0&&!strong]];return L.map(([t,ok])=>[t,ok?6:0,ok?0:1200,ok?'เครื่องหมายบอกทิศ ขนาด |r| บอกความแรง (|r| ≥ 0.7 ถือว่าแรงในเกมนี้)':'อ่านผิด เครื่องหมาย'+s+'บอกทิศทาง และ |r| = '+Math.abs(C.r).toFixed(3)+' บอกความแรง ทีมเลยไปแก้ผิดจุด'])})()}},
+ {m:3,title:'ภารกิจ 3 · แผนภูมิ X̄: คำนวณเส้นควบคุม',
+  sit:'สุ่มเพลาครั้งละ n ชิ้นทุกชั่วโมง ได้ค่ากลางรวมและพิสัยเฉลี่ยตามด้านล่าง',
+  data:()=>'<div class="data">ขนาดกลุ่ม <b>n = '+K.n+'</b> · '+XBB+' = <b>'+K.xbb.toFixed(4)+'</b> mm · '+RB+' = <b>'+K.Rb.toFixed(4)+'</b> mm<table style="margin-top:4px"><tr><th>n</th>'+Object.keys(A2T).map(n=>'<th>'+n+'</th>').join('')+'</tr><tr><td>A₂</td>'+Object.values(A2T).map(a=>'<td>'+a.toFixed(3)+'</td>').join('')+'</tr></table></div>',
+  fields:[
+   {id:'A2',lab:'A₂ ของ n = '+K.n,sub:'อ่านจากตาราง',ans:K.A2,tol:0.0005,pts:5,cost:500,hint:()=>'ดูคอลัมน์ n = '+K.n+' ในตาราง'},
+   {id:'A2R',lab:'A₂'+RB+' (mm)',sub:'ทศนิยม 4 หลัก',ans:K.A2R,tol:0.0002,pts:6,cost:600,hint:v=>near(v,K.A2+K.Rb,0.001)?'A₂ <b>คูณ</b> '+RB+' ไม่ใช่บวก':'A₂ × '+RB},
+   {id:'UCL',lab:'UCL = '+XBB+' + A₂'+RB+' (mm)',sub:'ทศนิยม 4 หลัก',ans:K.UCL,tol:0.0003,pts:7,cost:1500,side:'เส้นควบคุมบนผิด แผนภูมิเตือนผิดเวลา',hint:v=>near(v,K.xbb+K.Rb,0.0003)?'ต้องบวก A₂'+RB+' ไม่ใช่ '+RB+' เฉย ๆ':near(v,25.05,0.0002)?'UCL ไม่ใช่ USL เส้นควบคุมคำนวณจากข้อมูลกระบวนการ':XBB+' + A₂'+RB},
+   {id:'LCL',lab:'LCL = '+XBB+' − A₂'+RB+' (mm)',sub:'ทศนิยม 4 หลัก',ans:K.LCL,tol:0.0003,pts:7,cost:1500,side:'เส้นควบคุมล่างผิด แผนภูมิเตือนผิดเวลา',hint:v=>near(v,K.xbb-K.Rb,0.0003)?'ต้องลบ A₂'+RB+' ไม่ใช่ '+RB+' เฉย ๆ':near(v,24.95,0.0002)?'LCL ไม่ใช่ LSL':XBB+' − A₂'+RB}]},
+ {m:3,title:'ภารกิจ 3 · แผนภูมิ X̄: ตัดสินใจ',
+  sit:'นี่คือแผนภูมิจากเส้นที่คำนวณได้ จุดสีส้มคือกลุ่มล่าสุด X̄ = '+K.last.toFixed(4)+' mm',
+  data:()=>chart(),
+  fields:[],
+  choice:{q:'หัวหน้าไลน์จะทำอย่างไรกับกลุ่มล่าสุด',opts:K.out?[
+   ['หยุดหาสาเหตุผิดปกติตอนนี้ แม้ชิ้นงานยังอยู่ในพิกัด',10,0,'จุดเกิน UCL คือสัญญาณเตือนล่วงหน้า เจอเม็ดมีดเริ่มบิ่นก่อนมีของเสีย'],
+   ['ปล่อยเครื่องเดินต่อ เพราะยังไม่เกิน USL 25.05',0,4000,'สองชั่วโมงต่อมามีดบิ่น เพลาหลุดพิกัดทั้งล็อต'],
+   ['คัดทิ้งทั้งล็อต เพราะหลุดพิกัดแล้ว',2,2500,'ชิ้นงานยังอยู่ในพิกัด ทิ้งของดีไปฟรี ๆ แต่อย่างน้อยก็หยุดดู'],
+   ['ย้ายเส้น UCL ไปไว้ที่ USL จะได้ไม่เตือนบ่อย',0,3000,'แผนภูมิเงียบจนของเสียเกิดจริง เส้นควบคุมไม่ใช่เส้นพิกัด']]:[
+   ['ปล่อยเครื่องเดินต่อ จุดยังอยู่ระหว่าง LCL กับ UCL',10,0,'ความแปรผันธรรมชาติ ไม่ต้องไปแตะเครื่อง'],
+   ['หยุดเครื่องหาสาเหตุ เพราะจุดไม่ตรงเส้นกลาง',0,2500,'หยุดเครื่องฟรีครึ่งวัน หาสาเหตุไม่เจอเพราะไม่มีสาเหตุผิดปกติ'],
+   ['ปรับค่าชดเชยเครื่องให้จุดกลับมาที่เส้นกลาง',1,2000,'ปรับตามทุกจุด (tampering) กระบวนการแกว่งกว่าเดิม'],
+   ['คัดทิ้งกลุ่มนี้ทั้งกลุ่มเพื่อความชัวร์',0,2000,'ทิ้งของดีไปฟรี ๆ']]}}];
+}
+function chart(){
+ const K=G.K,W=340,H=200,l=44,r=44,tp=10,bp=22,pw=W-l-r,ph=H-tp-bp,lo=Math.min(24.95,K.LCL)-0.003,hi=25.053,X=i=>l+pw*(i+0.5)/10,Y=v=>tp+ph*(1-(v-lo)/(hi-lo));
+ const s=['<div class="data"><svg viewBox="0 0 '+W+' '+H+'" style="width:100%" role="img" aria-label="แผนภูมิ X̄ 10 กลุ่ม พร้อมเส้นควบคุมและพิกัด">'];
+ [[K.UCL,'UCL','#A8323A','5 3'],[K.xbb,'CL','#1B7A6C',''],[K.LCL,'LCL','#A8323A','5 3'],[25.05,'USL','#B85A14','1 3'],[24.95,'LSL','#B85A14','1 3']].forEach(([v,t,c,d])=>s.push('<line x1="'+l+'" y1="'+Y(v)+'" x2="'+(l+pw)+'" y2="'+Y(v)+'" stroke="'+c+'" stroke-width="1.6"'+(d?' stroke-dasharray="'+d+'"':'')+'/><text x="'+(l+pw+3)+'" y="'+(Y(v)+3.5)+'" font-size="10" fill="'+c+'">'+t+'</text><text x="'+(l-3)+'" y="'+(Y(v)+3.5)+'" font-size="9" text-anchor="end" fill="currentColor">'+v.toFixed(4)+'</text>'));
+ s.push('<polyline fill="none" stroke="currentColor" stroke-width="1.4" points="'+K.pts.map((v,i)=>X(i)+','+Y(v)).join(' ')+'"/>');
+ K.pts.forEach((v,i)=>s.push('<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="'+(i===9?6:3.4)+'" fill="'+(i===9?'#B85A14':'currentColor')+'"/>'));
+ [1,5,10].forEach(i=>s.push('<text x="'+X(i-1)+'" y="'+(H-6)+'" font-size="10" text-anchor="middle" fill="currentColor">'+i+'</text>'));
+ return s.join('')+'</svg></div>';
+}
+
+/* ---------- เกม ---------- */
+let G;
+function newGame(){
+ G={H:makeHist(),C:makeCorr(),K:makeCtrl(),i:0,budget:BUDGET,score:0,over:false,log:[0,0,0],max:[25,40,35]};
+ G.S=buildScreens();startScreen();
+ say(['เสี่ยใหญ่','ไลน์กลึงรอตัวเลขจากห้องคำนวณอยู่ เครื่องคิดเลขพร้อมไหม ตอบผิดทีเครื่องหยุดรอทีนะ!']);
+}
+function startScreen(){const s=G.S[G.i];G.st={tries:{},done:{},vals:{},pick:null,choiceDone:false};render()}
+function say(s){$('say').innerHTML='<b>'+s[0]+':</b><span>'+s[1]+'</span>'}
+function render(){
+ const s=G.S[Math.min(G.i,G.S.length-1)],st=G.st;
+ $('pn').textContent='หน้า '+(G.i+1)+'/'+G.S.length;$('sB').textContent=fm(G.budget);$('sM').textContent=s.m+'/3';$('sS').textContent=Math.round(G.score);
+ if(G.over){$('board').innerHTML='<h2>จบกะแล้ว</h2><p class="sit">กดปุ่มด้านล่างเพื่อเริ่มใหม่ ตัวเลขทุกภารกิจจะสุ่มใหม่</p>';$('go').textContent='เริ่มกะใหม่';$('go').disabled=false;return}
+ let h='<h2>'+s.title.replace('X̄','<span class="ol">X</span>')+'</h2><p class="sit">'+s.sit+'</p>'+s.data();
+ s.fields.forEach(f=>{const d=st.done[f.id],t=st.tries[f.id]||0,v=st.vals[f.id];
+  h+='<div class="f"><label for="in_'+f.id+'">'+f.lab+(f.sub?'<small>'+f.sub+'</small>':'')+'</label><input id="in_'+f.id+'" inputmode="decimal" autocomplete="off" '+(d?'disabled class="'+(d==='ok'?'ok':'no')+'"':t?'class="no"':'')+' value="'+(v!==undefined?v:'')+'">'
+  +(d==='ok'?'<div class="h ok">✓ ถูกต้อง</div>':d==='rev'?'<div class="h no">เฉลย: '+fmtAns(f)+'</div>':t?'<div class="h no">✗ ยังไม่ถูก (ตอบผิด '+t+'/3) · '+f.hint(+st.vals[f.id])+'</div>':'')+'</div>'});
+ const fieldsDone=s.fields.every(f=>st.done[f.id]);
+ if(s.choice&&fieldsDone){h+='<p class="sit" style="margin-top:8px;color:var(--ink)"><b>'+s.choice.q+'</b></p><div class="opts">'+(st.ord||(st.ord=shuf(s.choice.opts.map((_,j)=>j)))).map(j=>'<button class="o" data-c="'+j+'" aria-pressed="'+(st.pick===j)+'">'+s.choice.opts[j][0]+'</button>').join('')+'</div>'}
+ $('board').innerHTML=h;
+ $('go').textContent=fieldsDone?(s.choice?'ยืนยันคำตอบ':'ไปต่อ'):'ตรวจคำตอบ';
+ $('go').disabled=fieldsDone&&s.choice&&st.pick===null;
+}
+function fmtAns(f){const a=f.ans;return Number.isInteger(a)?String(a):Math.abs(a)<0.1?a.toFixed(4):a.toFixed(f.tol<0.001?4:3)}
+$('board').addEventListener('input',e=>{if(e.target.id&&e.target.id.startsWith('in_'))G.st.vals[e.target.id.slice(3)]=e.target.value});
+$('board').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.c===undefined)return;G.st.pick=+b.dataset.c;const sc=$('board').scrollTop;render();$('board').scrollTop=sc};
+$('go').onclick=()=>{
+ if(G.over){newGame();return}
+ const s=G.S[G.i],st=G.st,fieldsDone=s.fields.every(f=>st.done[f.id]);
+ if(!fieldsDone){check(s,st);return}
+ if(s.choice){choose(s,st);return}
+ nextScreen();
+};
+function check(s,st){
+ let anyWrong=false,anyOk=false,side=[];
+ s.fields.forEach(f=>{if(st.done[f.id])return;const raw=(st.vals[f.id]||'').replace(',','.').trim();if(raw==='')return;const v=parseFloat(raw);
+  if(isFinite(v)&&near(v,f.ans,f.tol)){st.done[f.id]='ok';const pts=(st.tries[f.id]||0)===0?f.pts:(st.tries[f.id]===1?f.pts*0.6:f.pts*0.3);G.score+=pts;G.log[s.m-1]+=pts;anyOk=true}
+  else{st.tries[f.id]=(st.tries[f.id]||0)+1;G.budget-=MISS;anyWrong=true;
+   if(st.tries[f.id]>=3){st.done[f.id]='rev';G.budget-=f.cost;side.push(f.lab.replace(/<[^>]+>/g,'')+': '+(f.side||'ต้องให้หัวหน้าคำนวณให้ เครื่องรอนาน')+' (−'+fm(f.cost)+' บาท)')}}});
+ if(anyWrong)say(rnd(Q_NO));else if(anyOk)say(rnd(Q_OK));else say(['เจ๊แอน','กรอกตัวเลขก่อนค่ะ แล้วค่อยกดตรวจ']);
+ if(side.length){$('dBody').innerHTML='<p class="who">ผลข้างเคียง</p><h2>ตอบผิดครบ 3 ครั้ง</h2>'+side.map(x=>'<div class="res no">'+x+'</div>').join('')+'<p class="note">เฉลยแสดงใต้ช่องแล้ว ใช้ค่าที่เฉลยคำนวณต่อได้ · งบเหลือ '+fm(G.budget)+' บาท</p><button class="bb" id="sOk">รับทราบ</button>';$('ovD').hidden=false;$('sOk').onclick=()=>{$('ovD').hidden=true;if(G.budget<0)finale(true)}}
+ else if(G.budget<0){finale(true);return}
+ render();
+}
+function choose(s,st){
+ const o=s.choice.opts[st.pick];G.score+=o[1];G.log[s.m-1]+=o[1];G.budget-=o[2];
+ const best=s.choice.opts.reduce((a,x,j)=>x[1]>s.choice.opts[a][1]?j:a,0);
+ say(o[1]>=6?rnd(Q_OK):rnd(Q_NO));
+ const broke=G.budget<0;
+ $('dBody').innerHTML='<p class="who">'+s.title.replace('X̄','<span class="ol">X</span>')+'</p><h2>'+(o[1]>=6?'ถูกต้อง!':'ยังไม่ใช่')+' +'+o[1]+' คะแนน</h2><div class="res '+(o[1]>=6?'ok':o[1]>0?'mid':'no')+'"><b>'+o[0]+'</b><br>'+o[3]+(o[2]?'<br><b>ผลข้างเคียง −'+fm(o[2])+' บาท</b>':'')+(o[1]<6?'<br><span class="note">คำตอบที่ดีที่สุด: '+s.choice.opts[best][0]+'</span>':'')+'</div><p class="note">งบเหลือ '+fm(G.budget)+' บาท</p><button class="bb" id="cN">'+(broke?'งบหมดแล้ว...':G.i>=G.S.length-1?'ดูผลงานทั้งกะ':'ไปต่อ')+'</button>';
+ $('ovD').hidden=false;$('cN').onclick=()=>{$('ovD').hidden=true;if(broke){finale(true);return}nextScreen()};
+}
+function nextScreen(){G.i++;if(G.i>=G.S.length){finale(false);return}startScreen();$('board').scrollTop=0}
+function finale(broke){
+ G.over=true;const tot=broke?0:Math.round(Math.min(100,G.score));
+ const gr=broke?'เจ๊ง':tot>=80?'A':tot>=65?'B':tot>=50?'C':tot>=35?'D':'F';
+ const title=broke?'งบหมด โรงงานเจ๊ง':{A:'นักคำนวณมือทอง',B:'นักคำนวณฝีมือดี',C:'กดเครื่องคิดเลขเป็น',D:'ตัวเลขยังสั่น',F:'เครื่องคิดเลขพัง'}[gr];
+ try{if(window.QCLOG)QCLOG.report({score:tot,grade:gr,detail:'ฮิสโท '+Math.round(G.log[0])+' · r '+Math.round(G.log[1])+' · X̄ '+Math.round(G.log[2])})}catch(_e){}
+ const names=['ฮิสโทแกรม (R, k, h)','สหสัมพันธ์ r','เส้นควบคุม X̄'];
+ $('dBody').innerHTML='<p class="who">สรุปผลงานทั้งกะ</p><h2><span class="grade">'+gr+'</span>'+title+'</h2><div class="big">'+tot+' / 100 คะแนน</div>'
+  +(broke?'<p class="note">งบห้องคำนวณติดลบ ตอบผิดซ้ำทำให้เครื่องหยุดรอและเกิดผลเสียต่อเนื่อง</p>':'<p class="note">งบเหลือ '+fm(G.budget)+' บาท · ตอบถูกครั้งแรกได้เต็ม ครั้งที่สอง 60% ครั้งที่สาม 30%</p>')
+  +'<table><tr><th>ภารกิจ</th><th class="n">คะแนน</th></tr>'+names.map((n,i)=>'<tr><td>'+n+'</td><td class="n">'+Math.round(G.log[i])+'/'+G.max[i]+'</td></tr>').join('')+'</table>'
+  +'<h3>สูตรที่ใช้วันนี้</h3><ul><li>R = ค่าสูงสุด − ค่าต่ำสุด · k ≈ √n · h = R ÷ k แล้วปัดเป็นค่าอ่านง่าย</li><li>r = [nΣxy − (Σx)(Σy)] ÷ √{[nΣx² − (Σx)²][nΣy² − (Σy)²]} · Σx² ≠ (Σx)²</li><li>UCL/LCL = x̿ ± A₂R̄ · เส้นควบคุมไม่ใช่เส้นพิกัด</li></ul>'
+  +'<button class="bb" id="fN">เริ่มกะใหม่ (ตัวเลขชุดใหม่)</button>';
+ $('ovD').hidden=false;$('dBody').scrollTop=0;$('fN').onclick=()=>{$('ovD').hidden=true;newGame()};
+ say(['เสี่ยใหญ่',broke?'โรงงานเจ๊งเพราะเครื่องคิดเลขแท้ ๆ!':gr==='A'||gr==='B'?'ห้องคำนวณนี้ขอขึ้นเงินเดือนได้เลย':'พรุ่งนี้มาซ้อมกดเครื่องคิดเลขแต่เช้านะ']);
+ render();
+}
+$('help').onclick=()=>{$('hBody').innerHTML='<h2>สูตรที่ใช้</h2><h3>ภารกิจ 1 ฮิสโทแกรม</h3><p>พิสัย R = ค่าสูงสุด − ค่าต่ำสุด · จำนวนช่วง k ≈ √n (ปัดเป็นจำนวนเต็ม) · ความกว้างช่วง h = R ÷ k แล้วปัดขึ้นเป็นค่าอ่านง่าย</p><h3>ภารกิจ 2 สหสัมพันธ์ r</h3><p>r = [nΣxy − (Σx)(Σy)] ÷ √{[nΣx² − (Σx)²][nΣy² − (Σy)²]}</p><p class="note">Σx² คือยกกำลังทีละตัวแล้วรวม · (Σx)² คือรวมก่อนแล้วยกกำลัง · r อยู่ระหว่าง −1 ถึง +1 · เครื่องหมายบอกทิศ ขนาดบอกความแรง</p><h3>ภารกิจ 3 แผนภูมิ X̄</h3><p>UCL = x̿ + A₂R̄ · CL = x̿ · LCL = x̿ − A₂R̄ (A₂ ดูจากตามขนาดกลุ่ม n)</p><p class="note">จุดเกินเส้นควบคุม = สาเหตุผิดปกติ ต้องหาสาเหตุแม้ยังอยู่ในพิกัด · จุดอยู่ในเส้น = ความแปรผันธรรมชาติ อย่าปรับเครื่องตามทุกจุด</p><h3>สัญลักษณ์บนจอ</h3><ul><li>ช่องเขียว = ถูก · ช่องแดง = ยังไม่ถูก ดูคำใบ้ใต้ช่อง</li><li>ตอบผิดแต่ละครั้ง −300 บาท ผิดครบ 3 ครั้งจะเฉลยและมีผลข้างเคียงเพิ่ม</li><li>งบเริ่ม 15,000 บาท ติดลบ = โรงงานเจ๊ง · ภาพแผนภูมิ: เส้นแดงประ = เส้นควบคุม · เส้นส้มจุด = พิกัด · จุดส้ม = กลุ่มล่าสุด</li></ul><button class="bb" id="hOk">กลับไปคำนวณ</button>';$('ovH').hidden=false;$('hOk').onclick=()=>{$('ovH').hidden=true}};
+$('iBody').innerHTML='<p class="who">บทที่ 4 · การคำนวณ ฮิสโทแกรม สหสัมพันธ์ แผนภูมิควบคุม</p><h2>ห้องคำนวณโรงกลึง</h2><p>คุณประจำห้องคำนวณข้างไลน์กลึงเพลา Ø25.00 ± 0.05 mm ลูกทีมรอตัวเลขจากคุณเพื่อวาดกราฟและตั้งเครื่อง</p><ul><li><b>เตรียมเครื่องคิดเลขและกระดาษ</b> คำนวณเองแล้วพิมพ์ตัวเลขลงช่อง</li><li>3 ภารกิจ: ฮิสโทแกรม (R k h) · สหสัมพันธ์ r · เส้นควบคุม UCL LCL ตัวเลขสุ่มใหม่ทุกครั้ง</li><li>ตอบผิดได้ 3 ครั้งต่อช่อง ครั้งละ −300 บาท พร้อมคำใบ้ ผิดครบ 3 ครั้งจะเฉลยและมีผลข้างเคียง</li><li>งบ 15,000 บาท ถ้าติดลบ โรงงานเจ๊ง</li></ul><p class="note">ข้อมูลและตัวละครสมมุติเพื่อการเรียน · กด ? ดูสูตรได้ตลอด</p><button class="bb" id="iGo">เข้ากะ</button>';
+$('iGo').onclick=()=>{$('ovI').hidden=true;newGame()};
+window.__G=()=>G;
+}
+</script>
+</body>
+</html>
