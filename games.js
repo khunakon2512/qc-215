@@ -17,7 +17,7 @@ window.QC_GAMES = [
   {id:"qc7-detective",      ch:3,  name:"นักสืบโรงกลึง: คดีของเสียพุ่ง",        note:"เครื่องมือ QC 7 อย่าง", scored:true},
   {id:"my-check-sheet",     ch:3,  name:"ใบตรวจสอบของฉัน",                    note:"ใบตรวจสอบ พาเรโต แบ่งชั้น", scored:true},
   {id:"stats-for-machinists",ch:4, name:"สถิติฉบับช่างกลึง",                   note:"สื่ออธิบาย", scored:false},
-  {id:"graph-clinic",       ch:4,  name:"คลินิกหมอกราฟ",                      note:"เลือกและอ่านกราฟ", scored:true},
+  {id:"graph-clinic",       ch:4,  name:"นักวิเคราะห์กราฟคุณภาพ",                note:"เลือกและอ่านกราฟ", scored:true},
   {id:"basic-stats",        ch:5,  name:"สถิติง่ายนิดเดียว",                   note:"สื่อปูพื้น", scored:false},
   {id:"defect-oracle",      ch:5,  name:"หมอดูของเสีย",                       note:"ปกติ ทวินาม ปัวสอง", scored:true},
   {id:"false-alarm",        ch:6,  name:"ยามเฝ้าแผนภูมิ",                      note:"α β ARL", scored:true},
