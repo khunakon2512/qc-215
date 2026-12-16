@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>หัวหน้ากลุ่มคิวซี</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600&family=Sarabun:wght@400;600&display=swap">
+<script src="../config.js"></script><script src="../games.js"></script><script src="../qc-log.js"></script>
+<style>
+/* VOICE: กลุ่มคิวซีในโรงกลึง ลูกทีมกวน ๆ เสี่ยใจร้อน หัวหน้ากลุ่มต้องพาทีมเดินครบ 7 ขั้น
+   IDEA: QC Story 7 ขั้นกับวงจร PDCA และเครื่องมือของแต่ละขั้น (ตารางที่ 4.4)
+   COLOUR and TYPE: กรมท่ากับส้มอิฐ พื้นครีม · Kanit หัวข้อ Sarabun เนื้อความ
+   LAYOUT: จอเดียว สถานะบน แถบ 7 ขั้น คำพูดตัวละคร การ์ดขั้นตอนกลาง ปุ่มยืนยันล่าง */
+:root{color-scheme:light dark;
+--bg:light-dark(#F6F4EE,#0F1A2B);--card:light-dark(#FFFFFF,#18263C);--ink:light-dark(#14263F,#EEF1F5);
+--soft:light-dark(#4A5A70,#AFC0D4);--line:light-dark(#DCD6C6,#2C3D57);--acc:light-dark(#B85A14,#F0A472);
+--navy:light-dark(#14263F,#2F5D8A);--ok:light-dark(#1B7A6C,#5FC2AE);--bad:light-dark(#A8323A,#F2818A);
+--bub:light-dark(#FFF4E6,#2E2416);--hi:light-dark(#FDEBD8,#3A2A18);
+--P:light-dark(#2F5D8A,#5E8FC0);--D:light-dark(#5E93C2,#8DB3D6);--C:light-dark(#C85A17,#F0A472);--A:light-dark(#7E3410,#D9895A)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 'Sarabun',Tahoma,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:'Kanit',Tahoma,sans-serif;font-weight:500;margin:0}
+.app{height:100dvh;max-width:560px;margin:0 auto;display:flex;flex-direction:column;padding:8px 12px 6px;gap:6px}
+header{display:flex;align-items:center;gap:6px}
+header h1{font-size:18px;line-height:1.2;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{font:500 13px 'Kanit',sans-serif;padding:3px 10px;border-radius:999px;background:var(--navy);color:#F6F4EE;white-space:nowrap}
+.ib{width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 17px 'Kanit',sans-serif;cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 7px;font-size:11px;color:var(--soft);line-height:1.15}
+.stats b{display:block;font:500 15px 'Kanit',sans-serif;color:var(--ink);white-space:nowrap;margin-top:2px}
+.stats .c b{color:var(--acc)}
+.rib{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.rib div{border-radius:8px;padding:2px 0 3px;text-align:center;font:500 12px/1.15 'Kanit',sans-serif;color:#FFF;opacity:.45;border:2px solid transparent}
+.rib div small{display:block;font:11px 'Sarabun',sans-serif}
+.rib .P{background:var(--P)}.rib .D{background:var(--D)}.rib .C{background:var(--C)}.rib .A{background:var(--A)}
+.rib .now{opacity:1;border-color:var(--ink)}.rib .ok,.rib .no,.rib .sk{opacity:1}
+.rib .no{background:var(--bad)}.rib .sk{background:var(--soft)}
+.say{display:flex;gap:7px;background:var(--bub);border:2px solid var(--acc);border-radius:14px;padding:6px 10px;font-size:14.5px;line-height:1.35;min-height:50px;align-items:flex-start}
+.say b{flex:none;font-family:'Kanit',sans-serif;font-weight:500;color:var(--acc);max-width:38%}
+.board{flex:1;min-height:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 10px;overflow:auto}
+.board h2{font-size:17px;line-height:1.25}
+.ph{display:inline-block;font:500 12px 'Kanit',sans-serif;color:#FFF;border-radius:999px;padding:1px 9px;margin-left:4px;vertical-align:2px}
+.ph.P{background:var(--P)}.ph.D{background:var(--D)}.ph.C{background:var(--C)}.ph.A{background:var(--A)}
+.sit{font-size:14px;color:var(--soft);margin:3px 0 6px}
+.lab{font:500 13.5px 'Kanit',sans-serif;margin:8px 0 4px}
+.opts{display:grid;gap:5px}
+.o{text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:7px 10px;cursor:pointer;font:14px/1.3 'Sarabun',sans-serif;min-height:44px}
+.o .note{display:block;font-size:12.5px;color:var(--soft)}
+.o[aria-pressed=true]{border:2px solid var(--acc);background:var(--hi)}
+.tools{display:flex;flex-wrap:wrap;gap:5px}
+.t{height:34px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:13.5px 'Sarabun',sans-serif;cursor:pointer;white-space:nowrap}
+.t[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:light-dark(#FFFFFF,#14263F)}
+button.b{height:50px;border-radius:14px;border:0;font:500 16.5px/1.15 'Kanit',sans-serif;cursor:pointer;background:var(--acc);color:light-dark(#FFFFFF,#14263F);width:100%}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.credit{margin:0;text-align:center;font-size:12px;color:var(--soft);line-height:1.2}
+.ov{position:fixed;inset:0;background:rgba(10,18,30,.55);display:flex;align-items:center;justify-content:center;padding:10px;z-index:5}
+.ov[hidden]{display:none}
+.dlg{background:var(--bg);color:var(--ink);border-radius:18px;max-width:520px;width:100%;max-height:95dvh;overflow:auto;padding:14px 13px}
+.dlg h2{font-size:clamp(17px,5vw,20px);line-height:1.25;margin-bottom:5px}
+.dlg h3{font-size:14.5px;margin:10px 0 4px}
+.dlg p,.dlg li{font-size:14.5px;margin:5px 0}
+.dlg ul{padding-left:20px;margin:6px 0}
+.who{font:500 14px 'Kanit',sans-serif;color:var(--acc)}
+.res{border-left:4px solid var(--soft);padding:6px 10px;margin:6px 0;font-size:14px;background:var(--card);border-radius:0 10px 10px 0}
+.res.ok{border-color:var(--ok)}.res.no{border-color:var(--bad)}.res.mid{border-color:var(--acc)}
+.note{font-size:12.5px;color:var(--soft);line-height:1.3}
+.dlg .bb{width:100%;height:50px;border-radius:14px;border:0;background:var(--acc);color:light-dark(#FFFFFF,#14263F);font:500 17px 'Kanit',sans-serif;margin-top:10px;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:4px 3px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font:500 12.5px 'Kanit',sans-serif;color:var(--soft)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.grade{display:inline-block;font:600 28px/1 'Kanit',sans-serif;padding:6px 14px;border-radius:12px;background:var(--navy);color:#F6F4EE;margin-right:8px;vertical-align:middle}
+.big{font:600 clamp(22px,6.5vw,28px)/1.15 'Kanit',sans-serif;color:var(--acc)}
+@media (max-height:700px){.say{min-height:44px;font-size:13.5px}button.b{height:46px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><h1>หัวหน้ากลุ่มคิวซี</h1><span class="chip" id="pn">ขั้น 1/7</span><button class="ib" id="help" aria-label="คู่มือหัวหน้ากลุ่ม">?</button></header>
+<div class="stats">
+<div class="c">งบกลุ่ม<b id="sB"></b></div><div>สัปดาห์ที่<b id="sW"></b></div><div>ของเสีย/สัปดาห์<b id="sD"></b></div><div>คะแนน<b id="sS"></b></div>
+</div>
+<div class="rib" id="rib"></div>
+<div class="say" id="say"></div>
+<div class="board" id="board"></div>
+<button class="b" id="go" disabled>ยืนยันขั้นนี้</button>
+<p class="credit">จัดทำโดย หลักสูตรครุศาสตร์เครื่องกล มทร.ธัญบุรี</p>
+</div>
+<div class="ov" id="ovI"><div class="dlg" id="iBody"></div></div>
+<div class="ov" id="ovD" hidden><div class="dlg" id="dBody"></div></div>
+<div class="ov" id="ovH" hidden><div class="dlg" id="hBody"></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fm=v=>Math.round(v).toLocaleString('th-TH');
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const BUDGET=30000,WEEKS=16;
+
+const STEPS=[
+ {n:'เลือกหัวข้อปัญหา',ph:'P',tools:['ใบตรวจสอบ','พาเรโต'],need:2},
+ {n:'สภาพปัจจุบันและเป้าหมาย',ph:'P',tools:['การแบ่งชั้น','ฮิสโทแกรม'],need:2},
+ {n:'วิเคราะห์สาเหตุราก',ph:'P',tools:['ผังก้างปลา','แผนภาพการกระจาย'],need:2},
+ {n:'หามาตรการแก้ไข',ph:'P',tools:['การระดมสมอง','Poka-Yoke'],need:2},
+ {n:'นำมาตรการไปปฏิบัติ',ph:'D',tools:['แผนงาน'],need:1},
+ {n:'ตรวจสอบผล',ph:'C',tools:['แผนภูมิควบคุม','พาเรโต'],need:2},
+ {n:'ทำเป็นมาตรฐาน',ph:'A',tools:['มาตรฐานงาน'],need:1}];
+const TOOLS=['ใบตรวจสอบ','พาเรโต','การแบ่งชั้น','ฮิสโทแกรม','ผังก้างปลา','แผนภาพการกระจาย','การระดมสมอง','Poka-Yoke','แผนงาน','แผนภูมิควบคุม','มาตรฐานงาน'];
+const PHN={P:'Plan',D:'Do',C:'Check',A:'Act'};
+
+/* ตัวเลือก: [ข้อความ, คะแนน(0–6), ค่าใช้จ่าย(บาท), สัปดาห์, ผลที่เกิด, ชนิด] ชนิด: ok · bad · skip · back(ปัญหากลับมา) */
+const WRONG_TOPIC=(x,y)=>[
+ [x,1,0,2,'ไม่ใช่ปัญหาในงานของกลุ่มเรา แผนกนั้นตอบว่า "แก้งานของตัวเองก่อนไหม" เสียไป 2 สัปดาห์กว่าจะกลับมาเลือกใหม่','bad'],
+ ['แก้ทุกปัญหาในพาเรโตพร้อมกันทั้ง 6 เรื่อง',1,2000,3,'ทีมแบ่งแรงจนไม่มีเรื่องไหนคืบ เสียค่าล่วงเวลาและเวลาไป 3 สัปดาห์','bad'],
+ [y,0,0,1,'ลูกทีมชอบมาก แต่ไม่เกี่ยวกับคุณภาพเพลาเลย','bad']];
+const NOW_WRONG=[
+ ['ตั้งเป้าของเสียเป็นศูนย์ตั้งแต่พรุ่งนี้',1,0,1,'เป้าที่ทำไม่ได้ทำให้ทีมท้อ และยังไม่รู้เลยว่าสภาพตอนนี้เป็นอย่างไร','bad'],
+ ['ตั้งเป้าว่า "จะพยายามทำให้ดีขึ้น"',1,0,1,'ไม่มีตัวเลขและกรอบเวลา ตอนจบจะวัดไม่ได้ว่าสำเร็จหรือไม่','bad'],
+ ['ข้ามไปหามาตรการเลย เสี่ยรีบ',0,0,0,'กลุ่มข้ามขั้น 2 และ 3 ไปเลือกมาตรการโดยยังไม่รู้สภาพปัญหาและสาเหตุ','skip']];
+const DO=[
+ ['ทำแผนงานว่าใครทำอะไร เมื่อไร ทดลองที่เครื่องเดียวก่อน และบันทึกผลทุกวัน',6,500,2,'ทดลองเล็กก่อน มีบันทึกครบ พร้อมให้ตรวจผล','ok'],
+ ['ประกาศใช้ทั้งโรงงานพรุ่งนี้ ไม่ต้องบันทึก',2,0,1,'บางกะทำ บางกะไม่ทำ และไม่มีบันทึกให้ตรวจผล ผลที่ได้ลดลง','bad'],
+ ['รอให้ผู้จัดการสั่งการก่อนค่อยทำ',1,0,3,'กลุ่มคิวซีลงมือได้เองในงานของตน การรอทำให้เสียไป 3 สัปดาห์','bad'],
+ ['ให้หัวหน้ากลุ่มทำคนเดียว ลูกทีมทำงานปกติ',2,0,2,'หัวหน้ากลุ่มทำไม่ทัน ลูกทีมไม่มีส่วนร่วม ทำได้ไม่ครบทุกกะ','bad']];
+const CHECK_WRONG=[
+ ['ถามลุงชัยว่ารู้สึกดีขึ้นไหม',1,0,1,'ลุงชัยบอกว่า "รู้สึกดีครับ" แต่ไม่มีตัวเลขยืนยันกับเสี่ย','bad'],
+ ['ดูผลแค่วันแรกที่ใช้มาตรการ',2,0,1,'วันแรกดีมาก แต่บอกไม่ได้ว่าดีจริงหรือบังเอิญ','bad'],
+ ['ไม่ต้องตรวจ เชื่อว่าได้ผลแน่',0,0,0,'ไม่มีใครรู้ว่าได้ผลหรือไม่ เสี่ยไม่อนุมัติให้ขยายผล','bad']];
+const ACT=[
+ ['เขียนมาตรฐานงานใหม่ อบรมทุกกะ ติดไว้ที่เครื่อง แล้วเลือกปัญหาถัดไปในพาเรโต',6,500,1,'ทุกกะทำเหมือนกัน คนใหม่ก็ทำตามได้ และกลุ่มเริ่มรอบไคเซ็นถัดไป','ok'],
+ ['ไม่ต้องเขียน ทุกคนจำได้แล้ว',1,0,0,'สามเดือนต่อมามีช่างใหม่เข้า ไม่มีใครบอก ปัญหากลับมาเกือบเท่าเดิม','back'],
+ ['จัดเลี้ยงฉลองแล้วยุบกลุ่ม',1,1500,0,'อร่อยมาก แต่ไม่มีมาตรฐาน ปัญหากลับมาในไม่กี่เดือน','back'],
+ ['ส่งรายงานให้เสี่ยแล้วจบ',2,0,0,'เสี่ยอ่านแล้วเก็บเข้าตู้ หน้างานไม่ได้เปลี่ยนวิธีทำงาน ปัญหากลับมา','back']];
+
+const PROBS={
+oversize:{name:'เพลาขนาดโตเกิน',base:46,best:6,unit:20,
+ intro:'ของเสีย "ขนาดเพลาโตเกิน" ในไลน์กลึง Ø25.00 ± 0.05 mm เดือนนี้ 46 ชิ้นต่อสัปดาห์ เสี่ยบ่นทุกเช้า',
+ s:[[['ขนาดเพลาโตเกิน งานที่กลุ่มเรากลึงเอง พาเรโตอันดับ 1 (46%)',6,0,1,'ปัญหาของกลุ่มเราเอง วัดได้ และใหญ่ที่สุดในพาเรโต','ok']].concat(WRONG_TOPIC('ฝ่ายจัดซื้อส่งเหล็กช้า ทำให้งานเร่ง','แอร์ห้องพักช่างไม่เย็น')),
+  [['แบ่งชั้นข้อมูลตามเครื่อง ทำฮิสโทแกรม พบเครื่อง M2 ค่าเฉลี่ยเลื่อนชิดขอบบน ตั้งเป้าลดจาก 46 เหลือไม่เกิน 10 ชิ้นต่อสัปดาห์ภายใน 3 เดือน',6,500,2,'รู้แล้วว่าปัญหาอยู่ที่ M2 และมีเป้าเป็นตัวเลขพร้อมกรอบเวลา','ok']].concat(NOW_WRONG),
+  [['ทำผังก้างปลาและถามทำไมซ้ำ แล้วพล็อตแผนภาพการกระจาย จำนวนชิ้นหลังเปลี่ยนมีดกับขนาดเพลา พบขนาดโตตามจำนวนชิ้น สาเหตุรากคือไม่มีรอบเปลี่ยนมีด',6,1000,3,'สาเหตุรากมีข้อมูลยืนยัน ไม่ใช่การเดา','ok'],
+   ['ให้สมาชิกโหวตว่าน่าจะเป็นความผิดของช่างกะดึก',0,0,1,'น้องบิวกะดึกน้อยใจ ทีมทะเลาะกัน และยังไม่มีข้อมูลยืนยันอะไรเลย','bad'],
+   ['เชื่อหัวหน้ากะว่าเป็นเพราะเหล็กล็อตใหม่',1,0,1,'ไม่มีข้อมูลยืนยัน ภายหลังพบว่าเหล็กทุกล็อตก็โตเหมือนกัน','bad'],
+   ['ข้ามไปหามาตรการเลย ระดมสมองตอนนี้',0,0,0,'กลุ่มข้ามการวิเคราะห์สาเหตุ ไปเลือกมาตรการด้วยการเดา','skip']],
+  [['ระดมสมองแล้วเลือก: กำหนดรอบเปลี่ยนมีดทุก 300 ชิ้น ใช้ตัวนับชิ้นที่ส่งเสียงเตือนเมื่อครบ (Poka-Yoke จำนวนคงที่)',6,3000,2,'มาตรการตรงสาเหตุราก และกันลืมด้วยตัวนับชิ้น','ok'],
+   ['ตรวจ 100% แล้วคัดเพลาที่โตเกินออก',2,6000,1,'จับของเสียได้ แต่ไม่ได้แก้ต้นเหตุ ค่าตรวจแพงทุกเดือน','bad'],
+   ['ซื้อเครื่องกลึง CNC ใหม่ทั้งไลน์',1,25000,4,'เงินหายเกือบหมด เครื่องใหม่ก็ยังต้องเปลี่ยนมีดอยู่ดี','bad'],
+   ['ติดป้าย "ระวังขนาดโต!" ที่เครื่อง',1,200,1,'ดีขึ้นสองวัน แล้วทุกคนก็ชินกับป้าย','bad']],
+  DO,
+  [['เก็บข้อมูลต่อ 4 สัปดาห์ ทำพาเรโตก่อนและหลัง และดูแผนภูมิควบคุมของ M2 ว่าไม่มีจุดหลุดเส้น',6,800,4,'มีหลักฐานเป็นตัวเลขว่าของเสียลดจริงและกระบวนการคงที่','ok']].concat(CHECK_WRONG),
+  ACT]},
+rough:{name:'ผิวเพลาหยาบเกินเกณฑ์',base:24,best:3,unit:40,
+ intro:'ของเสีย "ผิวหยาบเกินเกณฑ์ Ra 1.6 µm" ในไลน์กลึงเพลา 24 ชิ้นต่อสัปดาห์ ลูกค้าเริ่มส่งคืน',
+ s:[[['ผิวเพลาหยาบเกินเกณฑ์ งานในไลน์กลึงของกลุ่มเรา พาเรโตอันดับ 2 (24%) และลูกค้าส่งคืนบ่อย',6,0,1,'ปัญหาของกลุ่มเราเอง วัดได้ และมีผลต่อลูกค้า','ok']].concat(WRONG_TOPIC('ฝ่ายขนส่งทำกล่องบุบ','ที่จอดรถพนักงานไม่พอ')),
+  [['แบ่งชั้นตามเครื่องและกะ ทำฮิสโทแกรมของ Ra พบทุกเครื่องมีหางยาวเกิน 1.6 µm ตั้งเป้าลดจาก 24 เหลือไม่เกิน 5 ชิ้นต่อสัปดาห์ภายใน 3 เดือน',6,500,2,'รู้ว่าเป็นทุกเครื่อง ไม่ใช่เครื่องเดียว และมีเป้าเป็นตัวเลข','ok']].concat(NOW_WRONG),
+  [['ทำผังก้างปลา แล้วทดลองกลึง 20 ชิ้น พล็อตแผนภาพการกระจายอัตราป้อนกับ Ra ได้ r ≈ 0.98 สอดคล้องกับทฤษฎีการตัด สาเหตุคืออัตราป้อนสูงเกิน',6,1000,3,'มีทั้งข้อมูลและความรู้ทางวิศวกรรมยืนยัน','ok'],
+   ['โทษน้ำมันหล่อเย็นยี่ห้อใหม่ เพราะเปลี่ยนมาเดือนเดียวกัน',1,0,1,'เปลี่ยนกลับยี่ห้อเดิมแล้วผิวก็ยังหยาบ เพราะไม่มีข้อมูลยืนยันตั้งแต่แรก','bad'],
+   ['ให้สมาชิกโหวตว่าเป็นเพราะช่างใหม่มือไม่นิ่ง',0,0,1,'น้องบิวน้อยใจ ทีมทะเลาะกัน และเครื่องที่ช่างเก่าใช้ก็หยาบเหมือนกัน','bad'],
+   ['ข้ามไปหามาตรการเลย ระดมสมองตอนนี้',0,0,0,'กลุ่มข้ามการวิเคราะห์สาเหตุ ไปเลือกมาตรการด้วยการเดา','skip']],
+  [['ระดมสมองแล้วเลือก: ตั้งอัตราป้อนงานเก็บผิว 0.18 mm/รอบ ทำตารางค่าตั้งติดเครื่อง และล็อกโปรแกรมไม่ให้ตั้งเกินค่านี้ (Poka-Yoke)',6,2500,2,'ได้ทั้งผิวผ่านเกณฑ์และความเร็ว และตั้งผิดไม่ได้','ok'],
+   ['ขัดผิวทุกชิ้นหลังกลึง',2,7000,1,'ผิวผ่าน แต่เพิ่มขั้นตอนและค่าแรงทุกชิ้น ไม่ได้แก้ต้นเหตุ','bad'],
+   ['ลดอัตราป้อนเหลือ 0.08 mm/รอบ ทุกงาน',3,6000,1,'ผิวดีมาก แต่ผลิตช้าลงเกือบครึ่ง เสียโอกาสขาย','bad'],
+   ['ติดป้าย "กลึงให้เนียน!" ที่เครื่อง',1,200,1,'ป้ายสวย แต่ช่างยังตั้งอัตราป้อนตามความเคยชิน','bad']],
+  DO,
+  [['เก็บข้อมูล Ra ต่อ 4 สัปดาห์ ทำพาเรโตก่อนและหลัง และติดตามด้วยแผนภูมิควบคุม',6,800,4,'มีหลักฐานเป็นตัวเลขว่าผิวหยาบลดลงจริงและคงที่','ok']].concat(CHECK_WRONG),
+  ACT]},
+scratch:{name:'รอยขีดข่วนช่วงหัวจับ',base:9,best:1,unit:100,
+ intro:'ของเสีย "รอยขีดข่วนบนผิวเพลา" 9 ชิ้นต่อสัปดาห์ ชิ้นละ 100 บาทเพราะต้องทิ้งทั้งชิ้น ลูกค้าบ่นเรื่องรูปลักษณ์',
+ s:[[['รอยขีดข่วนบนผิวเพลา งานที่กลุ่มเรากลึงเอง และเสียหายต่อชิ้นสูงเพราะต้องทิ้งทั้งชิ้น',6,0,1,'ปัญหาของกลุ่มเราเอง และพาเรโตตามมูลค่าชี้ว่าควรแก้','ok']].concat(WRONG_TOPIC('ฝ่ายบุคคลรับช่างใหม่ไม่ทัน','ตู้กดน้ำเย็นเสีย')),
+  [['แบ่งชั้นตามตำแหน่งบนเพลา พบรอยส่วนใหญ่อยู่ช่วงที่หัวจับจับ ตั้งเป้าลดจาก 9 เหลือไม่เกิน 2 ชิ้นต่อสัปดาห์ภายใน 2 เดือน',6,500,2,'รู้ตำแหน่งที่เกิดรอย และมีเป้าเป็นตัวเลขพร้อมกรอบเวลา','ok']].concat(NOW_WRONG),
+  [['ทำผังก้างปลาและถามทำไม: ฟันหัวจับแข็งกดผิวเพลาโดยตรง แล้วทดลองจับ 20 ชิ้นแบบมีและไม่มีปลอกรอง พบรอยเฉพาะแบบไม่มีปลอก',6,1000,3,'สาเหตุรากมีข้อมูลจากการทดลองยืนยัน','ok'],
+   ['เชื่อว่าช่างวางเพลากระแทกโต๊ะ ไม่ต้องเก็บข้อมูล',1,0,1,'ให้ช่างวางเบาลงแล้ว รอยก็ยังอยู่ที่ช่วงหัวจับเหมือนเดิม','bad'],
+   ['ให้สมาชิกโหวตว่าเป็นเพราะเหล็กเกรดต่ำ',0,0,1,'ทีมเถียงกันทั้งบ่าย และยังไม่มีข้อมูลยืนยันอะไรเลย','bad'],
+   ['ข้ามไปหามาตรการเลย ระดมสมองตอนนี้',0,0,0,'กลุ่มข้ามการวิเคราะห์สาเหตุ ไปเลือกมาตรการด้วยการเดา','skip']],
+  [['ระดมสมองแล้วเลือก: ใช้ปลอกอะลูมิเนียมรองหัวจับ และทำแท่นวางที่ใส่เพลาไม่ได้ถ้ายังไม่สวมปลอก (Poka-Yoke วิธีสัมผัส)',6,2500,2,'มาตรการตรงสาเหตุ และลืมสวมปลอกไม่ได้','ok'],
+   ['ขัดรอยออกทุกชิ้นก่อนส่ง',2,5000,1,'ผิวดูดี แต่ขนาดบางชิ้นหลุดพิกัดจากการขัด และไม่ได้แก้ต้นเหตุ','bad'],
+   ['ซื้อหัวจับรุ่นใหม่ราคาแพงทุกเครื่อง',2,18000,3,'รอยลดลงบ้าง แต่แพงมาก และฟันหัวจับใหม่ก็ยังกดผิวอยู่','bad'],
+   ['กำชับช่างให้ขันหัวจับเบา ๆ',1,0,1,'ขันเบาไปจนเพลาหลุดหมุนหนึ่งชิ้น เกือบมีคนเจ็บ','bad']],
+  DO,
+  [['เก็บข้อมูลต่อ 4 สัปดาห์ ทำพาเรโตก่อนและหลัง และติดตามจำนวนของเสียต่อสัปดาห์ด้วยแผนภูมิควบคุม',6,800,4,'มีหลักฐานเป็นตัวเลขว่ารอยลดลงจริงและคงที่','ok']].concat(CHECK_WRONG),
+  ACT]}};
+
+const Q_OK=[['เสี่ยใหญ่','แบบนี้สิกลุ่มคิวซีของจริง!'],['ลุงชัย','ทำงานมา 30 ปี เพิ่งเห็นกลุ่มทำตามขั้นตอนเป๊ะขนาดนี้'],['เจ๊แอน','ข้อมูลชัด หัวหน้ากลุ่มตัวจริง'],['น้องบิว','พี่ครับ ผมเริ่มชอบประชุมกลุ่มแล้ว']];
+const Q_NO=[['เสี่ยใหญ่','เงินผมนะ! คิดก่อนทำหน่อย'],['น้องบิว','พี่ครับ ผมว่าเรากำลังหลงทาง'],['ลุงชัย','สมัยผมก็พลาดแบบนี้แหละ แต่ไม่ต้องเอาอย่าง'],['เจ๊แอน','ข้อมูลอยู่ไหนคะหัวหน้า']];
+const Q_SK=[['เสี่ยใหญ่','เร็วดี! ...แต่แก้ถูกจุดไหมเนี่ย'],['ลุงชัย','ข้ามขั้นแบบนี้ เดี๋ยวได้กลับมาทำใหม่แน่']];
+
+let G;
+function newGame(){
+ const k=rnd(Object.keys(PROBS)),P=PROBS[k];
+ G={k,P,i:0,budget:BUDGET,week:1,score:0,res:Array(7).fill(null),defect:P.base,over:false,skipped:false,log:[]};
+ startStep();
+ say(['เสี่ยใหญ่',P.intro+' หัวหน้ากลุ่มจัดการให้ทีนะ!']);
+}
+function startStep(){
+ const st=STEPS[G.i];
+ G.c={pick:null,tools:new Set(),order:shuf(G.P.s[G.i].map((_,j)=>j)),toolOrder:shuf(TOOLS)};
+ render();
+}
+function say(s){$('say').innerHTML='<b>'+s[0]+':</b><span>'+s[1]+'</span>'}
+function render(){
+ const st=STEPS[G.i],c=G.c,opts=G.P.s[G.i];
+ $('pn').textContent='ขั้น '+(G.i+1)+'/7';
+ $('sB').textContent=fm(G.budget);$('sW').textContent=G.week;$('sD').textContent=Math.round(G.defect)+' ชิ้น';$('sS').textContent=G.score;
+ $('rib').innerHTML=STEPS.map((s,j)=>{const r=G.res[j];const cl=s.ph+(j===G.i&&!G.over?' now':'')+(r==='ok'?' ok':r==='no'?' no':r==='sk'?' sk':'');return'<div class="'+cl+'">'+(j+1)+(r==='ok'?' ✓':r==='no'?' ✗':r==='sk'?' –':'')+'<small>'+PHN[s.ph]+'</small></div>'}).join('');
+ if(G.over){$('board').innerHTML='<h2>จบโครงการแล้ว</h2><p class="sit">กดปุ่มด้านล่างเพื่อเริ่มโครงการใหม่ ปัญหาจะสุ่มใหม่</p>';$('go').textContent='เริ่มโครงการใหม่';$('go').disabled=false;return}
+ let h='<h2>ขั้น '+(G.i+1)+' '+st.n+'<span class="ph '+st.ph+'">'+PHN[st.ph]+'</span></h2><p class="sit">ปัญหา: '+G.P.name+' · กลุ่มจะทำอะไรในขั้นนี้</p><div class="opts">'
+  +c.order.map(j=>'<button class="o" data-o="'+j+'" aria-pressed="'+(c.pick===j)+'">'+opts[j][0]+'<span class="note">'+(opts[j][2]?fm(opts[j][2])+' บาท · ':'ไม่มีค่าใช้จ่าย · ')+(opts[j][3]?opts[j][3]+' สัปดาห์':'ไม่ใช้เวลา')+'</span></button>').join('')+'</div>'
+  +'<p class="lab">เครื่องมือหลักของขั้นนี้ (เลือก '+st.need+' อย่าง)</p><div class="tools">'
+  +c.toolOrder.map(t=>'<button class="t" data-t="'+t+'" aria-pressed="'+c.tools.has(t)+'">'+t+'</button>').join('')+'</div>';
+ $('board').innerHTML=h;
+ $('go').textContent='ยืนยันขั้นนี้';$('go').disabled=!(c.pick!==null&&c.tools.size===st.need);
+}
+$('board').onclick=e=>{
+ const b=e.target.closest('button');if(!b||G.over)return;const c=G.c,st=STEPS[G.i];
+ if(b.dataset.o!==undefined){c.pick=+b.dataset.o}
+ else if(b.dataset.t!==undefined){const t=b.dataset.t;if(c.tools.has(t))c.tools.delete(t);else{if(c.tools.size>=st.need){c.tools.delete([...c.tools][0])}c.tools.add(t)}}
+ const sc=$('board').scrollTop;render();$('board').scrollTop=sc;
+};
+$('go').onclick=()=>{if(G.over){newGame();return}confirmStep()};
+
+function weekly(w){const loss=w*G.defect*G.P.unit;G.budget-=loss;return loss}
+function confirmStep(){
+ const st=STEPS[G.i],c=G.c,o=G.P.s[G.i][c.pick],okIdx=0;
+ const right=[...c.tools].filter(t=>st.tools.includes(t)).length,wrong=c.tools.size-right;
+ const tp=Math.max(0,Math.round(4*right/st.need-(st.need===1?0:wrong)));
+ const pts=o[1]+tp;G.score+=pts;
+ G.budget-=o[2];const loss=weekly(o[3]);G.week+=o[3];
+ const kind=o[5];G.res[G.i]=kind==='ok'?'ok':kind==='skip'?'sk':'no';
+ G.log.push({n:G.i+1,name:st.n,pts,cost:o[2]+loss});
+ let extra='';
+ if(kind==='skip'){G.skipped=true;for(let j=G.i+1;j<3;j++){G.res[j]='sk';G.log.push({n:j+1,name:STEPS[j].n,pts:0,cost:0})}}
+ if(G.i===4){ // หลังลงมือปฏิบัติ ของเสียเปลี่ยน
+  const fixOK=G.res[3]==='ok',rootOK=G.res[2]==='ok';
+  let r=fixOK?(rootOK?1:0.3):(G.fixPts>=3?0.35:G.fixPts>=2?0.2:0.05);if(kind!=='ok')r*=0.6;
+  G.defect=G.P.base-(G.P.base-G.P.best)*r;G.red=r;
+  extra='<p class="note">หลังลงมือ ของเสียเหลือประมาณ '+Math.round(G.defect)+' ชิ้นต่อสัปดาห์ (เดิม '+G.P.base+')</p>';
+  if(fixOK&&!rootOK)extra+='<p class="note">มาตรการเลือกโดยไม่ได้วิเคราะห์สาเหตุ จึงตรงจุดเพียงบางส่วน</p>';
+ }
+ if(G.i===3){G.fixPts=o[1]}
+ if(G.i===6&&kind==='back'){G.defect=G.P.base*0.85;extra='<p class="note">ผ่านไปสามเดือน ของเสียกลับมาเป็นประมาณ '+Math.round(G.defect)+' ชิ้นต่อสัปดาห์</p>'}
+ const best=G.P.s[G.i][okIdx];
+ const q=kind==='ok'?rnd(Q_OK):kind==='skip'?rnd(Q_SK):rnd(Q_NO);
+ const broke=G.budget<0;
+ $('dBody').innerHTML='<p class="who">ขั้น '+(G.i+1)+' · '+st.n+' · '+PHN[st.ph]+'</p><h2>'+(pts>=9?'ทีมเดินถูกทาง!':pts>=6?'พอไปได้':kind==='skip'?'ข้ามขั้นแล้ว!':'ทีมสะดุด!')+' +'+pts+' คะแนน</h2>'
+  +'<div class="res '+(kind==='ok'?'ok':o[1]>=2?'mid':'no')+'"><b>สิ่งที่ทำ ('+o[1]+'/6):</b> '+o[0]+'<br>'+o[4]+(kind!=='ok'?'<br><span class="note">ทางที่ดีที่สุด: '+best[0]+'</span>':'')+'</div>'
+  +'<div class="res '+(tp>=4?'ok':tp>=2?'mid':'no')+'"><b>เครื่องมือ ('+tp+'/4):</b> เลือก '+[...c.tools].join(', ')+(tp<4?'<br><span class="note">เครื่องมือหลักของขั้นนี้: '+st.tools.join(', ')+'</span>':'')+'</div>'
+  +extra
+  +'<p class="note">ค่าใช้จ่าย '+fm(o[2])+' บาท · ใช้เวลา '+o[3]+' สัปดาห์ · ระหว่างนั้นของเสียทำให้เสียเงิน '+fm(loss)+' บาท · งบเหลือ '+fm(G.budget)+' บาท</p>'
+  +'<button class="bb" id="rN">'+(broke?'งบหมดแล้ว...':G.i>=6?'ดูผลโครงการ':kind==='skip'?'ไปขั้น 4 หามาตรการ':'ไปขั้นถัดไป')+'</button>';
+ $('ovD').hidden=false;$('dBody').scrollTop=0;
+ say(q);
+ $('rN').onclick=()=>{$('ovD').hidden=true;if(broke){finale(true);return}
+  G.i=kind==='skip'?3:G.i+1;if(G.i>6){finale(false);return}startStep()};
+ render();
+}
+function finale(broke){
+ G.over=true;
+ for(let j=0;j<7;j++)if(G.res[j]===null)G.res[j]='no';
+ const rest=broke?0:Math.max(0,WEEKS+1-G.week),restLoss=rest*G.defect*G.P.unit;G.budget-=restLoss;if(G.budget<0)broke=true;
+ const outcome=Math.max(0,Math.min(15,Math.round(15*(G.P.base-G.defect)/(G.P.base-G.P.best))));
+ const late=Math.max(0,G.week-1-WEEKS);
+ const bonus=Math.max(0,Math.round(15*G.budget/BUDGET)-late);
+ const tot=broke?0:Math.min(100,G.score+outcome+bonus);
+ const gr=broke?'เจ๊ง':tot>=80?'A':tot>=65?'B':tot>=50?'C':tot>=35?'D':'F';
+ const title=broke?'งบหมด โรงงานเจ๊ง':{A:'หัวหน้ากลุ่มตัวจริง',B:'หัวหน้ากลุ่มฝีมือดี',C:'หัวหน้ากลุ่มฝึกหัด',D:'กลุ่มเดินหลงทาง',F:'กลุ่มคิวซีแตก'}[gr];
+ try{if(window.QCLOG)QCLOG.report({score:tot,grade:gr,detail:G.P.name+' · ของเสีย '+Math.round(G.defect)+'/'+G.P.base})}catch(_e){}
+ $('dBody').innerHTML='<p class="who">ผลโครงการไคเซ็น · '+G.P.name+'</p><h2><span class="grade">'+gr+'</span>'+title+'</h2><div class="big">'+tot+' / 100 คะแนน</div>'
+  +(broke?'<p class="note">งบกลุ่มติดลบก่อนเดินครบ 7 ขั้น ทางลัดและมาตรการที่ไม่ตรงสาเหตุแพงกว่าการทำตามขั้นตอนเสมอ</p>'
+   :'<p class="note">ขั้นตอนและเครื่องมือ '+G.score+'/70 + ผลลัพธ์ '+outcome+'/15 (ของเสีย '+G.P.base+' → '+Math.round(G.defect)+' ชิ้นต่อสัปดาห์) + งบเหลือ '+bonus+'/15 (เหลือ '+fm(G.budget)+' บาท'+(late?' · เกินกำหนด '+late+' สัปดาห์':'')+')</p>')
+  +(restLoss?'<p class="note">ช่วงที่เหลือจนครบ '+WEEKS+' สัปดาห์ ของเสียที่ยังเหลือทำให้เสียเงินอีก '+fm(restLoss)+' บาท</p>':'')+'<table><tr><th>ขั้น</th><th>PDCA</th><th class="n">คะแนน</th><th class="n">เสียเงิน</th></tr>'+G.log.map(x=>'<tr><td>'+x.n+' '+x.name+'</td><td>'+PHN[STEPS[x.n-1].ph]+'</td><td class="n">'+x.pts+'/10</td><td class="n">'+fm(x.cost)+'</td></tr>').join('')+'</table>'
+  +'<h3>สิ่งที่ควรจำ</h3><ul><li>กลุ่มคิวซีเลือกปัญหาในงานของตนเอง แก้ทีละเรื่องตามลำดับในพาเรโต</li><li>ขั้น 1–4 อยู่ใน Plan ทั้งหมด ข้ามการวิเคราะห์สาเหตุแล้วมักแก้ไม่ตรงจุด</li><li>เป้าหมายต้องเป็นตัวเลขและมีกรอบเวลา จึงตรวจผลในขั้น 6 ได้</li><li>ลองเล็กก่อนและบันทึกผล (Do) ตรวจผลด้วยข้อมูล (Check) แล้วทำเป็นมาตรฐาน (Act) ไม่อย่างนั้นปัญหากลับมา</li></ul>'
+  +'<button class="bb" id="fN">เริ่มโครงการใหม่ (สุ่มปัญหาใหม่)</button>';
+ $('ovD').hidden=false;$('dBody').scrollTop=0;$('fN').onclick=()=>{$('ovD').hidden=true;newGame()};
+ say(['เสี่ยใหญ่',broke?'โรงงานเจ๊งแล้ว! กลุ่มคิวซีอะไรเผาเงินขนาดนี้':gr==='A'||gr==='B'?'ปีหน้าส่งกลุ่มนี้ประกวดเลย!':'ปีหน้าผมขอเปลี่ยนหัวหน้ากลุ่มนะ']);
+ render();
+}
+$('help').onclick=()=>{$('hBody').innerHTML='<h2>คู่มือหัวหน้ากลุ่ม</h2><p><b>กลุ่มคิวซี</b> คือกลุ่มเล็กของพนักงานในหน่วยงานเดียวกัน ใช้เครื่องมือ QC ปรับปรุงงานของตนเอง ทีละเล็กทีละน้อยอย่างต่อเนื่อง (ไคเซ็น)</p><h3>ไคเซ็น 7 ขั้น (ตารางที่ 4.4)</h3><table><tr><th>ขั้น</th><th>เครื่องมือหลัก</th><th>PDCA</th></tr>'+STEPS.map((s,j)=>'<tr><td>'+(j+1)+' '+s.n+'</td><td>'+s.tools.join(', ')+(j===5?' (ก่อนและหลัง)':'')+'</td><td>'+PHN[s.ph]+'</td></tr>').join('')+'</table><h3>สัญลักษณ์บนจอ</h3><ul><li><b>แถบ 7 ช่อง</b> สีน้ำเงินเข้ม = Plan · ฟ้า = Do · ส้ม = Check · น้ำตาล = Act · ✓ ทำถูก · ✗ พลาด · – ข้ามขั้น</li><li><b>งบกลุ่ม</b> เริ่ม 30,000 บาท ทุกสัปดาห์ที่ของเสียยังเกิดจะเสียเงินตามจำนวนของเสีย ติดลบ = โรงงานเจ๊ง</li><li><b>สัปดาห์ที่</b> เวลาโครงการ ควรจบภายใน 16 สัปดาห์</li></ul><h3>คะแนน 100</h3><p>แต่ละขั้น: สิ่งที่ทำ 6 + เครื่องมือ 4 รวม 70 · ของเสียลดได้ 15 · งบเหลือ 15 (หักสัปดาห์ที่เกินกำหนด)</p><button class="bb" id="hOk">กลับไปนำทีม</button>';$('ovH').hidden=false;$('hOk').onclick=()=>{$('ovH').hidden=true}};
+$('iBody').innerHTML='<p class="who">บทที่ 4 · หัวข้อ 4.4 กิจกรรมกลุ่มคิวซีและไคเซ็น</p><h2>หัวหน้ากลุ่มคิวซี</h2><p>คุณเป็นหัวหน้ากลุ่มคิวซี "เพลาเงา" ในโรงกลึงเพลา Ø25.00 ± 0.05 mm ลูกทีมคือลุงชัย น้องบิว และเจ๊แอน เสี่ยใหญ่มอบปัญหาให้กลุ่มแก้ 1 เรื่อง (สุ่มทุกรอบ)</p><ul><li>พาทีมเดินครบ 7 ขั้นตามวงจร PDCA แต่ละขั้น<b>เลือกสิ่งที่ทีมจะทำ</b> และ<b>เลือกเครื่องมือหลัก</b>ของขั้นนั้น</li><li>ทุกทางเลือกมีค่าใช้จ่ายและใช้เวลา ระหว่างนั้นของเสียยังทำให้เสียเงินทุกสัปดาห์</li><li>ทางลัดดูเร็ว แต่อาจทำให้แก้ไม่ตรงจุด หรือปัญหากลับมา</li><li>งบกลุ่ม 30,000 บาท ถ้าติดลบ โรงงานเจ๊ง</li></ul><p class="note">ข้อมูลและตัวละครสมมุติเพื่อการเรียน · กด ? ดูคู่มือได้ตลอด</p><button class="bb" id="iGo">เริ่มประชุมกลุ่ม</button>';
+$('iGo').onclick=()=>{$('ovI').hidden=true;newGame()};
+window.__G=()=>G;
+}
+</script>
+</body>
+</html>
